@@ -1,0 +1,361 @@
+/* ChapterProgress: a hairline page-progress rail with chapter notches.
+   Vertical (desktop) colours only the current chapter's segment, growing
+   from its notch to the reading line. Horizontal (<= 860px) is a top
+   progress bar. Chapter notches are gaps
+   cut into the track; the current chapter's title sits beside the rail with a
+   leading dash, the rest blur in on hover.
+   Positions: --pos (0..1) per marker; --cp-start / --cp-len / --cp-p are
+   written per frame and only ever drive transforms or a percentage height. */
+
+.cp {
+  --cp-track: color-mix(in srgb, var(--text, #fff) 16%, transparent);
+  --cp-a: #6C63FF;
+  --cp-b: #FF6584;
+  --cp-gap: var(--bg, #0A0912);
+  --cp-ink: var(--text, #fff);
+  --cp-ink-dim: color-mix(in srgb, var(--text, #fff) 48%, transparent);
+  position: fixed;
+  z-index: 60;
+  pointer-events: none;
+  transition: opacity 0.35s ease, visibility 0.35s;
+}
+
+/* While a `behind` element (the portfolio's full-bleed zoom) reaches into
+   the rail's column, the rail drops under page content: a negative z-index
+   paints after the fixed background scenes but before every section. */
+.cp.is-behind {
+  z-index: -1;
+}
+
+/* Over the hideWithin element (the homepage hero) the whole rail steps away. */
+.cp.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+}
+
+:root[data-theme="light"] .cp {
+  --cp-a: #5B4FE0;
+  --cp-b: #E8496B;
+}
+
+.cp-rail {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.cp-track,
+.cp-thumb-layer {
+  position: absolute;
+  inset: 0;
+}
+
+.cp-track {
+  background: var(--cp-track);
+  border-radius: 2px;
+}
+
+.cp-thumb {
+  position: absolute;
+  display: block;
+  border-radius: 2px;
+}
+
+.cp-markers {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cp-marker {
+  position: absolute;
+}
+
+.cp-marker-btn {
+  position: absolute;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.cp-marker-btn:focus-visible {
+  outline: 1px solid var(--cp-a);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+/* The notch is a gap in the track: page-coloured, drawn above the thumb. */
+.cp-notch {
+  position: absolute;
+  display: block;
+  background: var(--cp-gap);
+}
+
+/* Ruler ticks: hairlines on the outer side of the track, no numbers. */
+.cp-ticks {
+  position: absolute;
+  inset: 0;
+}
+
+.cp-tick {
+  position: absolute;
+  display: block;
+  background: color-mix(in srgb, var(--cp-ink) 22%, transparent);
+}
+
+.cp-tick--major {
+  background: color-mix(in srgb, var(--cp-ink) 40%, transparent);
+}
+
+/* ---------- Vertical (desktop) ---------- */
+
+.cp--v .cp-tick {
+  right: calc(100% + 3px);
+  top: calc(var(--pos) * 100%);
+  width: 4px;
+  height: 1px;
+  transform: translateY(-50%);
+}
+
+.cp--v .cp-tick--major { width: 9px; }
+
+.cp--v {
+  /* Full viewport height, top edge to bottom edge. */
+  left: 28px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+}
+
+/* A slim hover zone around the hairline, so it is easy to find. */
+.cp--v .cp-rail::before {
+  content: '';
+  position: absolute;
+  inset: -12px -14px;
+  pointer-events: auto;
+}
+
+/* Only the current chapter's segment is coloured: it starts at that
+   chapter's notch and grows to the reading line, then starts over at the
+   next notch. */
+.cp--v .cp-thumb {
+  top: 0;
+  left: -0.5px;
+  width: 3px;
+  height: 100%;
+  background: linear-gradient(to bottom, var(--cp-a), var(--cp-b));
+  transform: translateY(calc(var(--cp-start, 0) * 100%)) scaleY(var(--cp-len, 0));
+  transform-origin: center top;
+  will-change: transform;
+}
+
+.cp--v .cp-marker {
+  left: 0;
+  top: calc(var(--pos) * 100%);
+}
+
+.cp--v .cp-marker-btn {
+  left: -9px;
+  top: -9px;
+  width: 20px;
+  height: 18px;
+}
+
+.cp--v .cp-notch {
+  left: 8px;
+  top: 7px;
+  width: 4px;
+  height: 4px;
+}
+
+.cp-label {
+  position: absolute;
+  left: 26px;
+  top: 50%;
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  font-size: 11px;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+  color: var(--cp-ink-dim);
+  opacity: 0;
+  visibility: hidden;
+  filter: blur(6px);
+  transform: translateY(-50%);
+  pointer-events: none;
+  transition: opacity 0.25s ease, filter 0.25s ease, visibility 0.25s, color 0.2s ease;
+}
+
+.cp-dash {
+  display: inline-block;
+  width: 0;
+  height: 1px;
+  margin-right: 0;
+  background: currentColor;
+  transition: width 0.3s ease, margin-right 0.3s ease;
+}
+
+/* Hovering the rail (or tabbing into it) reveals every chapter. */
+.cp--v .cp-rail:hover .cp-label,
+.cp--v .cp-rail:focus-within .cp-label {
+  opacity: 1;
+  visibility: visible;
+  filter: blur(0);
+  pointer-events: auto;
+}
+
+.cp--v .cp-marker-btn:hover .cp-label,
+.cp--v .cp-marker-btn:focus-visible .cp-label {
+  color: var(--cp-ink);
+}
+
+/* The current chapter: always shown, full ink, leading dash. */
+.cp--v .cp-marker.is-active .cp-label {
+  opacity: 1;
+  visibility: visible;
+  filter: blur(0);
+  color: var(--cp-ink);
+}
+
+.cp--v .cp-marker.is-active .cp-dash {
+  width: 14px;
+  margin-right: 6px;
+}
+
+/* ...until scrolling stops, unless the rail is in use. */
+.cp--v.is-idle .cp-rail:not(:hover):not(:focus-within) .cp-marker.is-active .cp-label {
+  opacity: 0;
+  visibility: hidden;
+  filter: blur(6px);
+}
+
+/* ---------- Horizontal (mobile, <= 860px) ---------- */
+
+.cp--h {
+  /* set by stickBelow to sit under a fixed header */
+  top: var(--cp-top, 0px);
+  left: 0;
+  right: 0;
+  height: 3px;
+}
+
+.cp--h .cp-track { border-radius: 0; }
+
+/* Only the long ticks, hanging just under the bar. */
+.cp--h .cp-tick {
+  top: calc(100% + 2px);
+  left: calc(var(--pos) * 100%);
+  width: 1px;
+  height: 4px;
+}
+
+.cp--h .cp-thumb {
+  inset: 0;
+  border-radius: 0;
+  background: linear-gradient(to right, var(--cp-a), var(--cp-b));
+  transform: scaleX(var(--cp-p, 0));
+  transform-origin: left center;
+  will-change: transform;
+}
+
+.cp--h .cp-marker {
+  top: 0;
+  left: calc(var(--pos) * 100%);
+}
+
+.cp--h .cp-marker-btn {
+  left: -10px;
+  top: -6px;
+  width: 20px;
+  height: 18px;
+}
+
+.cp--h .cp-notch {
+  left: 8px;
+  top: 6px;
+  width: 4px;
+  height: 3px;
+}
+
+/* ---------- Percentage ring ---------- */
+
+.cp-ring {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cp-ring svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  /* start the arc at 12 o'clock */
+  transform: rotate(-90deg);
+}
+
+.cp-ring circle {
+  fill: none;
+  stroke-width: 2;
+}
+
+/* A page-coloured face so the number stays legible over content. */
+.cp-ring .cp-ring-face {
+  fill: color-mix(in srgb, var(--cp-gap) 85%, transparent);
+  stroke: none;
+}
+
+.cp-ring-track { stroke: var(--cp-track); }
+
+.cp-ring-arc {
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.12s linear;
+}
+
+.cp-ring-a { stop-color: var(--cp-a); }
+.cp-ring-b { stop-color: var(--cp-b); }
+
+.cp-ring-pct {
+  position: relative;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  font-variant-numeric: tabular-nums;
+  color: var(--cp-ink);
+}
+
+/* Desktop: the rail stops short of the bottom edge and the ring caps it. */
+.cp--v.has-ring { bottom: 64px; }
+
+.cp--v .cp-ring {
+  top: calc(100% + 12px);
+  left: 50%;
+  width: 40px;
+  height: 40px;
+  transform: translateX(-50%);
+}
+
+/* Mobile: hangs under the bar's right end. */
+.cp--h .cp-ring {
+  top: calc(100% + 8px);
+  right: 10px;
+  width: 32px;
+  height: 32px;
+}
+
+.cp--h .cp-ring-pct { font-size: 9px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cp-label,
+  .cp-dash,
+  .cp-ring-arc { transition: none; }
+}

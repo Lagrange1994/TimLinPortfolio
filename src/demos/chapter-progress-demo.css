@@ -1,0 +1,35 @@
+:root {
+  color-scheme: dark;
+  --bg: #0A0912;
+  --text: #ffffff;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: color-mix(in srgb, var(--text) 78%, transparent);
+  font-family: system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', sans-serif;
+  line-height: 1.8;
+}
+
+.demo {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 0 24px 40vh 160px;
+}
+
+.demo-hero { min-height: 70vh; padding-top: 18vh; }
+.demo-eyebrow { color: #FF6584; letter-spacing: 0.2em; text-transform: uppercase; font-size: 12px; }
+.demo-hero h1 { font-size: clamp(32px, 5vw, 56px); line-height: 1.1; margin: 0 0 16px; color: var(--text); }
+
+.demo-btn {
+  margin-top: 16px; font: inherit; font-size: 14px; padding: 6px 14px; cursor: pointer;
+  color: var(--text); background: transparent; border: 1px solid color-mix(in srgb, var(--text) 30%, transparent); border-radius: 999px;
+}
+
+.demo-section { padding: 10vh 0; }
+.demo-section h2 { font-size: 32px; color: var(--text); margin: 0 0 8px; }
+
+@media (max-width: 860px) {
+  .demo { padding: 32px 20px 40vh; }
+}

@@ -318,7 +318,7 @@ export default function SkillShowcase() {
   };
 
   return (
-    <div className="skills-showcase">
+    <div className="skills-showcase" id="skills-showcase">
       <div className="skills-intro">
         <div className="section-label rise-soft">My Skills</div>
         <h2 className="about-h2 skills-h2 rise-soft">Tools behind <span className="gradient-text">the work</span></h2>

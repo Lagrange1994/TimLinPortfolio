@@ -69,6 +69,8 @@ export default defineConfig({
       input: {
         main: path.resolve(__dirname, 'index.html'),
         ...projectEntries,
+        // Standalone component demo, not linked from the homepage.
+        'chapter-progress-demo': path.resolve(__dirname, 'chapter-progress-demo.html'),
       },
     },
   },

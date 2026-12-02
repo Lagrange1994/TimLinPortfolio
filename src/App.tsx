@@ -15,6 +15,8 @@ import ChatPanel from './components/ChatPanel';
 import LazyUnit from './components/LazyUnit';
 import ErrorBoundary from './components/ErrorBoundary';
 import LazySectionFallback from './components/LazySectionFallback';
+import ChapterProgress from './components/ChapterProgress';
+import { HOME_CHAPTERS } from './data/homeChapters';
 
 // Everything below the hero is split out of the main chunk — About (24KB
 // source), Skills (the biggest single component), Portfolio (70KB) and
@@ -60,6 +62,7 @@ export default function App() {
       <ErrorBoundary><Suspense fallback={<LazySectionFallback name="skills" />}><SkillsSection /></Suspense></ErrorBoundary>
       <LazyUnit name="portfolio"><ErrorBoundary><Suspense fallback={<LazySectionFallback name="portfolio" />}><PortfolioSection /></Suspense></ErrorBoundary></LazyUnit>
       <LazyUnit name="contact"><ErrorBoundary><Suspense fallback={<LazySectionFallback name="contact" />}><ContactSection /></Suspense></ErrorBoundary></LazyUnit>
+      <ChapterProgress chapters={HOME_CHAPTERS} stickBelow="#main-header" hideWithin="#home" behind="#portfolio .portfolio-wall-frame" />
       <BackToTop />
       <ChatPanel />
     </LangProvider>
