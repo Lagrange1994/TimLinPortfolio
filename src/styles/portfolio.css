@@ -8399,12 +8399,14 @@
     }
 
     /* TrueFocus: one word in focus, framed; the others blurred */
-    .fit-truefocus { display: flex; gap: 18px; font-size: 26px; font-weight: 700; }
+    .fit-truefocus { display: flex; gap: 10px; font-size: 30px; line-height: 1; }
     .fit-truefocus b {
       position: relative;
-      padding: 4px 8px;
-      animation: fit-focus 3.6s ease infinite;
-      animation-delay: calc(var(--k) * 1.2s);
+      display: grid;
+      padding: 10px;
+      /* five icons, each in focus for 1.2s, already in step on the first frame */
+      animation: fit-focus 6s ease infinite;
+      animation-delay: calc((var(--k) - 5) * 1.2s);
     }
     .fit-truefocus b::before,
     .fit-truefocus b::after {
@@ -8413,13 +8415,13 @@
       width: 10px;
       height: 10px;
       border: 0 solid #6C63FF;
-      animation: fit-corner 3.6s ease infinite;
+      animation: fit-corner 6s ease infinite;
       animation-delay: inherit;
     }
     .fit-truefocus b::before { left: 0; top: 0; border-width: 2px 0 0 2px; }
     .fit-truefocus b::after { right: 0; bottom: 0; border-width: 0 2px 2px 0; }
-    @keyframes fit-focus { 0%, 30%, 100% { filter: blur(0); color: #fff; } 36%, 94% { filter: blur(3px); color: #6f66a8; } }
-    @keyframes fit-corner { 0%, 30%, 100% { opacity: 1; } 36%, 94% { opacity: 0; } }
+    @keyframes fit-focus { 0%, 18%, 100% { filter: blur(0); color: #fff; } 22%, 96% { filter: blur(3px); color: #6f66a8; } }
+    @keyframes fit-corner { 0%, 18%, 100% { opacity: 1; } 22%, 96% { opacity: 0; } }
 
     /* OrbitImages: the team circling the lead */
     .fit-orbit { position: relative; width: 150px; height: 150px; }
@@ -8436,6 +8438,16 @@
       color: #140f2e;
       font-size: 13px;
     }
+    .fit-orbit-core { overflow: hidden; background: #fff; box-shadow: 0 0 0 2px #a99bff; }
+    /* the photo cropped to the face, centred: top square of the portrait, zoomed in on the head */
+    .fit-orbit-core img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 51% 0;
+      transform: scale(1.75);
+      transform-origin: 46% 4%;
+    }
     .fit-orbit-ring { position: absolute; inset: 0; animation: fit-spin 14s linear infinite; }
     .fit-orbit-ring b {
       position: absolute;
@@ -8443,11 +8455,15 @@
       top: calc(50% - 14px);
       width: 28px;
       height: 28px;
-      font-size: 10px;
-      background: hsl(calc(210 + var(--k) * 70) 70% 56%);
+      font-size: 14px;
+      /* the site's blue-violet (#6C63FF sits at 243), blue to violet round
+         the ring: a light tint for the dot, a deep shade for the glyph */
+      --hue: calc(225 + var(--k) * 13);
+      color: hsl(var(--hue) 62% 40%);
+      background: hsl(var(--hue) 100% 89%);
       transform: rotate(calc(var(--k) * 90deg)) translateY(-61px) rotate(calc(var(--k) * -90deg));
     }
-    .fit-orbit-ring b > span { animation: fit-spin 14s linear infinite reverse; }
+    .fit-orbit-ring b > span { display: grid; animation: fit-spin 14s linear infinite reverse; }
     .skill-card--wide .fit-orbit { scale: .75; }
 
     /* AnimatedList: rows sliding in one after another */

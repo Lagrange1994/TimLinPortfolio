@@ -2,7 +2,7 @@ import { describe, it, expect, afterEach, vi } from 'vitest';
 import { readFileSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { render, cleanup, fireEvent, act } from '@testing-library/react';
-import RoleFit, { FIT_ROLES, FIT_WORKS, LOOP_STACK, FIT_COLUMNS, FIT_PHONE_ORDER, findRole, nextRoleIndex, typedFrame, decryptFrame, reducedMotion } from '../src/components/RoleFit';
+import RoleFit, { FIT_ROLES, FIT_WORKS, LOOP_STACK, ORBIT_CORE, FIT_COLUMNS, FIT_PHONE_ORDER, findRole, nextRoleIndex, typedFrame, decryptFrame, reducedMotion } from '../src/components/RoleFit';
 import { LangProvider } from '../src/context/LangContext';
 import { translations } from '../src/i18n/translations';
 import { DOMAIN_COVERS } from '../src/data/domainCovers';
@@ -69,8 +69,23 @@ describe('For You: proof by role, in My Skills\' layout', () => {
     fireEvent.click(getByRole('tab', { name: 'PM' }));
     expect(scenes()).toEqual(['radar', 'stepper', 'focus', 'orbit']);
     expect(shown(container).querySelectorAll('.fit-stepper li')).toHaveLength(4);
-    expect([...shown(container).querySelectorAll('.fit-truefocus b')].map(b => b.textContent)).toEqual(['查詢', '預約', '分享']);
+    // TrueFocus over five icons, no words
+    expect([...shown(container).querySelectorAll('.fit-truefocus > b > i')].map(i => i.className)).toEqual(['ph-bold ph-magnifying-glass', 'ph-bold ph-map-pin', 'ph-bold ph-star', 'ph-bold ph-chat-circle-text', 'ph-bold ph-phone']);
+    expect(shown(container).querySelector('.fit-truefocus')!.textContent).toBe('');
+    expect(css).toContain('animation-delay: calc((var(--k) - 5) * 1.2s);');
     expect(shown(container).querySelectorAll('.fit-orbit-ring b')).toHaveLength(4);
+    // my photo in the middle, on white; the user glyph for each teammate, no letters
+    expect(ORBIT_CORE).toBe('./img/about_me.webp');
+    expect(shown(container).querySelector('.fit-orbit-core > img')!.getAttribute('src')).toBe(ORBIT_CORE);
+    expect(existsSync(resolve(root, 'public', ORBIT_CORE.slice(2)))).toBe(true);
+    const team = [...shown(container).querySelectorAll('.fit-orbit-ring b > span > svg')];
+    // a head and a shoulder line
+    expect(team.map(x => [x.querySelectorAll('circle').length, x.querySelectorAll('path').length])).toEqual(Array(4).fill([1, 1]));
+    expect(css).toContain('.fit-orbit-core { overflow: hidden; background: #fff;');
+    // the photo zoomed on the head, centred; the teammates on light tints
+    expect(css).toMatch(/\.fit-orbit-core img \{[^}]*transform: scale\(1\.75\);\n {6}transform-origin: 46% 4%;/);
+    expect(css).toMatch(/\.fit-orbit-ring b \{[^}]*--hue: calc\(225 \+ var\(--k\) \* 13\);[^}]*background: hsl\(var\(--hue\) 100% 89%\);/);
+    expect(shown(container).querySelector('.fit-orbit')!.textContent).toBe('');
     fireEvent.click(getByRole('tab', { name: 'Engineer' }));
     expect(scenes()).toEqual(['list', 'decrypt', 'loop', 'cubes']);
     expect(shown(container).querySelector('.fit-list--spec b')!.textContent).toBe('1');
@@ -231,7 +246,6 @@ describe('For You: proof by role, in My Skills\' layout', () => {
       ...FIT_ROLES.flatMap(r => r.cards.flatMap(c => {
         const s = c.scene;
         if (s.kind === 'list' || s.kind === 'shiny') return [...s.rows.map(x => x.zh), ...(s.kind === 'shiny' ? [s.title.zh] : [])];
-        if (s.kind === 'focus') return s.words.map(x => x.zh);
         return [];
       })),
     ].join('');

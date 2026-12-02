@@ -23,8 +23,8 @@ type Scene =
   | { kind: 'type'; tag: string; text: string }
   | { kind: 'radar' }
   | { kind: 'stepper'; steps: string[] }
-  | { kind: 'focus'; words: Txt[] }
-  | { kind: 'orbit'; people: string[] }
+  | { kind: 'focus'; icons: string[] }
+  | { kind: 'orbit'; team: number }
   | { kind: 'list'; mark: ListMark; rows: Txt[] }
   | { kind: 'decrypt'; lines: string[] }
   | { kind: 'loop'; items: { name: string; src: string }[] }
@@ -37,6 +37,16 @@ export type FitRole = { id: string; label: string; line: Txt; cards: [FitCard, F
 // The "This site" card's stack, each with its logo (Simple Icons, as in
 // Overview's web skills; the dark-brand ones in white, Spline from its own file)
 const SI = 'https://cdn.simpleicons.org/';
+// the Team card's centre: my photo (Overview's profile one, cropped to the face), the team circling it
+export const ORBIT_CORE = './img/about_me.webp';
+// a teammate: the user glyph (Phosphor's User, bold; the icon subset has no single person)
+const PERSON = (
+  <svg viewBox="0 0 256 256" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="24" strokeLinecap="round" strokeLinejoin="round">
+    <circle cx="128" cy="96" r="64" />
+    <path d="M32 216c19.37-33.47 54.55-56 96-56s76.63 22.53 96 56" />
+  </svg>
+);
+
 export const LOOP_STACK = [
   { name: 'React', src: `${SI}react/61DAFB` },
   { name: 'GSAP', src: `${SI}gsap/0AE448` },
@@ -65,8 +75,8 @@ export const FIT_ROLES: FitRole[] = [
     cards: [
       { name: 'On site', icon: 'ph-map-pin', scene: { kind: 'radar' }, text: { zh: '到現場場勘，訪談第一線使用者', en: 'On site, observing and interviewing frontline users' } },
       { name: 'Process', icon: 'ph-flow-arrow', scene: { kind: 'stepper', steps: ['Interview', 'Log', 'IA', 'Hi-fi'] }, text: { zh: '從現場訪談到高保真稿，先理清楚再畫', en: 'From on-site interviews to hi-fi, untangled before any pixels' } },
-      { name: 'Focus', icon: 'ph-cursor-click', scene: { kind: 'focus', words: [{ zh: '查詢', en: 'Search' }, { zh: '預約', en: 'Book' }, { zh: '分享', en: 'Share' }] }, text: { zh: '先拿掉不是核心的功能，每個畫面只留一個主要動作', en: 'Cuts what is not core; one main action per screen' } },
-      { name: 'Team', icon: 'ph-users-three', scene: { kind: 'orbit', people: ['PM', 'FE', 'BE', 'UI'] }, text: { zh: '帶領過設計團隊，與 PM 和工程師一起協作', en: 'Has led design teams, working closely with PMs and engineers' } },
+      { name: 'Focus', icon: 'ph-cursor-click', scene: { kind: 'focus', icons: ['ph-magnifying-glass', 'ph-map-pin', 'ph-star', 'ph-chat-circle-text', 'ph-phone'] }, text: { zh: '先拿掉不是核心的功能，每個畫面只留一個主要動作', en: 'Cuts what is not core; one main action per screen' } },
+      { name: 'Team', icon: 'ph-users-three', scene: { kind: 'orbit', team: 4 }, text: { zh: '帶領過設計團隊，與 PM 和工程師一起協作', en: 'Has led design teams, working closely with PMs and engineers' } },
     ],
   },
   {
@@ -221,12 +231,12 @@ function FitScene({ s, lang, on }: { s: Scene; lang: Lang; on: boolean }) {
         </ol>
       );
     case 'focus':
-      return <span className="fit-truefocus">{s.words.map((w, i) => <b key={w.en} style={k(i)}>{w[lang]}</b>)}</span>;
+      return <span className="fit-truefocus">{s.icons.map((ic, i) => <b key={ic} style={k(i)}><i className={`ph-bold ${ic}`} /></b>)}</span>;
     case 'orbit':
       return (
         <span className="fit-orbit">
-          <b className="fit-orbit-core">Tim</b>
-          <span className="fit-orbit-ring">{s.people.map((p, i) => <b key={p} style={k(i)}><span>{p}</span></b>)}</span>
+          <b className="fit-orbit-core"><img src={ORBIT_CORE} alt="" width={48} height={48} loading="lazy" decoding="async" /></b>
+          <span className="fit-orbit-ring">{Array.from({ length: s.team }, (_, i) => <b key={i} style={k(i)}><span>{PERSON}</span></b>)}</span>
         </span>
       );
     case 'list':
