@@ -93,14 +93,16 @@ describe('chapterProgress maths', () => {
     expect(activeIndex(3000, 1000, 4000, markers)).toBe(2);
   });
 
-  it('generates ruler ticks with a long one every 5th', () => {
-    const ticks = generateTicks(50);
-    expect(ticks).toHaveLength(51);
-    expect(ticks.filter((t) => t.major)).toHaveLength(11);
-    expect(ticks[5].major).toBe(true);
-    expect(ticks[3].major).toBe(false);
-    expect(ticks[25].position).toBe(0.5);
-    expect(generateTicks(Number.NaN)).toHaveLength(51);
+  it('generates a three-tier ruler: long every 10th, medium every 5th', () => {
+    const ticks = generateTicks(100);
+    expect(ticks).toHaveLength(101);
+    expect(ticks.filter((t) => t.level === 'major')).toHaveLength(11);
+    expect(ticks.filter((t) => t.level === 'mid')).toHaveLength(10);
+    expect(ticks[10]).toMatchObject({ level: 'major', major: true });
+    expect(ticks[5]).toMatchObject({ level: 'mid', major: false });
+    expect(ticks[3]).toMatchObject({ level: 'minor', major: false });
+    expect(ticks[50].position).toBe(0.5);
+    expect(generateTicks(Number.NaN)).toHaveLength(101);
     expect(generateTicks(0)).toHaveLength(2);
   });
 
@@ -171,9 +173,15 @@ describe('ChapterProgress component', () => {
     mountContent();
     const { container } = render(<ChapterProgress targetSelector="#content" />);
     expect(rootOf(container)).toHaveAttribute('data-layout', 'vertical');
-    expect(container.querySelectorAll('.cp-tick')).toHaveLength(51);
+    expect(container.querySelectorAll('.cp-tick')).toHaveLength(101);
     expect(container.querySelectorAll('.cp-tick--major')).toHaveLength(11);
+    expect(container.querySelectorAll('.cp-tick--mid')).toHaveLength(10);
     expect(container.querySelectorAll('.cp-label')).toHaveLength(2);
+    // every chapter gets its own long tick at its notch; the current one is marked
+    const chapterTicks = container.querySelectorAll<HTMLElement>('.cp-chapter-tick');
+    expect(Array.from(chapterTicks, (t) => t.style.getPropertyValue('--pos'))).toEqual(['0', '0.375']);
+    expect(chapterTicks[0]).toHaveClass('is-active');
+    expect(chapterTicks[1]).not.toHaveClass('is-active');
     // The rail itself carries no numbers; only the ring shows a percentage.
     expect(container.querySelector('.cp-rail')!.textContent).not.toMatch(/\d/);
   });
@@ -183,8 +191,9 @@ describe('ChapterProgress component', () => {
     mountContent();
     const { container } = render(<ChapterProgress targetSelector="#content" totalTicks={20} />);
     expect(rootOf(container)).toHaveAttribute('data-layout', 'horizontal');
-    expect(container.querySelectorAll('.cp-tick')).toHaveLength(5);
+    expect(container.querySelectorAll('.cp-tick')).toHaveLength(3);
     expect(container.querySelectorAll('.cp-tick:not(.cp-tick--major)')).toHaveLength(0);
+    expect(container.querySelectorAll('.cp-chapter-tick')).toHaveLength(0);
     expect(container.querySelectorAll('.cp-label')).toHaveLength(0);
     expect(container.querySelectorAll('.cp-marker')).toHaveLength(2);
   });
@@ -397,6 +406,21 @@ describe('ChapterProgress component', () => {
       await Promise.resolve();
     });
     expect(Array.from(container.querySelectorAll('.cp-label')).map((l) => l.textContent)).toEqual(['One', 'Late']);
+    raf.mockRestore();
+  });
+
+  it('keeps a chapter at its last place once its section unmounts', () => {
+    mockMatchMedia(false);
+    mountContent();
+    const raf = vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => { cb(0); return 0; });
+    const { container } = render(
+      <ChapterProgress chapters={[{ id: 'one', title: 'One' }, { id: 'two', title: 'Two' }]} />,
+    );
+    const positions = () => Array.from(container.querySelectorAll<HTMLElement>('.cp-marker'), (m) => m.style.getPropertyValue('--pos'));
+    expect(positions()).toEqual(['0', '0.375']);
+    document.getElementById('two')!.remove();
+    act(() => { window.dispatchEvent(new Event('resize')); });
+    expect(positions()).toEqual(['0', '0.375']);
     raf.mockRestore();
   });
 

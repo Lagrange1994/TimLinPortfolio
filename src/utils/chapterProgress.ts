@@ -137,18 +137,24 @@ export interface RulerTick {
   index: number;
   /** 0..1 along the rail */
   position: number;
+  /** every 10th: long */
   major: boolean;
+  /** ruler tier: major every 10th, mid every 5th, minor otherwise */
+  level: 'major' | 'mid' | 'minor';
 }
 
-export const DEFAULT_TOTAL_TICKS = 50;
+export const DEFAULT_TOTAL_TICKS = 100;
 
 /**
  * `totalTicks` intervals give `totalTicks + 1` ticks so both rail ends carry
- * one; every 5th is a long major tick.
+ * one. Three tiers like a real ruler: long every 10th, medium every 5th.
  */
 export function generateTicks(totalTicks: number): RulerTick[] {
   const count = Number.isFinite(totalTicks) ? Math.max(1, Math.floor(totalTicks)) : DEFAULT_TOTAL_TICKS;
-  return Array.from({ length: count + 1 }, (_, i) => ({ index: i, position: i / count, major: i % 5 === 0 }));
+  return Array.from({ length: count + 1 }, (_, i) => {
+    const level = i % 10 === 0 ? 'major' : i % 5 === 0 ? 'mid' : 'minor';
+    return { index: i, position: i / count, major: level === 'major', level };
+  });
 }
 
 export function layoutForWidth(width: number, breakpoint = MOBILE_BREAKPOINT): Layout {

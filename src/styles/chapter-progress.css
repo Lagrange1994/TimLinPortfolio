@@ -110,21 +110,40 @@
   background: color-mix(in srgb, var(--cp-ink) 22%, transparent);
 }
 
+.cp-tick--mid {
+  background: color-mix(in srgb, var(--cp-ink) 32%, transparent);
+}
+
 .cp-tick--major {
-  background: color-mix(in srgb, var(--cp-ink) 40%, transparent);
+  background: color-mix(in srgb, var(--cp-ink) 44%, transparent);
 }
 
 /* ---------- Vertical (desktop) ---------- */
 
-.cp--v .cp-tick {
+/* Ruler ticks are thinned below 1px so 100 of them stay fine, not busy. */
+.cp--v .cp-tick,
+.cp--v .cp-chapter-tick {
+  position: absolute;
+  display: block;
   right: calc(100% + 3px);
   top: calc(var(--pos) * 100%);
-  width: 4px;
   height: 1px;
-  transform: translateY(-50%);
+  transform: translateY(-50%) scaleY(0.6);
 }
 
+.cp--v .cp-tick { width: 3px; }
+.cp--v .cp-tick--mid { width: 6px; }
 .cp--v .cp-tick--major { width: 9px; }
+
+/* A chapter's own tick: longest, solid ink, accent when current. */
+.cp--v .cp-chapter-tick {
+  width: 14px;
+  transform: translateY(-50%);
+  background: color-mix(in srgb, var(--cp-ink) 62%, transparent);
+  transition: background-color 0.2s ease;
+}
+
+.cp--v .cp-chapter-tick.is-active { background: var(--cp-a); }
 
 .cp--v {
   /* Full viewport height, top edge to bottom edge. */

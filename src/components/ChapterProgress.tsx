@@ -35,7 +35,7 @@ export interface ChapterProgressProps {
    * ids or sections can be swapped for placeholders; overrides the h2 scan.
    */
   chapters?: ChapterSpec[];
-  /** Ruler intervals; every 5th tick is long. Only long ticks show on mobile. */
+  /** Ruler intervals; every 10th tick is long, every 5th medium. Only long ticks show on mobile. */
   totalTicks?: number;
   /** Pixels kept above a chapter when jumping to it (e.g. a fixed header). */
   scrollOffset?: number;
@@ -99,8 +99,16 @@ function collectSources(
         const cached = cache.get(c.id);
         if (cached !== undefined) return [{ id: c.id, title: c.title, top: cached }];
       }
+      // A chapter inside a section that unmounts (lazy, far from view)
+      // keeps the last place it was seen instead of dropping off the rail.
       const el = document.getElementById(c.id);
-      return el ? [toSource(el, c.title)] : [];
+      if (el) {
+        const source = toSource(el, c.title);
+        cache.set(c.id, source.top);
+        return [source];
+      }
+      const seen = cache.get(c.id);
+      return seen !== undefined ? [{ id: c.id, title: c.title, top: seen }] : [];
     });
   }
   const root: ParentNode | null = targetSelector ? document.querySelector(targetSelector) : document;
@@ -328,8 +336,16 @@ export default function ChapterProgress({
           {visibleTicks.map((t) => (
             <span
               key={t.index}
-              className={`cp-tick${t.major ? ' cp-tick--major' : ''}`}
+              className={`cp-tick${t.level === 'minor' ? '' : ` cp-tick--${t.level}`}`}
               style={{ '--pos': t.position } as CSSProperties}
+            />
+          ))}
+          {/* Each chapter also gets the longest tick, right at its notch. */}
+          {layout === 'vertical' && markers.map((m, i) => (
+            <span
+              key={m.id}
+              className={`cp-chapter-tick${i === active ? ' is-active' : ''}`}
+              style={{ '--pos': m.position } as CSSProperties}
             />
           ))}
         </span>
