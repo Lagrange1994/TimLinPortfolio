@@ -514,9 +514,9 @@ describe('ChapterProgress component', () => {
 describe('homepage wiring', () => {
   const root = path.resolve(__dirname, '..');
 
-  it('mounts the progress rail in App with the home chapters under the header', () => {
+  it('mounts the progress rail in App with the home chapters, the mobile bar at the very top', () => {
     const app = fs.readFileSync(path.join(root, 'src/App.tsx'), 'utf8');
-    expect(app).toContain('<ChapterProgress chapters={HOME_CHAPTERS} stickBelow="#main-header" hideWithin="#home" behind="#portfolio .portfolio-wall-frame, .mcp-scroll .mcp-grid" />');
+    expect(app).toContain('<ChapterProgress chapters={HOME_CHAPTERS} hideWithin="#home" behind="#portfolio .portfolio-wall-frame, .mcp-scroll .mcp-grid" />');
   });
 
   it('passes under both full-bleed zooms: the portfolio wall and the Figma MCP mockup', () => {

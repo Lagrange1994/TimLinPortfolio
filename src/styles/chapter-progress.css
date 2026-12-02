@@ -367,10 +367,12 @@
   transform: translateX(-50%);
 }
 
-/* Mobile: hangs under the bar's right end. */
+/* Mobile: bottom-left corner, level with the chat button on the right.
+   Hanging it under the bar covered the copy at the top of the screen. */
 .cp--h .cp-ring {
-  top: calc(100% + 8px);
-  right: 10px;
+  position: fixed;
+  left: 16px;
+  bottom: calc(25px + env(safe-area-inset-bottom, 0px));
   width: 32px;
   height: 32px;
 }
