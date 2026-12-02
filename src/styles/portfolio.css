@@ -11056,14 +11056,19 @@
       color: var(--primary);
     }
 
-    /* all panels share one cell: the area keeps the tallest tab's height */
+    /* all panels share one cell: the area keeps the tallest tab's height.
+       The column is minmax(0, 1fr), not the implicit auto: an auto column
+       grows to its widest content (a marquee track, a wide card's art), and
+       below 1024px that pushed every tab's cards past the screen edge. */
     .skills-panels {
       display: grid;
+      grid-template-columns: minmax(0, 1fr);
     }
 
     /* every tab's cards start at the top, level with the copy's top
        (.skills-showcase align-items: start) */
     .skills-panels > .skills-panel {
+      min-width: 0;
       grid-area: 1 / 1;
       align-self: start;
       visibility: hidden;
@@ -11213,10 +11218,14 @@
       .skills-cards { grid-template-columns: minmax(0, 1fr); gap: 14px; }
       .skills-col { gap: 14px; }
       .skills-col--low { padding-top: 0; }
-      /* phones: one column, the tab's cards row by row (phoneOrder) */
-      .skills-cards { display: flex; flex-direction: column; }
+      /* phones: one column, the tab's cards row by row (phoneOrder). Every
+         card stretches to the column: the grid's align-items: start would
+         size each one to its content instead, so cards came out at uneven
+         widths and a marquee tile grew to its whole track. */
+      .skills-cards { display: flex; flex-direction: column; align-items: stretch; }
       .skills-col { display: contents; }
-      .skill-card { order: var(--order, 0); }
+      .skill-card,
+      .skills-tag-tile { order: var(--order, 0); min-width: 0; }
     }
 
     /* Phones: every tab row centred (My Skills, My Design Process; Tech
