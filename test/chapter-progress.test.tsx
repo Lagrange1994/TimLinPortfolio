@@ -9,6 +9,7 @@ import {
   buildMarkers,
   chapterSegment,
   clamp01,
+  coverStart,
   coversRail,
   generateTicks,
   isHiddenAt,
@@ -119,6 +120,19 @@ describe('chapterProgress maths', () => {
     expect(coversRail({ left: -290, right: 1726, top: 950, bottom: 1900 }, rail, 900)).toBe(false);
     expect(coversRail({ left: -290, right: 1726, top: -900, bottom: -10 }, rail, 900)).toBe(false);
     expect(coversRail({ left: 0, right: 10, top: 0, bottom: 100 }, rail, 900, 0)).toBe(false);
+  });
+
+  it('finds where the highest covering box starts down the rail', () => {
+    const rail = { left: 28, right: 30, top: 0, bottom: 1251 };
+    const wide = (top: number) => ({ left: -238, right: 1778, top, bottom: top + 1300 });
+    expect(coverStart([], rail, 1315)).toBeNull();
+    // panel rising in: only the rail below its top edge is covered
+    expect(coverStart([wide(628)], rail, 1315)).toBe(628);
+    expect(coverStart([wide(900), wide(300)], rail, 1315)).toBe(300);
+    // starting above the rail covers all of it
+    expect(coverStart([wide(-50)], rail, 1315)).toBe(0);
+    // narrowed past the rail column, or off screen: no cover
+    expect(coverStart([{ left: 46, right: 1500, top: 100, bottom: 1200 }, wide(1400)], rail, 1315)).toBeNull();
   });
 
   it('switches layout at the breakpoint', () => {
@@ -338,11 +352,12 @@ describe('ChapterProgress component', () => {
     expect(rootOf(container)).not.toHaveClass('is-hidden');
   });
 
-  it('drops behind a `behind` element that reaches its column, on desktop only', () => {
+  it('clips the rail below a `behind` element that reaches its column, on desktop only', () => {
     const panel = document.createElement('div');
     panel.className = 'panel';
     let left = -200;
-    panel.getBoundingClientRect = () => ({ left, right: 1600, top: 0, bottom: 800 } as DOMRect);
+    let top = 0;
+    panel.getBoundingClientRect = () => ({ left, right: 1600, top, bottom: top + 800 } as DOMRect);
     document.body.appendChild(panel);
     const raf = vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => { cb(0); return 0; });
 
@@ -352,9 +367,15 @@ describe('ChapterProgress component', () => {
     root.getBoundingClientRect = () => ({ left: 28, right: 30, top: 0, bottom: 900 } as DOMRect);
     act(() => { window.dispatchEvent(new Event('scroll')); });
     expect(root).toHaveClass('is-behind');
+    expect(root.style.getPropertyValue('--cp-cover')).toBe('0px');
+    // still rising into view: only the part below its top is clipped
+    top = 600;
+    act(() => { window.dispatchEvent(new Event('scroll')); });
+    expect(root.style.getPropertyValue('--cp-cover')).toBe('600px');
     left = 120;
     act(() => { window.dispatchEvent(new Event('scroll')); });
     expect(root).not.toHaveClass('is-behind');
+    expect(root.style.getPropertyValue('--cp-cover')).toBe('');
     desk.unmount();
 
     left = -200;
@@ -495,7 +516,14 @@ describe('homepage wiring', () => {
 
   it('mounts the progress rail in App with the home chapters under the header', () => {
     const app = fs.readFileSync(path.join(root, 'src/App.tsx'), 'utf8');
-    expect(app).toContain('<ChapterProgress chapters={HOME_CHAPTERS} stickBelow="#main-header" hideWithin="#home" behind="#portfolio .portfolio-wall-frame" />');
+    expect(app).toContain('<ChapterProgress chapters={HOME_CHAPTERS} stickBelow="#main-header" hideWithin="#home" behind="#portfolio .portfolio-wall-frame, .mcp-scroll .mcp-grid" />');
+  });
+
+  it('passes under both full-bleed zooms: the portfolio wall and the Figma MCP mockup', () => {
+    const mcp = fs.readFileSync(path.join(root, 'src/components/FigmaMcpShowcase.tsx'), 'utf8');
+    expect(mcp).toMatch(/<div className="mcp-scroll">[\s\S]*<div className="mcp-grid" ref=\{gridRef\}>/);
+    const portfolio = fs.readFileSync(path.join(root, 'src/components/PortfolioSection.tsx'), 'utf8');
+    expect(portfolio).toContain('portfolio-wall-frame');
   });
 
   it('every home chapter id exists in the homepage components', () => {

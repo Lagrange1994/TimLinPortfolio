@@ -6,7 +6,7 @@ import {
   MOBILE_BREAKPOINT,
   activeIndex,
   buildMarkers,
-  coversRail,
+  coverStart,
   generateTicks,
   isHiddenAt,
   layoutForWidth,
@@ -181,13 +181,17 @@ export default function ChapterProgress({
       }
       root.classList.toggle('is-hidden', isHiddenAt(y, vh, hideUntilRef.current));
       // Queried live: the target may mount and unmount (lazy sections).
-      let isBehind = false;
+      let cover: number | null = null;
       if (behind && layoutRef.current === 'vertical') {
-        const railBox = root.getBoundingClientRect();
-        isBehind = Array.from(document.querySelectorAll(behind))
-          .some((el) => coversRail(el.getBoundingClientRect(), railBox, vh));
+        cover = coverStart(
+          Array.from(document.querySelectorAll(behind), (el) => el.getBoundingClientRect()),
+          root.getBoundingClientRect(),
+          vh,
+        );
       }
-      root.classList.toggle('is-behind', isBehind);
+      root.classList.toggle('is-behind', cover !== null);
+      if (cover !== null) root.style.setProperty('--cp-cover', `${cover}px`);
+      else root.style.removeProperty('--cp-cover');
     }
     const next = activeIndex(y, vh, h, markersRef.current);
     if (next !== activeRef.current) {

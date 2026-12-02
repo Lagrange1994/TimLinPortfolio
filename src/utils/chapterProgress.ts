@@ -133,6 +133,22 @@ export function coversRail(box: Box, rail: Box, viewportHeight: number, margin =
   return onScreen && box.left < rail.right + margin && box.right > rail.left - margin;
 }
 
+/**
+ * Where, in px from the rail's top, the highest box covering the rail's
+ * column begins (0 if one starts above the rail), or null if none covers
+ * it. Only the rail below this line is hidden, so while a panel is still
+ * rising into view the rail above it stays visible.
+ */
+export function coverStart(boxes: Box[], rail: Box, viewportHeight: number, margin = 16): number | null {
+  let start: number | null = null;
+  for (const box of boxes) {
+    if (!coversRail(box, rail, viewportHeight, margin)) continue;
+    const y = Math.max(0, box.top - rail.top);
+    if (start === null || y < start) start = y;
+  }
+  return start;
+}
+
 export interface RulerTick {
   index: number;
   /** 0..1 along the rail */

@@ -62,7 +62,7 @@ export default function App() {
       <ErrorBoundary><Suspense fallback={<LazySectionFallback name="skills" />}><SkillsSection /></Suspense></ErrorBoundary>
       <LazyUnit name="portfolio"><ErrorBoundary><Suspense fallback={<LazySectionFallback name="portfolio" />}><PortfolioSection /></Suspense></ErrorBoundary></LazyUnit>
       <LazyUnit name="contact"><ErrorBoundary><Suspense fallback={<LazySectionFallback name="contact" />}><ContactSection /></Suspense></ErrorBoundary></LazyUnit>
-      <ChapterProgress chapters={HOME_CHAPTERS} stickBelow="#main-header" hideWithin="#home" behind="#portfolio .portfolio-wall-frame" />
+      <ChapterProgress chapters={HOME_CHAPTERS} stickBelow="#main-header" hideWithin="#home" behind="#portfolio .portfolio-wall-frame, .mcp-scroll .mcp-grid" />
       <BackToTop />
       <ChatPanel />
     </LangProvider>

@@ -21,10 +21,14 @@
 }
 
 /* While a `behind` element (the portfolio's full-bleed zoom) reaches into
-   the rail's column, the rail drops under page content: a negative z-index
-   paints after the fixed background scenes but before every section. */
+   the rail's column, everything from its top edge (--cp-cover, px from the
+   rail top) down is clipped away, so the rail reads as passing under it.
+   Above that line the rail stays on top: dropping the whole rail to a
+   negative z-index hid it under the previous section's background while the
+   panel was still rising. The other insets are negative so labels, ticks
+   and the ring hanging outside the 2px box are not clipped. */
 .cp.is-behind {
-  z-index: -1;
+  clip-path: inset(-40px -480px calc(100% - var(--cp-cover, 0px)) -40px);
 }
 
 /* Over the hideWithin element (the homepage hero) the whole rail steps away. */
