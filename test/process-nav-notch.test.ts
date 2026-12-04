@@ -104,19 +104,19 @@ describe('How I Use AI — phones get the solid stage too', () => {
 });
 
 describe('Design Process — the cards’ rim matches the container border', () => {
-  it('dark theme: a 1.5px .4 white border on the cards and badges', () => {
+  it('dark theme: a 2px .4 white border on the cards and badges', () => {
     const css = read('src/styles/portfolio.css');
-    expect(css).toMatch(/\.process-scroll-wrap--process\[data-notch\] :is\(\.process-card, \.process-step-badge\) \{\s*border-width: var\(--rim, 1\.5px\) !important;\s*border-color: rgba\(255, 255, 255, 0\.4\) !important;/);
+    expect(css).toMatch(/\.process-scroll-wrap--process\[data-notch\] :is\(\.process-card, \.process-step-badge\) \{\s*border-width: var\(--rim, 2px\) !important;\s*border-color: rgba\(255, 255, 255, 0\.4\) !important;/);
     // the hover cursor ring lies exactly on that rim
-    expect(css).toMatch(/\.process-card > \.sc-ring \{\s*inset: calc\(-1 \* var\(--rim, 1\.5px\)\);\s*padding: var\(--rim, 1\.5px\);/);
+    expect(css).toMatch(/\.process-card > \.sc-ring \{\s*inset: calc\(-1 \* var\(--rim, 2px\)\);\s*padding: var\(--rim, 2px\);/);
     expect(read('src/components/SkillsSection.tsx')).toContain("w.style.setProperty('--rim', `${rimPx()}px`);");
   });
 
   it('the container stroke takes the same device pixels as that snapped border', async () => {
     const { rimPx } = await import('../src/components/SkillsSection');
-    expect(rimPx(1)).toBe(1);           // 1.5px → 1 device px
-    expect(rimPx(1.5)).toBeCloseTo(4 / 3); // 2.25 → 2 device px
-    expect(rimPx(2)).toBe(1.5);         // 3 device px
+    expect(rimPx(1)).toBe(2);           // 2 device px
+    expect(rimPx(1.5)).toBe(2);         // 3 device px
+    expect(rimPx(1.25)).toBe(2 / 1.25); // 2.5 → 2 device px
     expect(read('src/components/SkillsSection.tsx')).toContain('path.style.strokeWidth = `${rimPx() * 2}px`;');
   });
 });
@@ -127,9 +127,9 @@ describe('notched cards — the hover radar ring', () => {
     expect(tsx).toContain('className="notch-radar"');
     expect(tsx).toContain("rd.querySelectorAll('path').forEach(p => p.setAttribute('d', d));");
     const css = read('src/styles/portfolio.css');
-    // the same 8 → 17px spread as card-radar: a 1px line, 2×(offset+1) less 2×offset
-    expect(css).toMatch(/@keyframes notch-radar-ring \{\s*from \{ stroke-width: 18px; stroke-opacity: var\(--radar-alpha\); \}\s*to\s+\{ stroke-width: 36px; stroke-opacity: 0; \}/);
-    expect(css).toMatch(/@keyframes notch-radar-inner \{\s*from \{ stroke-width: 16px; \}\s*to\s+\{ stroke-width: 34px; \}/);
+    // the same 0 → 12px spread as card-radar: a 1px line, 2×(offset+1) less 2×offset
+    expect(css).toMatch(/@keyframes notch-radar-ring \{\s*from \{ stroke-width: 2px; stroke-opacity: var\(--radar-alpha\); \}\s*to\s+\{ stroke-width: 26px; stroke-opacity: 0; \}/);
+    expect(css).toMatch(/@keyframes notch-radar-inner \{\s*from \{ stroke-width: 0px; \}\s*to\s+\{ stroke-width: 24px; \}/);
     expect(css).toContain('.about-notch:hover > .notch-radar .notch-radar-ring { animation: notch-radar-ring 3s ease-out infinite; }');
   });
 });
@@ -147,7 +147,7 @@ describe('Design Process — glass rim at the snapped width', () => {
 describe('Design Process — everything on the top edge lies on the thicker rim', () => {
   it('moves the glass highlight onto the rim and re-centres the STEP badge on it', () => {
     const css = read('src/styles/portfolio.css');
-    expect(css).toMatch(/\.process-card > \.card-glass-highlight \{\s*top: calc\(-1 \* var\(--rim, 1\.5px\)\);\s*height: var\(--rim, 1\.5px\);/);
+    expect(css).toMatch(/\.process-card > \.card-glass-highlight \{\s*top: calc\(-1 \* var\(--rim, 2px\)\);\s*height: var\(--rim, 2px\);/);
     expect(css).toContain('.process-scroll-wrap--process[data-notch] .process-step-badge { top: -14px; }');
   });
 });

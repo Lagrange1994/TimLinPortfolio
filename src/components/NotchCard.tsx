@@ -14,7 +14,7 @@ import { NOTCH_GAP, NOTCH_TURN as NOTCH_END_RADIUS } from '../utils/notchTokens'
 // notch, and its round end sets the notch's inner corner so the two share
 // a centre. Used by About's bento cards and Contact's LINE banner /
 // open-for-work strip.
-export default function NotchCard({ area, className, notch, children, side = 'left', shadow = true, badge }: {
+export default function NotchCard({ area, className, notch, children, side = 'left', shadow = true, badge, topLeft }: {
   area: string;
   className: string;
   // what sits in the notch; without it the card is a plain card (no notch
@@ -27,6 +27,9 @@ export default function NotchCard({ area, className, notch, children, side = 'le
   // a capsule sitting on the card's top border (outside the card, which the
   // notch clip would cut it with)
   badge?: ReactNode;
+  // a second notch cut out of the top-left corner (w × h, in the card's own
+  // px) for heading text running into the card; sized by the caller
+  topLeft?: { w: number; h: number };
 }) {
   const wrap = useRef<HTMLDivElement>(null);
   const card = useRef<HTMLDivElement>(null);
@@ -35,6 +38,7 @@ export default function NotchCard({ area, className, notch, children, side = 'le
   const outline = useRef<SVGPathElement>(null);
   const ring = useRef<SVGPathElement>(null);
   const glow = useRef<SVGRadialGradientElement>(null);
+  const tlW = topLeft?.w ?? 0, tlH = topLeft?.h ?? 0;
   const glowId = `notch-ring-${useId().replace(/:/g, '')}`;
   const radar = useRef<SVGSVGElement>(null);
   const radarMaskId = `${glowId}-radar`;
@@ -78,9 +82,12 @@ export default function NotchCard({ area, className, notch, children, side = 'le
         nr: NOTCH_END_RADIUS,
         nf: pr + NOTCH_GAP,
         side,
+        tl: tlW > 0 && tlH > 0 ? { w: tlW, h: tlH } : undefined,
         shape: /squircle|superellipse\(2\)/.test(cornerShape) ? 'squircle' : 'round',
       });
       w.style.setProperty('--notch-clip', `path('${d}')`);
+      // what sits in the card's top-left moves under that notch
+      w.style.setProperty('--tl-h', `${tlH}px`);
       // the outline: the card's own border colour/width (its CSS border is
       // hidden, see .has-notch), or --notch-stroke / --notch-stroke-w for
       // cards whose rim isn't a plain border (the LINE banner)
@@ -96,9 +103,10 @@ export default function NotchCard({ area, className, notch, children, side = 'le
       p.setAttribute('stroke-width', String(bw * 2));
       // the cursor ring (what .sc-card::after draws on other cards, with a
       // two-layer mask that can't follow the notch): the same path, stroked
-      // with a radial glow that tracks the pointer
+      // with a radial glow that tracks the pointer, as wide as the edge
+      // (at least the 1px the other cards' ring had)
       rg.setAttribute('d', d);
-      rg.setAttribute('stroke-width', '2');
+      rg.setAttribute('stroke-width', String(Math.max(bw, 1) * 2));
       // the hover radar ring (outline + card-radar on other cards, which
       // the clip cuts off here): the same path, outside the clip
       const rd = radar.current;
@@ -134,7 +142,7 @@ export default function NotchCard({ area, className, notch, children, side = 'le
       c.removeEventListener('transitionend', sync);
       c.removeEventListener('mousemove', onMove);
     };
-  }, [side]);
+  }, [side, tlW, tlH]);
   const sideClass = side === 'right' ? ' notch-right' : '';
   const hasNotch = notch != null && notch !== false;
   return (

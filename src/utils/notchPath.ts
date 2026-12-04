@@ -119,11 +119,15 @@ export function leftBayPath(w: number, h: number, { r, shape = 'squircle', bay }
 // card's own corner radius, in its corner `shape`. nr: the notch's two
 // outer ends (same shape). nf: its inner corner — always a circular arc,
 // concentric with the round end of what sits in the notch.
+// tl, optional: a second notch (w × h) cut out of the top-left corner for
+// heading text running into the card (the Overview wall's headline); its
+// outer ends `nr`, its inner corner round, `nr` too.
 export function notchPath(
   w: number,
   h: number,
-  { nw, nh, r, nr, nf, side, shape = 'squircle' }: {
+  { nw, nh, r, nr, nf, side, shape = 'squircle', tl }: {
     nw: number; nh: number; r: number; nr: number; nf: number; side: 'left' | 'right' | 'top-right'; shape?: CornerShape;
+    tl?: { w: number; h: number };
   },
 ): string {
   const k = (x: number, y: number, rr: number, s: CornerShape = shape): Corner => ({ x, y, r: rr, shape: s });
@@ -131,9 +135,14 @@ export function notchPath(
     // (How I Use AI's stage: its ⌃ ⌄ in the top-right corner)
     return cornerPath([k(0, 0, r), k(w - nw, 0, nr), k(w - nw, nh, nf, 'round'), k(w, nh, nr), k(w, h, r), k(0, h, r)]);
   }
+  const tw = tl ? Math.min(Math.max(tl.w, 0), w) : 0;
+  const th = tl ? Math.min(Math.max(tl.h, 0), h) : 0;
+  const topLeft = tw > 0.5 && th > 0.5
+    ? [k(0, th, r), k(tw, th, nr, 'round'), k(tw, 0, nr)]
+    : [k(0, 0, r)];
   return cornerPath(side === 'left'
-    ? [k(0, 0, r), k(w, 0, r), k(w, h, r), k(nw, h, nr), k(nw, h - nh, nf, 'round'), k(0, h - nh, nr)]
-    : [k(0, 0, r), k(w, 0, r), k(w, h - nh, nr), k(w - nw, h - nh, nf, 'round'), k(w - nw, h, nr), k(0, h, r)]);
+    ? [...topLeft, k(w, 0, r), k(w, h, r), k(nw, h, nr), k(nw, h - nh, nf, 'round'), k(0, h - nh, nr)]
+    : [...topLeft, k(w, 0, r), k(w, h - nh, nr), k(w - nw, h - nh, nf, 'round'), k(w - nw, h, nr), k(0, h, r)]);
 }
 
 // The same shape as a mask for a `thickness`-wide border ring (what

@@ -1,0 +1,209 @@
+/* Frosted glass cards, dark theme only (the light theme's cards are opaque
+   neumorphism, so there is nothing to see through them).
+   The recipe (a Figma glassmorphism tutorial): soft colourful blobs behind
+   the glass, then a white fill at 10-15%, a 20-30px background blur and a
+   1px white edge at 30%. Loaded after portfolio.css, with each card's own
+   base selector (the theme test in :where() adds no weight): it replaces
+   that base, while the cards' variants (coloured edges, the big-number
+   tiles, image tiles, all more specific) still win over it. */
+
+:where(:root:not([data-theme="light"])) {
+  --glass-card-fill: rgba(255, 255, 255, 0.08);
+  --glass-card-blur: blur(24px);
+  --glass-card-edge: rgba(255, 255, 255, 0.3);
+  /* 2px, not the tutorial's 1px: 1px read too thin on the site's cards
+     (1.5px rounds down to 1px on 1x screens) */
+  --glass-card-edge-w: 2px;
+  /* every card's hover edge, the one purple the site's cards already used */
+  --glass-card-edge-hov: rgba(108, 99, 255, 0.6);
+}
+
+/* 1. Something behind the glass: three soft blobs in the site's
+   blue-violet, fixed to the viewport behind every section (the hero's own
+   scene covers them up top). Plain radial gradients are already soft, so no
+   filter is needed. */
+:where(:root:not([data-theme="light"])) #bg-scene::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(38vmax 38vmax at 12% 22%, rgba(59, 91, 255, 0.34), transparent 70%),
+    radial-gradient(42vmax 42vmax at 88% 48%, rgba(108, 99, 255, 0.32), transparent 70%),
+    radial-gradient(34vmax 34vmax at 30% 92%, rgba(192, 76, 255, 0.26), transparent 70%);
+}
+
+/* The footer stays plain: a solid page-colour band, full width (the
+   footer itself is centred at 1440px), so the blobs don't tint it. */
+:where(:root:not([data-theme="light"])) footer {
+  position: relative;
+  background-color: var(--bg);
+  box-shadow: 0 0 0 100vmax var(--bg);
+  clip-path: inset(0 -100vmax);
+}
+
+/* 2. The glass: white fill, blur, white edge. The cards keep their grain,
+   top tint and sheen layers (background-image) on top of the new fill. */
+:where(:root:not([data-theme="light"])) .bento-card,
+:where(:root:not([data-theme="light"])) .ai-viewer,
+:where(:root:not([data-theme="light"])) .ai-pill.is-open .ai-pill-bg {
+  background-color: var(--glass-card-fill);
+  -webkit-backdrop-filter: var(--glass-card-blur);
+  backdrop-filter: var(--glass-card-blur);
+}
+
+:where(:root:not([data-theme="light"])) .bento-card {
+  border-color: var(--glass-card-edge);
+}
+
+/* 3. One edge and one hover for every card on the page, whatever its
+   family: the same width at rest (a variant's own edge colour stays), the
+   same purple edge on hover, a cursor ring as wide as the edge, plus the
+   radar pulse they all share already (card-radar). Width and the hover
+   colour are !important: the families set them with their own variant
+   rules and .border-glow-card forces its border with !important. The LINE
+   banner keeps its own green liquid-glass rim. */
+:where(:root:not([data-theme="light"])) :is(.bento-card, .process-card, .tech-item, .mcp-card,
+    .contact-card, .cta-strip, .skill-card, .project-card) {
+  border-width: var(--glass-card-edge-w) !important;
+  border-style: solid;
+}
+:where(:root:not([data-theme="light"])) :is(.process-card, .skill-card, .project-card, .contact-card) {
+  border-color: var(--glass-card-edge) !important;
+}
+/* the big-number tiles' faint white edge (forced at 10% in portfolio.css,
+   same selector, so this later one wins) */
+:root:not([data-theme="light"]) :is(.about-grid, .overview-grid) .bento-card.bento-stat-big {
+  border-color: var(--glass-card-edge) !important;
+}
+:root:not([data-theme="light"]) :is(.about-grid, .overview-grid) .bento-card.bento-stat-big:hover {
+  border-color: var(--glass-card-edge-hov) !important;
+}
+:where(:root:not([data-theme="light"])) :is(.bento-card, .process-card, .tech-item, .mcp-card,
+    .contact-card, .cta-strip, .skill-card, .project-card):hover {
+  border-color: var(--glass-card-edge-hov) !important;
+}
+:where(:root:not([data-theme="light"])) .sc-card::after,
+:where(:root:not([data-theme="light"])) .sc-ring {
+  padding: var(--glass-card-edge-w);
+}
+
+/* 4. One corner for every card from tablet up: the site's --card-r
+   squircle (Portfolio's tiles are already clipped to it in JS, so their
+   border now follows the clip). Phones keep their own 20px round corners
+   (end of portfolio.css). !important: each family sets its own radius,
+   some with two classes. */
+@media (min-width: 768px) {
+  :is(.bento-card, .process-card, .tech-item, .mcp-card, .contact-card,
+      .cta-strip, .line-banner, .skill-card, .project-card) {
+    border-radius: var(--card-r) !important;
+    corner-shape: squircle;
+  }
+}
+
+/* The Overview wall is scaled as one piece: its corners and edges are
+   divided by the scale so they render the same size as every other
+   section's. */
+@media (min-width: 1025px) {
+  .overview-grid {
+    --card-r: calc(48px / var(--wall-scale, 1));
+    --glass-card-edge-w: calc(2px / var(--wall-scale, 1));
+  }
+}
+
+/* The hover ring lies on the edge itself, not just inside it: the cards
+   clip at their border box instead of their padding box (overflow: clip
+   with a border-box clip margin; overflow: hidden can only clip at the
+   padding box), and the ring is pulled out by the edge width, so it
+   covers the border exactly, with the card's own outer corner. */
+:where(:root:not([data-theme="light"])) .sc-card {
+  overflow: clip;
+  overflow-clip-margin: border-box;
+}
+:where(:root:not([data-theme="light"])) .sc-card::after {
+  inset: calc(-1 * var(--glass-card-edge-w));
+  border-radius: var(--card-r);
+}
+@media (max-width: 767px) {
+  :where(:root:not([data-theme="light"])) .sc-card::after {
+    border-radius: 20px;
+    corner-shape: round;
+  }
+}
+/* the ring as a real element (cards that can't take .sc-card) still sits
+   inside the edge: its corner is the edge's inner radius */
+:where(:root:not([data-theme="light"])) .sc-ring {
+  border-radius: max(0px, calc(var(--card-r) - var(--glass-card-edge-w)));
+}
+@media (max-width: 767px) {
+  :where(:root:not([data-theme="light"])) .sc-ring {
+    border-radius: calc(20px - var(--glass-card-edge-w));
+    corner-shape: round;
+  }
+}
+
+/* Design Process (desktop carousel): its cards draw their rim as a
+   gradient under a transparent border (portfolio.css), and their hover
+   ring lies on that rim itself, so it keeps the card's outer radius; on
+   hover the rim takes the same purple as every other card's edge. */
+@media (min-width: 1025px) {
+  :root:not([data-theme="light"]) .process-scroll-wrap--process[data-notch] .process-card > .sc-ring {
+    border-radius: var(--card-r);
+  }
+  :root:not([data-theme="light"]) .process-scroll-wrap--process[data-notch] .process-card:hover {
+    background:
+      linear-gradient(#0d0a1c, #0d0a1c) padding-box,
+      linear-gradient(var(--glass-card-edge-hov), var(--glass-card-edge-hov)) border-box !important;
+  }
+}
+
+/* 5. The hover layers beside or under each card (its big-blur hover
+   shadow, the spotlight wash) take the card's own corner too: each had a
+   radius of its own written in (48px, 20px on Portfolio's tiles), so the
+   glow's corners stopped matching the card's once the cards changed. */
+@media (min-width: 768px) {
+  .bento-shadow,
+  .card-shadow-wrap::after,
+  .project-card-shadow::after,
+  .tech-item-wrap::after,
+  .grid-card-shadow::after,
+  .process-card > .card-hover-shadow,
+  .process-card .bg-spotlight {
+    border-radius: var(--card-r);
+    corner-shape: squircle;
+  }
+
+  /* How I Use AI's open step card: the same corner as every card (its
+     closed state stays a pill, its top-left stays the chat bubble's
+     point), and its layers follow it */
+  .ai-pill.is-open .ai-pill-bg {
+    border-radius: var(--card-r);
+    border-top-left-radius: 7px;
+    corner-shape: squircle;
+  }
+  .ai-pill.is-open .ai-pill-bg > :is(.card-hover-shadow, .sc-overlay, .sc-ring, .spotlight-layer) {
+    corner-shape: squircle;
+  }
+}
+
+/* The How I Use AI pills draw their edge as an inset shadow: the same
+   width and colours as every card's border, rest and hover. */
+:root:not([data-theme="light"]) .ai-pill-bg {
+  box-shadow: inset 0 0 0 var(--glass-card-edge-w) var(--glass-card-edge);
+}
+:root:not([data-theme="light"]) .ai-pill:hover .ai-pill-bg {
+  box-shadow: inset 0 0 0 var(--glass-card-edge-w) var(--glass-card-edge-hov);
+}
+:root:not([data-theme="light"]) .ai-pill.is-open .ai-pill-bg {
+  box-shadow: inset 0 0 0 var(--glass-card-edge-w) color-mix(in oklab, var(--ai-accent) 32%, transparent), var(--card-shadow-md), var(--card-edge);
+}
+:root:not([data-theme="light"]) .ai-pill.is-open:hover .ai-pill-bg {
+  box-shadow: inset 0 0 0 var(--glass-card-edge-w) var(--glass-card-edge-hov), var(--card-shadow-md), var(--card-edge);
+}
+
+/* The pills' edge is an inset shadow inside the box, so their ring lies
+   on it: the pill's own outer corner, not the inner one. */
+:where(:root:not([data-theme="light"])) .ai-pill-bg > .sc-ring {
+  border-radius: inherit;
+  corner-shape: inherit;
+}

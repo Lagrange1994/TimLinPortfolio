@@ -90,11 +90,11 @@ describe('Design Process is a 1-per-page full-width carousel on phones', () => {
     // Clip only sideways: shadows below and badges above stay visible.
     expect(wrap).toMatch(/overflow-x:\s*clip;/);
     expect(wrap).toMatch(/overflow-y:\s*visible;/);
-    // Regression: the hover radar ring (outline pulsing up to 17px outside
+    // Regression: the hover radar ring (outline pulsing up to 12px outside
     // the card) was cut on both sides when the clip sat on the card edges.
     // The clip box now reaches the screen edges (= .section's 16px padding).
     expect(wrap).toMatch(/margin:\s*0 -16px;/);
-    expect(css).toMatch(/to\s*\{ outline-offset: 17px;/);
+    expect(css).toMatch(/to\s*\{ outline-offset: 12px;/);
     expect(mobileBlock).not.toMatch(/\.process-column-grid \{[^}]*transform:\s*none !important;/);
   });
 

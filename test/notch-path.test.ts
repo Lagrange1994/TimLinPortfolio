@@ -8,6 +8,22 @@ const pts = (d: string) => [...d.matchAll(/-?\d+(?:\.\d+)?/g)].map(m => Number(m
 describe('notchPath', () => {
   const opts = { nw: 120, nh: 50, r: 24, nr: 18, nf: 33 };
 
+  it('tl: a second notch cut out of the top-left corner', () => {
+    const d = notchPath(400, 200, { ...opts, side: 'right', tl: { w: 150, h: 40 } });
+    expect((d.match(/M /g) ?? []).length).toBe(1);
+    // two more corners than the plain card
+    expect((d.match(/[ML] /g) ?? []).length).toBe(8 * 13);
+    const a = pts(d);
+    const xs = a.filter((_, i) => i % 2 === 0), ys = a.filter((_, i) => i % 2 === 1);
+    // the notch's straight sides: x = tl.w from the top edge, y = tl.h from the left edge
+    expect(a.some((v, i) => i % 2 === 0 && Math.abs(v - 150) < 0.01 && ys[(i / 2) | 0] < 40)).toBe(true);
+    expect(Math.min(...xs.filter((_, i) => ys[i] < 20))).toBeGreaterThan(149);
+  });
+
+  it('tl: an empty top-left notch leaves the plain corner', () => {
+    expect(notchPath(400, 200, { ...opts, side: 'right', tl: { w: 0, h: 40 } })).toBe(notchPath(400, 200, { ...opts, side: 'right' }));
+  });
+
   it('is a single closed path, rounded at every corner', () => {
     for (const side of ['left', 'right'] as const) {
       const d = notchPath(400, 200, { ...opts, side });

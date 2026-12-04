@@ -232,11 +232,12 @@ function setOutline(svg: SVGSVGElement | null, w: number, h: number, d: string) 
   path.style.strokeWidth = `${rimPx() * 2}px`;
 }
 
-// The cards' 1.5px border as the browser draws it: borders snap down to
-// whole device pixels (2 on a 1.5× display, 1.333 CSS px). The container's
-// SVG stroke isn't snapped, so it takes the same width here to match.
+// The cards' border (the site-wide 2px card edge, glass-cards.css) as the
+// browser draws it: borders snap down to whole device pixels (3 on a 1.5×
+// display, 2 CSS px). The container's SVG stroke isn't snapped, so it
+// takes the same width here to match.
 export function rimPx(dpr = typeof window === 'undefined' ? 1 : window.devicePixelRatio || 1) {
-  return Math.max(1, Math.floor(1.5 * dpr)) / dpr;
+  return Math.max(1, Math.floor(2 * dpr)) / dpr;
 }
 
 // Design Process on desktop: the carousel sits in a filled container whose

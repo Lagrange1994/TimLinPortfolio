@@ -3,6 +3,7 @@ import { useLang } from '../context/LangContext';
 import CardSwap, { Card } from './CardSwap';
 import AiFlowStepper from './AiFlowStepper';
 import NotchCard from './NotchCard';
+import { NOTCH_TEXT_PAD } from '../utils/notchTokens';
 import WorkCube, { type CubeWork } from './WorkCube';
 import { useLiveTiles } from '../utils/useLiveTiles';
 import { chunkLines } from '../utils/chunkLines';
@@ -96,12 +97,50 @@ export function wallScale(fitW: number): number {
   return s > 0 ? s : 1;
 }
 
+// Desktop: the headline sits in the wall's top-left notch, like My
+// Portfolio's: the lead under the title runs no further than the Web
+// tile's left edge (in the wall's own px, at the wall's scale), less the
+// notch's text pad.
+export function leadNotchWidth(webLeft: number, scale: number): number {
+  return Math.max(0, webLeft * scale - NOTCH_TEXT_PAD);
+}
+
+// The title may run on into a notch cut out of the Web tile's top-left,
+// but stops short of Tools and leaves the Web tile at least WEB_MIN_TAB of
+// its top edge; past that it wraps.
+export const WEB_MIN_TAB = 160;
+export function titleNotchWidth(webLeft: number, webW: number, toolsLeft: number, scale: number): number {
+  return Math.max(0, Math.min(toolsLeft, webLeft + webW - WEB_MIN_TAB) * scale - NOTCH_TEXT_PAD);
+}
+
+// The Web tile's top-left notch (its own px) for a title whose text ends
+// at titleRight and is titleH tall (screen px, from the wall's top-left):
+// none if the title ends before the tile.
+export function webTitleNotch(titleRight: number, titleH: number, webLeft: number, scale: number): { w: number; h: number } | undefined {
+  const w = (titleRight + NOTCH_TEXT_PAD) / scale - webLeft;
+  if (!(w > 0) || !(titleH > 0)) return undefined;
+  return { w, h: (titleH + NOTCH_TEXT_PAD) / scale };
+}
+
+// The Web tile's left edge in the wall's own (unscaled) px: offsetLeft is
+// layout, untouched by the wall's scale and the tiles' entrance transforms.
+function leftInWall(el: HTMLElement, wall: HTMLElement): number {
+  let x = 0;
+  let node: HTMLElement | null = el;
+  while (node && node !== wall) {
+    x += node.offsetLeft;
+    node = node.offsetParent as HTMLElement | null;
+  }
+  return node === wall ? x : NaN;
+}
+
 export default function OverviewSection() {
   const { t } = useLang();
   const light = useLightTheme();
   const fitRef = useRef<HTMLDivElement>(null);
   const worksRef = useRef<HTMLDivElement>(null);
   const steps = useLiveTiles(WALL_TILES.length, worksRef);
+  const [webNotch, setWebNotch] = useState<{ w: number; h: number }>();
 
   useProfileTilt();
   useDigitWheel('overview-grid');
@@ -110,11 +149,48 @@ export default function OverviewSection() {
   useEffect(() => {
     const fit = fitRef.current;
     if (!fit) return;
-    const apply = () => fit.style.setProperty('--wall-scale', String(wallScale(fit.clientWidth)));
+    // Every value goes on boxes with no entrance animation: the title's and
+    // lead's own inline styles are cleared once their rise ends.
+    const headline = fit.previousElementSibling as HTMLElement | null;
+    const title = headline?.querySelector<HTMLElement>('.about-h2');
+    const lead = headline?.querySelector<HTMLElement>('.about-lead');
+    const grid = fit.querySelector<HTMLElement>('.overview-grid');
+    const web = fit.querySelector<HTMLElement>('.overview-tile-big');
+    const tools = fit.querySelector<HTMLElement>('.overview-area-tools');
+    const setNotch = (next?: { w: number; h: number }) => setWebNotch(prev =>
+      prev && next && Math.abs(prev.w - next.w) < 0.5 && Math.abs(prev.h - next.h) < 0.5 ? prev : next);
+    const apply = () => {
+      const scale = wallScale(fit.clientWidth);
+      fit.style.setProperty('--wall-scale', String(scale));
+      if (!headline || !title || !lead || !grid || !web || !tools) return;
+      const webLeft = leftInWall(web, grid), toolsLeft = leftInWall(tools, grid);
+      if (!window.matchMedia('(min-width: 1025px)').matches || !Number.isFinite(webLeft) || !Number.isFinite(toolsLeft)) {
+        headline.style.removeProperty('--lead-max');
+        headline.style.removeProperty('--title-max');
+        fit.style.removeProperty('--head-h');
+        setNotch(undefined);
+        return;
+      }
+      headline.style.setProperty('--lead-max', `${leadNotchWidth(webLeft, scale)}px`);
+      headline.style.setProperty('--title-max', `${titleNotchWidth(webLeft, web.offsetWidth, toolsLeft, scale)}px`);
+      fit.style.setProperty('--head-h', `${headline.offsetHeight}px`);
+      // where the title's text ends: its rect, undone from any zoom on the
+      // section (the headline's rect over its layout width)
+      const box = headline.getBoundingClientRect();
+      const zoom = headline.offsetWidth ? box.width / headline.offsetWidth : 1;
+      const range = document.createRange();
+      range.selectNodeContents(title);
+      if (typeof range.getBoundingClientRect !== 'function') return;
+      const right = (range.getBoundingClientRect().right - box.left) / (zoom || 1);
+      setNotch(webTitleNotch(right, title.offsetHeight, webLeft, scale));
+    };
     apply();
     if (typeof ResizeObserver === 'undefined') return;
     const ro = new ResizeObserver(apply);
     ro.observe(fit);
+    // the headline's own size changes with the language and its font loading
+    if (title) ro.observe(title);
+    if (lead) ro.observe(lead);
     return () => ro.disconnect();
   }, []);
 
@@ -177,6 +253,7 @@ export default function OverviewSection() {
               area="overview-tile-big"
               side="right"
               shadow={false}
+              topLeft={webNotch}
               className="bento-card overview-tile overview-tile--web rise-card"
               notch={
                 <button type="button" className="about-more about-action" onClick={() => scrollToSectionAligned('portfolio')}>

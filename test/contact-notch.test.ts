@@ -29,7 +29,7 @@ describe('Contact notched cards', () => {
     // outline's second path, not .sc-card::after
     expect(css).toContain('.about-notch > .has-notch::after { display: none; }');
     expect(notch).toMatch(/<path ref=\{ring\} className="notch-ring" fill="none" stroke=\{`url\(#\$\{glowId\}\)`\} \/>/);
-    expect(notch).toMatch(/\}, \[side\]\);/);
+    expect(notch).toMatch(/\}, \[side, tlW, tlH\]\);/);
     expect(css).toContain('.about-notch.notch-right > .about-notch-tags { justify-self: end; }');
   });
 

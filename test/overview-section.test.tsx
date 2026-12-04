@@ -9,8 +9,9 @@ const scrollTo = vi.hoisted(() => vi.fn());
 vi.mock('../src/utils/navHeader', () => ({ scrollToSectionAligned: scrollTo }));
 
 import OverviewSection, {
-  wallScale, WALL_MIN_W, WALL_H, DESIGN_STEPS, DESIGN_TOOLS, WALL_TILES, STEP_MS,
+  wallScale, leadNotchWidth, titleNotchWidth, webTitleNotch, WEB_MIN_TAB, WALL_MIN_W, WALL_H, DESIGN_STEPS, DESIGN_TOOLS, WALL_TILES, STEP_MS,
 } from '../src/components/OverviewSection';
+import { NOTCH_TEXT_PAD } from '../src/utils/notchTokens';
 import { LangProvider } from '../src/context/LangContext';
 import { translations } from '../src/i18n/translations';
 
@@ -152,6 +153,79 @@ describe('wall scale (desktop)', () => {
     expect(css).toMatch(new RegExp(`left: 0;\\s*top: 0;\\s*width: calc\\(100% \\/ var\\(--wall-scale, 1\\)\\);\\s*height: ${WALL_H}px;\\s*transform: scale\\(var\\(--wall-scale, 1\\)\\);\\s*transform-origin: 0 0;`));
     // no hero stage left behind
     for (const gone of ['hero-stage', 'hero-clip', 'overview-window', '--panel-clip']) expect(css).not.toContain(gone);
+  });
+
+  it('lead notch: the lead stops short of the Web tile, at the wall scale', () => {
+    expect(leadNotchWidth(700, 1)).toBe(700 - NOTCH_TEXT_PAD);
+    expect(leadNotchWidth(700, 0.5)).toBe(350 - NOTCH_TEXT_PAD);
+    expect(leadNotchWidth(0, 1)).toBe(0);
+  });
+
+  it('title notch: stops short of Tools, and leaves the Web tile a tab of its top edge', () => {
+    // Tools nearer than the tab limit
+    expect(titleNotchWidth(600, 600, 1000, 1)).toBe(1000 - NOTCH_TEXT_PAD);
+    // the Web tile's tab limit nearer than Tools
+    expect(titleNotchWidth(600, 300, 1000, 0.5)).toBe((900 - WEB_MIN_TAB) * 0.5 - NOTCH_TEXT_PAD);
+  });
+
+  it("web notch: the title's overrun into the Web tile, in the tile's own px", () => {
+    expect(webTitleNotch(800, 40, 600, 1)).toEqual({ w: 800 + NOTCH_TEXT_PAD - 600, h: 40 + NOTCH_TEXT_PAD });
+    expect(webTitleNotch(400, 40, 600, 0.5)).toEqual({ w: (400 + NOTCH_TEXT_PAD) / 0.5 - 600, h: (40 + NOTCH_TEXT_PAD) / 0.5 });
+    // the title ends before the tile: no notch
+    expect(webTitleNotch(500, 40, 600, 1)).toBeUndefined();
+    expect(webTitleNotch(800, 0, 600, 1)).toBeUndefined();
+  });
+
+  it('CSS: the lead sits in a notch, Profile and the App tiles start under it', () => {
+    const css = readFileSync(resolve(root, 'src/styles/portfolio.css'), 'utf8').replace(/\r\n/g, '\n');
+    expect(css).toContain('--notch-d: calc((var(--head-h, 0px) + var(--notch-text-pad, 16px)) / var(--wall-scale, 1));');
+    expect(css).toContain('margin-top: calc(-1 * var(--head-h, 0px));');
+    expect(css).toContain('height: calc((848px + var(--notch-d)) * var(--wall-scale, 1));');
+    expect(css).toContain('". works works works works works tools"');
+    expect(css).toContain('.overview-tile--a { grid-area: 2 / 1; }');
+    expect(css).toContain('.overview-works > .overview-tile-big { grid-area: 1 / 2 / 4 / 3; }');
+    expect(css).toContain('.overview-headline > .about-lead { max-width: var(--lead-max, none); }');
+    expect(css).toContain('.overview-headline > .about-h2 { max-width: var(--title-max, none); }');
+    // How I Design: the same flat ground as the Design Process image cards
+    expect(css).toMatch(/:root:not\(\[data-theme="light"\]\) \.bento-card\.overview-design \{\s*background-color: #0d0a1c;\s*background-image: none;/);
+    expect(css).toContain('.process-card--has-img.border-glow-card {\n      background-color: #0d0a1c !important;');
+    // the bottom row: Service Domains no taller than its row-mates
+    expect(css).toContain('.overview-grid .bento-area-domains { min-height: 0; }');
+    expect(css).toContain('.overview-tile-big .overview-pill { top: calc(16px + var(--tl-h, 0px)); }');
+  });
+});
+
+describe('lead notch wiring', () => {
+  afterEach(cleanup);
+  const mount = () => render(<LangProvider><OverviewSection /></LangProvider>);
+
+  it('desktop: sets the lead height and width cap on unanimated boxes', () => {
+    stubMatchMedia(true);
+    // jsdom has no layout: give every box a parent chain and a left offset
+    const parent = vi.spyOn(HTMLElement.prototype, 'offsetParent', 'get').mockImplementation(function (this: HTMLElement) { return this.parentElement; });
+    const left = vi.spyOn(HTMLElement.prototype, 'offsetLeft', 'get').mockReturnValue(100);
+    const { container } = mount();
+    parent.mockRestore();
+    left.mockRestore();
+    const fit = container.querySelector<HTMLElement>('.overview-fit')!;
+    const headline = container.querySelector<HTMLElement>('.overview-headline')!;
+    expect(fit.style.getPropertyValue('--head-h')).toMatch(/px$/);
+    expect(parseFloat(headline.style.getPropertyValue('--lead-max'))).toBeGreaterThan(0);
+    expect(headline.style.getPropertyValue('--title-max')).toMatch(/px$/);
+  });
+
+  it('desktop, Web tile outside the wall: no width caps', () => {
+    stubMatchMedia(true);
+    const { container } = mount();
+    expect(container.querySelector<HTMLElement>('.overview-headline')!.style.getPropertyValue('--lead-max')).toBe('');
+  });
+
+  it('below desktop: leaves both unset', () => {
+    stubMatchMedia(false);
+    const { container } = mount();
+    expect(container.querySelector<HTMLElement>('.overview-fit')!.style.getPropertyValue('--head-h')).toBe('');
+    expect(container.querySelector<HTMLElement>('.overview-headline')!.style.getPropertyValue('--lead-max')).toBe('');
+    stubMatchMedia(true);
   });
 });
 

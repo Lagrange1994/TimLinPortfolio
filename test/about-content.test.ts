@@ -327,7 +327,7 @@ describe('About content', () => {
   it('Overview desktop grid follows Layout A', () => {
     const start = css.indexOf('Desktop: the wall as its own section under the hero');
     expect(start).toBeGreaterThan(-1);
-    const block = css.slice(start, start + 4000);
+    const block = css.slice(start, start + 7000);
     expect(block).toMatch(/minmax\(0, 437fr\) minmax\(0, 269fr\) minmax\(0, 219fr\) minmax\(0, 109fr\)\s*minmax\(0, 133fr\) minmax\(0, 195fr\) minmax\(0, 370fr\);/);
     expect(block).toMatch(/"profile works works works works works tools"\s*"profile works works works works works design"\s*"profile workflow workflow workflow workflow workflow design"\s*"stats stats domains domains domains cta cta";/);
     // the AI card's row is its content height; the profile card fills its column
