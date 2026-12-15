@@ -4696,9 +4696,6 @@
       border-color: rgba(108, 99, 255, 0.25);
     }
 
-    .bento-card.about-cta-card:hover {
-      border-color: rgba(108, 99, 255, 0.4);
-    }
 
     .btn-glass.btn-grad.about-cta-btn {
       height: 44px;
@@ -4925,7 +4922,6 @@
     }
 
     .process-card:hover {
-      border-color: rgba(108, 99, 255, 0.4);
       background: var(--glass-bg-hov);
       transform: translateY(var(--card-lift));
     }
@@ -6327,9 +6323,6 @@
       transition: all .25s;
     }
 
-    .tech-item:hover {
-      border-color: rgba(108, 99, 255, 0.4);
-    }
 
     .tech-item.html-item {
       border: 1px solid rgba(96, 165, 250, 0.22);
@@ -7637,9 +7630,6 @@
       transition: all .3s;
     }
 
-    .project-card:hover {
-      border-color: var(--glass-border-hov);
-    }
 
     .project-card img {
       width: 100%;
@@ -8360,6 +8350,11 @@
       line-height: 1.5;
     }
     .skill-card--wide .fit-type-bubble { padding: 8px 10px; font-size: 12px; }
+    /* the full sentence and the typed part share one cell: the hidden full
+       one sizes the bubble, so the card never grows as the text types out */
+    .fit-type-bubble { display: grid; }
+    .fit-type-full, .fit-type-live { grid-area: 1 / 1; }
+    .fit-type-full { visibility: hidden; }
     .fit-caret {
       display: inline-block;
       width: 2px;
@@ -8868,7 +8863,6 @@
 
     .contact-card:hover {
       transform: translateY(var(--card-lift));
-      border-color: var(--border-hi);
     }
 
     /* .card-shadow-wrap wraps .contact-card/.cta-strip/.faq-card in
@@ -9026,7 +9020,6 @@
 
     .cta-strip:hover {
       transform: translateY(var(--card-lift));
-      border-color: rgba(108, 99, 255, 0.4);
     }
 
     .cta-txt {
@@ -14302,14 +14295,14 @@
       .process-scroll-wrap--process[data-notch] > .pn-outline { display: block; clip-path: var(--pn-clip); }
       .process-scroll-wrap--process[data-notch] .process-column-grid--inhouse { padding: 24px; }
       /* The cards' rim (and their STEP badges riding it) as bright and as
-         thick as the container's border: the site's 2px card edge, which
+         thick as the container's border: the site's 1.5px card edge, which
          the browser snaps to whole device pixels — the
          container's stroke is snapped the same way (rimPx), so both draw
          the same device pixels at any zoom. (An inset shadow sat under the
          card's illustration layer and got covered.)
          (!important: .border-glow-card pins its own border, 1px included.) */
       :root:not([data-theme="light"]) .process-scroll-wrap--process[data-notch] :is(.process-card, .process-step-badge) {
-        border-width: var(--rim, 2px) !important;
+        border-width: var(--rim, 1.5px) !important;
         border-color: rgba(255, 255, 255, 0.4) !important;
       }
       /* Glass rim at that width: the border goes transparent and a
@@ -14343,12 +14336,12 @@
       /* the glass top-edge highlight likewise (top: 0, 1px: it lay under
          the rim as a second line) */
       :root:not([data-theme="light"]) .process-scroll-wrap--process[data-notch] .process-card > .card-glass-highlight {
-        top: calc(-1 * var(--rim, 2px));
-        height: var(--rim, 2px);
+        top: calc(-1 * var(--rim, 1.5px));
+        height: var(--rim, 1.5px);
       }
       :root:not([data-theme="light"]) .process-scroll-wrap--process[data-notch] .process-card > .sc-ring {
-        inset: calc(-1 * var(--rim, 2px));
-        padding: var(--rim, 2px);
+        inset: calc(-1 * var(--rim, 1.5px));
+        padding: var(--rim, 1.5px);
       }
       .process-scroll-wrap--process[data-notch] .process-swipe-nav { right: 0; bottom: 0; }
       .process-scroll-wrap--process[data-notch] .process-swipe-controls { bottom: 24px; }

@@ -8,16 +8,30 @@ const app = readFileSync(resolve(__dirname, '../src/App.tsx'), 'utf8');
 const FAMILIES = ['.bento-card', '.process-card', '.tech-item', '.mcp-card', '.contact-card', '.cta-strip', '.skill-card', '.project-card'];
 
 describe('glass cards', () => {
-  it('uses the glassmorphism recipe: white fill 10% or less, 20-30px blur, 30% white edge', () => {
+  it('uses the glassmorphism recipe: white fill 10% or less, 20-30px blur, a 1.5px edge', () => {
     const fill = css.match(/--glass-card-fill:\s*rgba\(255, 255, 255, ([\d.]+)\)/);
     const blur = css.match(/--glass-card-blur:\s*blur\((\d+)px\)/);
     expect(fill && Number(fill[1])).toBeLessThanOrEqual(0.15);
     expect(blur && Number(blur[1])).toBeGreaterThanOrEqual(20);
     expect(blur && Number(blur[1])).toBeLessThanOrEqual(30);
-    expect(css).toMatch(/--glass-card-edge:\s*rgba\(255, 255, 255, 0\.3\)/);
-    // a heavier edge than the tutorial's 1px, whole pixels only
-    expect(css).toMatch(/--glass-card-edge-w:\s*2px/);
-    expect(css).toMatch(/\.bento-card \{\s*border-color: var\(--glass-card-edge\);\s*\}/);
+    expect(css).toMatch(/--glass-card-edge-w:\s*1\.5px/);
+  });
+
+  it('every card keeps its own edge colour, at rest and on hover', () => {
+    const rules = css.replace(/\/\*[\s\S]*?\*\//g, '');
+    // no shared edge colour over the cards' own
+    expect(rules).not.toMatch(/border-color:/);
+    expect(rules).not.toContain('--glass-card-edge:');
+    expect(rules).not.toContain('--glass-card-edge-hov');
+    // and no family turns purple (or brighter) on hover
+    const base = readFileSync(resolve(__dirname, '../src/styles/portfolio.css'), 'utf8').replace(/\r/g, '');
+    for (const sel of ['.process-card:hover', '.tech-item:hover', '.project-card:hover', '.contact-card:hover', '.cta-strip:hover', '.bento-card.about-cta-card:hover']) {
+      const at = base.indexOf(`\n    ${sel} {`);
+      if (at < 0) continue;
+      expect(base.slice(at, base.indexOf('}', at)), sel).not.toMatch(/border-color/);
+    }
+    // the AI pills: their own --border, unchanged on hover
+    expect(css).toMatch(/\.ai-pill-bg,\s*:root:not\(\[data-theme="light"\]\) \.ai-pill:not\(\.is-open\):hover \.ai-pill-bg \{\s*box-shadow: inset 0 0 0 var\(--glass-card-edge-w\) var\(--border\);/);
   });
 
   it('puts coloured blobs behind the glass', () => {
@@ -28,19 +42,13 @@ describe('glass cards', () => {
     expect(css).toMatch(/\)\) footer \{[^}]*background-color: var\(--bg\);[^}]*box-shadow: 0 0 0 100vmax var\(--bg\);[^}]*clip-path: inset\(0 -100vmax\);/);
   });
 
-  it('every card family: the same edge width at rest, the same purple on hover', () => {
+  it('every card family: the same edge width', () => {
     const rest = css.match(/:is\(([^)]*)\) \{\s*border-width: var\(--glass-card-edge-w\) !important;/);
-    const hover = css.match(/:is\(([^)]*)\):hover \{\s*border-color: var\(--glass-card-edge-hov\) !important;/);
-    for (const f of FAMILIES) {
-      expect(rest?.[1], f).toContain(f);
-      expect(hover?.[1], f).toContain(f);
-    }
-    // the faint 10% edges (plain families, the big-number tiles) at the same 30%
-    expect(css).toMatch(/:is\(\.process-card, \.skill-card, \.project-card, \.contact-card\) \{\s*border-color: var\(--glass-card-edge\) !important;/);
-    expect(css).toMatch(/\.bento-card\.bento-stat-big \{\s*border-color: var\(--glass-card-edge\) !important;/);
-    expect(css).toMatch(/\.bento-card\.bento-stat-big:hover \{\s*border-color: var\(--glass-card-edge-hov\) !important;/);
-    // Design Process's gradient rim turns the same purple
-    expect(css).toMatch(/\.process-card:hover \{\s*background:\s*linear-gradient\(#0d0a1c, #0d0a1c\) padding-box,\s*linear-gradient\(var\(--glass-card-edge-hov\), var\(--glass-card-edge-hov\)\) border-box !important;/);
+    for (const f of FAMILIES.filter(f => f !== '.skill-card')) expect(rest?.[1], f).toContain(f);
+    // the solid purple skill cards get no edge
+    expect(rest?.[1]).not.toContain('.skill-card');
+    // Design Process keeps its own gradient rim on hover (not flattened to one colour)
+    expect(css).not.toMatch(/\.process-card:hover \{\s*background:/);
   });
 
   it('the cursor ring lies on the edge itself: border-box clip, pulled out by the edge width', () => {
@@ -61,7 +69,7 @@ describe('glass cards', () => {
     const corner = css.match(/@media \(min-width: 768px\) \{\s*:is\(([^)]*)\) \{\s*border-radius: var\(--card-r\) !important;\s*corner-shape: squircle;/);
     for (const f of FAMILIES) expect(corner?.[1], f).toContain(f);
     expect(css).toContain('--card-r: calc(48px / var(--wall-scale, 1));');
-    expect(css).toContain('--glass-card-edge-w: calc(2px / var(--wall-scale, 1));');
+    expect(css).toContain('--glass-card-edge-w: calc(1.5px / var(--wall-scale, 1));');
   });
 
   it('outside the shared corner/scale rules, only applies in the dark theme', () => {
@@ -81,7 +89,7 @@ describe('glass cards', () => {
       parts.push(part);
       for (const p of parts) expect(p.trim(), p).toMatch(/^(:where\()?:root:not\(\[data-theme="light"\]\)/);
     }
-    expect(css).toMatch(/\)\) \.bento-card\s*\{/);
+    expect(css).toMatch(/\)\) \.bento-card,/);
   });
 
   it('loads after portfolio.css so it overrides the base card fill', () => {

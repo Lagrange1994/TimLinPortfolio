@@ -10,12 +10,9 @@
 :where(:root:not([data-theme="light"])) {
   --glass-card-fill: rgba(255, 255, 255, 0.08);
   --glass-card-blur: blur(24px);
-  --glass-card-edge: rgba(255, 255, 255, 0.3);
-  /* 2px, not the tutorial's 1px: 1px read too thin on the site's cards
-     (1.5px rounds down to 1px on 1x screens) */
-  --glass-card-edge-w: 2px;
-  /* every card's hover edge, the one purple the site's cards already used */
-  --glass-card-edge-hov: rgba(108, 99, 255, 0.6);
+  /* 1.5px, between the tutorial's 1px (too thin on the site's cards) and
+     2px (too heavy): 2 device px on a 1.5x screen, 1 on a 1x screen */
+  --glass-card-edge-w: 1.5px;
 }
 
 /* 1. Something behind the glass: three soft blobs in the site's
@@ -42,7 +39,9 @@
   clip-path: inset(0 -100vmax);
 }
 
-/* 2. The glass: white fill, blur, white edge. The cards keep their grain,
+/* 2. The glass: white fill and blur. Each card keeps its own edge colour
+   (a variant's tint, the big-number tiles' faint white), only its width is
+   shared (below). The cards keep their grain,
    top tint and sheen layers (background-image) on top of the new fill. */
 :where(:root:not([data-theme="light"])) .bento-card,
 :where(:root:not([data-theme="light"])) .ai-viewer,
@@ -52,36 +51,17 @@
   backdrop-filter: var(--glass-card-blur);
 }
 
-:where(:root:not([data-theme="light"])) .bento-card {
-  border-color: var(--glass-card-edge);
-}
-
-/* 3. One edge and one hover for every card on the page, whatever its
-   family: the same width at rest (a variant's own edge colour stays), the
-   same purple edge on hover, a cursor ring as wide as the edge, plus the
-   radar pulse they all share already (card-radar). Width and the hover
-   colour are !important: the families set them with their own variant
-   rules and .border-glow-card forces its border with !important. The LINE
-   banner keeps its own green liquid-glass rim. */
+/* 3. One edge width for every card on the page, whatever its family, in
+   the card's own edge colour, which stays the same on hover (the live
+   site's hover: the cursor ring gliding along the edge, the spotlight and
+   the radar pulse, no colour change). Width is !important: the families
+   set it with their own variant rules and .border-glow-card forces its
+   border with !important. The LINE banner keeps its own green rim, and
+   the solid purple skill cards (My Skills, For You) have no edge at all. */
 :where(:root:not([data-theme="light"])) :is(.bento-card, .process-card, .tech-item, .mcp-card,
-    .contact-card, .cta-strip, .skill-card, .project-card) {
+    .contact-card, .cta-strip, .project-card) {
   border-width: var(--glass-card-edge-w) !important;
   border-style: solid;
-}
-:where(:root:not([data-theme="light"])) :is(.process-card, .skill-card, .project-card, .contact-card) {
-  border-color: var(--glass-card-edge) !important;
-}
-/* the big-number tiles' faint white edge (forced at 10% in portfolio.css,
-   same selector, so this later one wins) */
-:root:not([data-theme="light"]) :is(.about-grid, .overview-grid) .bento-card.bento-stat-big {
-  border-color: var(--glass-card-edge) !important;
-}
-:root:not([data-theme="light"]) :is(.about-grid, .overview-grid) .bento-card.bento-stat-big:hover {
-  border-color: var(--glass-card-edge-hov) !important;
-}
-:where(:root:not([data-theme="light"])) :is(.bento-card, .process-card, .tech-item, .mcp-card,
-    .contact-card, .cta-strip, .skill-card, .project-card):hover {
-  border-color: var(--glass-card-edge-hov) !important;
 }
 :where(:root:not([data-theme="light"])) .sc-card::after,
 :where(:root:not([data-theme="light"])) .sc-ring {
@@ -107,7 +87,7 @@
 @media (min-width: 1025px) {
   .overview-grid {
     --card-r: calc(48px / var(--wall-scale, 1));
-    --glass-card-edge-w: calc(2px / var(--wall-scale, 1));
+    --glass-card-edge-w: calc(1.5px / var(--wall-scale, 1));
   }
 }
 
@@ -144,16 +124,11 @@
 
 /* Design Process (desktop carousel): its cards draw their rim as a
    gradient under a transparent border (portfolio.css), and their hover
-   ring lies on that rim itself, so it keeps the card's outer radius; on
-   hover the rim takes the same purple as every other card's edge. */
+   ring lies on that rim itself, so it keeps the card's outer radius. The
+   gradient rim stays on hover (it is not flattened to the hover colour). */
 @media (min-width: 1025px) {
   :root:not([data-theme="light"]) .process-scroll-wrap--process[data-notch] .process-card > .sc-ring {
     border-radius: var(--card-r);
-  }
-  :root:not([data-theme="light"]) .process-scroll-wrap--process[data-notch] .process-card:hover {
-    background:
-      linear-gradient(#0d0a1c, #0d0a1c) padding-box,
-      linear-gradient(var(--glass-card-edge-hov), var(--glass-card-edge-hov)) border-box !important;
   }
 }
 
@@ -187,18 +162,14 @@
 }
 
 /* The How I Use AI pills draw their edge as an inset shadow: the same
-   width and colours as every card's border, rest and hover. */
-:root:not([data-theme="light"]) .ai-pill-bg {
-  box-shadow: inset 0 0 0 var(--glass-card-edge-w) var(--glass-card-edge);
-}
-:root:not([data-theme="light"]) .ai-pill:hover .ai-pill-bg {
-  box-shadow: inset 0 0 0 var(--glass-card-edge-w) var(--glass-card-edge-hov);
+   width as every card's border, in the pills' own colours (--border, the
+   open card's accent tint), unchanged on hover. */
+:root:not([data-theme="light"]) .ai-pill-bg,
+:root:not([data-theme="light"]) .ai-pill:not(.is-open):hover .ai-pill-bg {
+  box-shadow: inset 0 0 0 var(--glass-card-edge-w) var(--border);
 }
 :root:not([data-theme="light"]) .ai-pill.is-open .ai-pill-bg {
   box-shadow: inset 0 0 0 var(--glass-card-edge-w) color-mix(in oklab, var(--ai-accent) 32%, transparent), var(--card-shadow-md), var(--card-edge);
-}
-:root:not([data-theme="light"]) .ai-pill.is-open:hover .ai-pill-bg {
-  box-shadow: inset 0 0 0 var(--glass-card-edge-w) var(--glass-card-edge-hov), var(--card-shadow-md), var(--card-edge);
 }
 
 /* The pills' edge is an inset shadow inside the box, so their ring lies

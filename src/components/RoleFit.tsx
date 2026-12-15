@@ -155,7 +155,12 @@ function TypeScene({ tag, text, on }: { tag: string; text: string; on: boolean }
   return (
     <span className="fit-type">
       <b className="fit-type-tag">{tag}</b>
-      <span className="fit-type-bubble">{tick === null ? text : typedFrame(text, tick)}<i className="fit-caret" /></span>
+      {/* the whole sentence, hidden, holds the bubble at its final size so
+          typing it out never changes the card's height */}
+      <span className="fit-type-bubble">
+        <span className="fit-type-full">{text}<i className="fit-caret" /></span>
+        <span className="fit-type-live">{tick === null ? text : typedFrame(text, tick)}<i className="fit-caret" /></span>
+      </span>
     </span>
   );
 }

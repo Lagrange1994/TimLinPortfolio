@@ -110,7 +110,7 @@ describe('For You: proof by role, in My Skills\' layout', () => {
     vi.useFakeTimers();
     try {
       const { container, getByRole, unmount } = mount();
-      const bubble = () => shown(container).querySelector('.fit-type-bubble')!.textContent;
+      const bubble = () => shown(container).querySelector('.fit-type-live')!.textContent;
       expect(bubble()).toBe('');
       // only the shown role's ticker runs (Recruiter's TextType)
       expect(vi.getTimerCount()).toBe(1);
@@ -135,7 +135,7 @@ describe('For You: proof by role, in My Skills\' layout', () => {
     try {
       expect(reducedMotion()).toBe(true);
       const { container, getByRole } = mount();
-      expect(shown(container).querySelector('.fit-type-bubble')!.textContent).toBe('Sure, I will write the spec in English and share it today.');
+      expect(shown(container).querySelector('.fit-type-live')!.textContent).toBe('Sure, I will write the spec in English and share it today.');
       fireEvent.click(getByRole('tab', { name: 'Engineer' }));
       expect(shown(container).querySelector('.fit-decrypt .x')!.textContent).toBe('');
       expect(vi.getTimerCount()).toBe(0);
