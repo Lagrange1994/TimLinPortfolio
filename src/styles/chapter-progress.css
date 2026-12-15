@@ -11,6 +11,7 @@
   --cp-track: color-mix(in srgb, var(--text, #fff) 16%, transparent);
   --cp-a: #6C63FF;
   --cp-b: #FF6584;
+  --cp-m: #C25BD6; /* orchid middle stop: keeps the a→b blend from greying */
   --cp-gap: var(--bg, #0A0912);
   --cp-ink: var(--text, #fff);
   --cp-ink-dim: color-mix(in srgb, var(--text, #fff) 48%, transparent);
@@ -40,6 +41,7 @@
 :root[data-theme="light"] .cp {
   --cp-a: #5B4FE0;
   --cp-b: #E8496B;
+  --cp-m: #B542BA;
 }
 
 .cp-rail {
@@ -173,7 +175,7 @@
   left: -0.5px;
   width: 3px;
   height: 100%;
-  background: linear-gradient(to bottom, var(--cp-a), var(--cp-b));
+  background: linear-gradient(to bottom, var(--cp-a), var(--cp-m), var(--cp-b));
   transform: translateY(calc(var(--cp-start, 0) * 100%)) scaleY(var(--cp-len, 0));
   transform-origin: center top;
   will-change: transform;
@@ -283,7 +285,7 @@
 .cp--h .cp-thumb {
   inset: 0;
   border-radius: 0;
-  background: linear-gradient(to right, var(--cp-a), var(--cp-b));
+  background: linear-gradient(to right, var(--cp-a), var(--cp-m), var(--cp-b));
   transform: scaleX(var(--cp-p, 0));
   transform-origin: left center;
   will-change: transform;
@@ -345,6 +347,7 @@
 }
 
 .cp-ring-a { stop-color: var(--cp-a); }
+.cp-ring-m { stop-color: var(--cp-m); }
 .cp-ring-b { stop-color: var(--cp-b); }
 
 .cp-ring-pct {

@@ -395,6 +395,7 @@ export default function ChapterProgress({
             <defs>
               <linearGradient id={ringGradId} x1="0" y1="0" x2="1" y2="1">
                 <stop offset="0%" className="cp-ring-a" />
+                <stop offset="50%" className="cp-ring-m" />
                 <stop offset="100%" className="cp-ring-b" />
               </linearGradient>
             </defs>

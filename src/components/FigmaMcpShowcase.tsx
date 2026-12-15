@@ -91,7 +91,7 @@ const FIGMA_CARD_HTML = `
     </div>
     <div style="display: flex; align-items: center; gap: 10px;">
       <span style="padding: 5px 12px; border-radius: 6px; background: var(--primary); color: #fff; font-size: 10.5px; font-weight: 600;">Share</span>
-      <span style="width: 22px; height: 22px; flex: none; border-radius: 999px; background: linear-gradient(135deg, var(--secondary), #38bdf8); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 9px; font-weight: 700;">TL</span>
+      <span style="width: 22px; height: 22px; flex: none; border-radius: 999px; background: linear-gradient(135deg, var(--secondary), #B58BFF 50%, #38bdf8); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 9px; font-weight: 700;">TL</span>
     </div>
   </div>
 
@@ -485,6 +485,7 @@ export default function FigmaMcpShowcase({ header }: { header?: ReactNode } = {}
               </linearGradient>
               <linearGradient id="mcp-trailB" x1="0%" y1="0%" x2="100%" y2="0%">
                 <stop offset="0%" stopColor="#38bdf8" stopOpacity="0.9" />
+                <stop offset="25%" stopColor="#B58BFF" stopOpacity="0.88" />
                 <stop offset="50%" stopColor="var(--secondary)" stopOpacity="0.85" />
                 <stop offset="100%" stopColor="var(--secondary)" stopOpacity="0" />
               </linearGradient>

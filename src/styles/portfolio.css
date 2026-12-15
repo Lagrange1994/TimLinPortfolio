@@ -23,7 +23,7 @@
        COLOR SYSTEM — faithfully from index.html
        primary   : #6C63FF
        secondary : #FF6584
-       gradient  : linear-gradient(to right, #6C63FF, #FF6584)
+       gradient  : linear-gradient(to right, #6C63FF, #C25BD6, #FF6584)
        logo      : linear-gradient(45deg, #8A2BE2, #4A00E0, #00D4FF)
        bg        : #0A0912
        bg-card   : #1E1E1E
@@ -82,7 +82,10 @@
       --text-70: rgba(255, 255, 255, 0.7);
       --text-50: rgba(255, 255, 255, 0.62);
       --text-30: rgba(255, 255, 255, 0.45);
-      --grad: linear-gradient(to right, #6C63FF, #FF6584);
+      /* Purple → pink are 91° apart: a plain 2-stop sRGB blend greys out in
+         the middle (#B664C2, ~22% less chroma). The explicit orchid middle
+         stop (= the oklch midpoint) keeps it vivid in every browser. */
+      --grad: linear-gradient(to right, #6C63FF, #C25BD6, #FF6584);
       --grad-logo: linear-gradient(45deg, #8A2BE2, #4A00E0, #00D4FF);
       /* --grad-logo's own middle (50%) stop — used as .hero-h1's pre-settle
          solid color (see .hero-h1.grad-settled below) so the fade-in lands
@@ -437,7 +440,10 @@
       --text-70: rgba(58, 58, 66, 0.75);
       --text-50: rgba(58, 58, 66, 0.52);
       --text-30: rgba(58, 58, 66, 0.35);
-      --grad: linear-gradient(to right, #5B4FE0, #E8496B);
+      --grad: linear-gradient(to right, #5B4FE0, #B542BA, #E8496B);
+      /* Light hero name/role: #00D4FF on the light page is 1.7:1, so the
+         gradient's tail washed out. A deeper cyan (3.9:1) ends it instead. */
+      --grad-logo: linear-gradient(45deg, #8A2BE2, #4A00E0, #0284C7);
       --line: #059C48;
       --line-dim: rgba(5, 156, 72, 0.12);
       --line-bdr: rgba(5, 156, 72, 0.35);

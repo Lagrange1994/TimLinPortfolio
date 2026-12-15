@@ -320,7 +320,7 @@
 .tm-pn-img{flex:1;border-radius:calc(6 * var(--u))}
 .tm-pn-a{background:radial-gradient(circle at 25% 25%,#fda4af,transparent 55%),radial-gradient(circle at 80% 70%,#6C63FF,transparent 65%),#312e81}
 .tm-pn-b{background:radial-gradient(circle at 75% 20%,#67e8f9,transparent 50%),radial-gradient(circle at 20% 85%,#8b5cf6,transparent 65%),#1e1b4b}
-.tm-pn-d{background:radial-gradient(circle at 40% 30%,#fde68a,transparent 50%),radial-gradient(circle at 85% 85%,#f472b6,transparent 60%),#4c1d95}
+.tm-pn-d{background:radial-gradient(circle at 40% 30%,#fde68a,#fdba8c 15%,#f472b6 30%,transparent 50%),radial-gradient(circle at 85% 85%,#f472b6,transparent 60%),#4c1d95}
 .tm-pn-m{display:flex;justify-content:space-between;align-items:center;padding:0 calc(3 * var(--u)) calc(2 * var(--u))}
 .tm-pn-h{color:#fb7185;font-size:calc(10 * var(--u));animation:tm-pn-h 3s ease-in-out infinite}
 @keyframes tm-pn-h{0%,62%,100%{transform:scale(1)}72%{transform:scale(1.45)}82%{transform:scale(.95)}}

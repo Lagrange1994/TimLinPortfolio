@@ -207,7 +207,11 @@ function ToolArt({ id }: { id: ToolId }) {
         <svg viewBox="0 0 200 120" preserveAspectRatio="xMidYMid slice">
           <defs>
             <linearGradient id="skills-lr-photo" x1="0" y1="0" x2="1" y2="1">
+              {/* blue → orange are complementary: a straight blend goes grey-brown
+                  in the middle, so the sky passes through violet and rose instead */}
               <stop offset="0" stopColor="#2a6f97" />
+              <stop offset=".45" stopColor="#8a6fc0" />
+              <stop offset=".72" stopColor="#e88a9a" />
               <stop offset="1" stopColor="#f4a261" />
             </linearGradient>
           </defs>

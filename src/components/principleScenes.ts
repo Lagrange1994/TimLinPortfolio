@@ -72,7 +72,7 @@ export function sceneContext(l: { modes: string[]; reach: string[] }): string {
         <div style="display: flex; align-items: center; gap: 6px; height: 26px; padding: 0 7px; border-radius: 8px; background: #ffffff; box-shadow: 0 1px 3px rgba(20, 40, 60, 0.12);"><span style="width: 7px; height: 7px; border-radius: 50%; background: #34c38f;"></span><span style="width: 58%; height: 5px; border-radius: 3px; background: #c7d0da;"></span></div>
         <div style="display: flex; align-items: center; gap: 6px; height: 26px; padding: 0 7px; border-radius: 8px; background: #ffffff; box-shadow: 0 1px 3px rgba(20, 40, 60, 0.12);"><span style="width: 7px; height: 7px; border-radius: 50%; background: #f5b041;"></span><span style="width: 48%; height: 5px; border-radius: 3px; background: #c7d0da;"></span></div>
       </div>
-      <span style="position: relative; margin: auto 8px 12px; height: 32px; border-radius: 16px; background: linear-gradient(120deg, #6c63ff, #ff6584);"></span>
+      <span style="position: relative; margin: auto 8px 12px; height: 32px; border-radius: 16px; background: linear-gradient(120deg, #6c63ff, #c25bd6, #ff6584);"></span>
       <span class="pa-env-thumb" style="position: absolute; right: 24px; bottom: 16px; width: 24px; height: 24px; border-radius: 50%; background: rgba(255, 255, 255, 0.35); border: 1.5px solid #ffffff;"></span>
     </div>
   </div>
@@ -147,7 +147,7 @@ export function sceneSubtract(): string {
       <div style="display: flex; align-items: center; gap: 5px;"><span style="width: 6px; height: 6px; border-radius: 50%; background: #34c38f;"></span><span style="width: 70%; height: 4px; border-radius: 2px; background: #c7d0da;"></span></div>
       <div style="display: flex; align-items: center; gap: 5px;"><span style="width: 6px; height: 6px; border-radius: 50%; background: #f5b041;"></span><span style="width: 60%; height: 4px; border-radius: 2px; background: #c7d0da;"></span></div>
       <div style="display: flex; align-items: center; gap: 5px;"><span style="width: 6px; height: 6px; border-radius: 50%; background: #ef5a5a;"></span><span style="width: 66%; height: 4px; border-radius: 2px; background: #c7d0da;"></span></div>
-      <span style="margin-top: auto; width: 54px; height: 14px; border-radius: 7px; background: linear-gradient(120deg, #6c63ff, #ff6584);"></span>
+      <span style="margin-top: auto; width: 54px; height: 14px; border-radius: 7px; background: linear-gradient(120deg, #6c63ff, #c25bd6, #ff6584);"></span>
     </div>
     <!-- the bar chart: not core -->
     <div class="pa-cut-a pa-cut-cut" style="position: absolute; left: 190px; top: 88px; width: 100px; height: 104px; box-sizing: border-box; display: flex; align-items: flex-end; gap: 5px; padding: 12px 10px; border-radius: 8px; background: #ffffff; box-shadow: 0 1px 3px rgba(20, 40, 60, 0.1);">
@@ -179,7 +179,7 @@ export function sceneSubtract(): string {
       <div style="display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 8px; border-radius: 8px; background: #ffffff; box-shadow: 0 1px 3px rgba(20, 40, 60, 0.12);"><span style="width: 7px; height: 7px; border-radius: 50%; background: #f5b041;"></span><span style="width: 52%; height: 5px; border-radius: 3px; background: #c7d0da;"></span></div>
       <div style="display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 8px; border-radius: 8px; background: #ffffff; box-shadow: 0 1px 3px rgba(20, 40, 60, 0.12);"><span style="width: 7px; height: 7px; border-radius: 50%; background: #ef5a5a;"></span><span style="width: 58%; height: 5px; border-radius: 3px; background: #c7d0da;"></span></div>
     </div>
-    <span style="position: absolute; left: 12px; right: 12px; bottom: 14px; height: 30px; border-radius: 15px; background: linear-gradient(120deg, #6c63ff, #ff6584);"></span>
+    <span style="position: absolute; left: 12px; right: 12px; bottom: 14px; height: 30px; border-radius: 15px; background: linear-gradient(120deg, #6c63ff, #c25bd6, #ff6584);"></span>
   </div>
   <!-- the one main action, picked out -->
   <div class="pa-cut-a pa-cut-pick" style="position: absolute; left: 430px; top: 217px; width: 110px; height: 36px; border: 2px solid #38bdf8; border-radius: 18px; box-sizing: border-box;"></div>
@@ -215,7 +215,7 @@ export function sceneRules(l: { states: string[]; steps: string[] }): string {
       <span style="width: 34px; height: 5px; border-radius: 3px; background: #c7d0da;"></span>
       <span style="height: 24px; border-radius: 6px; background: #ffffff; border: 1px solid #d5dde6;"></span>
     </div>
-    <span style="margin: auto 12px 14px; height: 28px; border-radius: 14px; background: linear-gradient(120deg, #6c63ff, #ff6584);"></span>
+    <span style="margin: auto 12px 14px; height: 28px; border-radius: 14px; background: linear-gradient(120deg, #6c63ff, #c25bd6, #ff6584);"></span>
   </div>
 
   <!-- what happens after: hidden, then shown -->

@@ -90,7 +90,7 @@ export function sceneSystems(layers: string[]): string {
     <div class="pa-wd-a pa-wd-p3" style="position: absolute; left: 0; right: 0; top: 28px; bottom: 0;">
       <div style="position: absolute; left: 14px; top: 12px; width: 120px; height: 64px; box-sizing: border-box; padding: 16px; border-radius: 10px; background: #ffffff; box-shadow: 0 1px 3px rgba(20, 40, 60, 0.12); display: flex; flex-direction: column; gap: 6px;">
         <span style="width: 70%; height: 6px; border-radius: 3px; background: #2b3440;"></span>
-        <span style="margin-top: auto; width: 44px; height: 12px; border-radius: 6px; background: linear-gradient(120deg, #6c63ff, #ff6584);"></span>
+        <span style="margin-top: auto; width: 44px; height: 12px; border-radius: 6px; background: linear-gradient(120deg, #6c63ff, #c25bd6, #ff6584);"></span>
       </div>
       <span class="pa-wd-a pa-sys-a33" style="position: absolute; left: 14px; top: 26px; width: 16px; height: 2px; background: #ff6584;"></span>
       <div class="pa-wd-a pa-sys-a32" style="position: absolute; left: 8px; top: 86px; width: 132px; box-sizing: border-box; padding: 8px 10px; border-radius: 8px; background: #15151b; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 8.5px; line-height: 1.6; color: rgba(244, 242, 255, 0.85);">
