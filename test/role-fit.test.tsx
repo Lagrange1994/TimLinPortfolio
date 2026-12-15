@@ -215,6 +215,8 @@ describe('For You: proof by role, in My Skills\' layout', () => {
     fireEvent.pointerMove(card, { clientX: 90, clientY: 90, pointerType: 'touch' });
     expect(card.style.getPropertyValue('--mouse-x')).toBe('30px');
     expect(css).toContain('.fit-card:hover .fit-spot { opacity: 1; }');
+    // the hover wash takes the card's whole corner: radius and squircle shape
+    expect(css).toMatch(/\.fit-spot \{[^}]*border-radius: inherit;[^}]*corner-shape: inherit;/);
   });
 
   it('language rule: label, h2, tabs and card names English; lines and copy Chinese', () => {

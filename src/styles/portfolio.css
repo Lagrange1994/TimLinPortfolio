@@ -8223,6 +8223,8 @@
       position: absolute;
       inset: 0;
       border-radius: inherit;
+      /* the card's squircle too (corner-shape isn't inherited by default) */
+      corner-shape: inherit;
       pointer-events: none;
       background: radial-gradient(circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(255, 255, 255, .14), transparent 70%);
       opacity: 0;
