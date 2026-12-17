@@ -126,13 +126,12 @@ describe('About content', () => {
   });
 
   it('notched cards: tags and action buttons sit in a bottom-left notch', () => {
-    // About: principles (one map), intro1, intro2; the wall: web, design,
-    // workflow, cta
+    // About: principles (one map), intro1, intro2
     expect((tsx.match(/<NotchCard\b/g) ?? []).length).toBe(3);
-    expect((wall.match(/<NotchCard\b/g) ?? []).length).toBe(4);
-    for (const area of ['bento-area-workflow', 'bento-area-cta', 'overview-tile-big', 'overview-area-design']) {
-      expect(wall).toMatch(new RegExp(`<NotchCard\\s+area="${area}"`));
-    }
+    // the wall keeps a notch only on the availability card; its other
+    // cards carry their own button
+    expect((wall.match(/<NotchCard\b/g) ?? []).length).toBe(1);
+    expect(wall).toMatch(/<NotchCard\s+area="bento-area-cta"/);
     for (const area of ['bento-area-p${n}', 'bento-area-intro1', 'bento-area-intro2']) {
       expect(tsx).toMatch(new RegExp(`<NotchCard\\s+(key=\\{n\\}\\s+)?area=[{"\`]+${area.replace(/[${}]/g, '\\$&')}`));
     }
@@ -150,7 +149,9 @@ describe('About content', () => {
     expect(css).toMatch(/:root\[data-theme="light"\] \.about-notch \{\s*filter: drop-shadow/);
     // both action buttons: the bigger capsule in the card's own colour
     expect((tsx.match(/className="about-more about-action"/g) ?? []).length).toBe(0);
-    expect((wall.match(/className="about-more about-action"/g) ?? []).length).toBe(3);
+    // the wall's cards carry the canvas's dark pill instead
+    expect((wall.match(/className="about-more about-action"/g) ?? []).length).toBe(0);
+    expect((wall.match(/className="overview-card-btn"/g) ?? []).length).toBe(2);
     // the availability title reads "Open for opportunities", in bold
     for (const lang of ['zh', 'en'] as const) expect(translations[lang].about_cta_status).toBe('Open for opportunities');
     expect(translations.zh.about_cta_text).toContain('接受全職 / 兼職 / 專案合作');
@@ -224,7 +225,6 @@ describe('About content', () => {
     // the workflow card's button sits in the bottom-right notch; the step
     // chips start at the card's left padding, left of the notch, their top
     // edge level with the button's top
-    expect(wall).toMatch(/area="bento-area-workflow"\s*side="right"/);
     expect(wall).toMatch(/area="bento-area-cta"\s*side="right"/);
     // every About notch sits bottom-right, the intro cards' project tags too
     for (const a of ['intro1', 'intro2']) expect(tsx).toMatch(new RegExp(`area="bento-area-${a}"\\s*side="right"`));
@@ -320,21 +320,19 @@ describe('About content', () => {
     expect(value).toBe(PROJECTS.length);
   });
 
-  // The Overview wall's desktop grid: the canvas's Layout A (1828x920 at
-  // 1920x1080), the profile down the left, the works and tools across the
-  // top, the AI workflow under the works, stats / domains / availability
-  // along the bottom, and an empty bottom-right cell for the frame's notch.
-  it('Overview desktop grid follows Layout A', () => {
-    const start = css.indexOf('Desktop: the wall as its own section under the hero');
+  // The Overview wall's desktop grid, as in the Claude Design canvas
+  // "Overview wall": the profile down the left, the works card (tools laid
+  // over it) in the middle, the AI workflow over How I Design on the right,
+  // stats / domains / availability along the bottom.
+  it('Overview desktop grid follows the canvas', () => {
+    const start = css.indexOf('Desktop: the wall laid out at the canvas\'s size');
     expect(start).toBeGreaterThan(-1);
-    const block = css.slice(start, start + 7000);
-    expect(block).toMatch(/minmax\(0, 437fr\) minmax\(0, 269fr\) minmax\(0, 219fr\) minmax\(0, 109fr\)\s*minmax\(0, 133fr\) minmax\(0, 195fr\) minmax\(0, 370fr\);/);
-    expect(block).toMatch(/"profile works works works works works tools"\s*"profile works works works works works design"\s*"profile workflow workflow workflow workflow workflow design"\s*"stats stats domains domains domains cta cta";/);
-    // the AI card's row is its content height; the profile card fills its column
-    expect(block).toContain('grid-template-rows: minmax(0, 190fr) minmax(0, 194fr) auto minmax(0, 224fr);');
+    const block = css.slice(start, start + 4000);
+    expect(block).toMatch(/minmax\(0, 370fr\) minmax\(0, 170fr\) minmax\(0, 405fr\) minmax\(0, 35fr\) minmax\(0, 300fr\);/);
+    expect(block).toMatch(/"profile works works works workflow"\s*"profile works works works design"\s*"stats stats domains cta cta";/);
+    expect(block).toContain('grid-template-rows: 300px 200px 224px;');
     expect(block).toMatch(/\.overview-profile \.pc-card \{\s*aspect-ratio: auto;\s*height: 100%;/);
-    // three live tiles (two App, one Web); only the Web tile carries the "all work" button
-    expect(wall).toMatch(/export const WALL_TILES = \[\s*\['p2', 'p6'\],\s*\['p4', 'p8'\],\s*\['p1', 'p3', 'p13', 'p5'\],\s*\] as const;/);
+    // only the works card carries the "all work" button
     expect((wall.match(/t\.overview_all_work/g) ?? []).length).toBe(1);
     expect(wall).toContain(`scrollToSectionAligned('portfolio')`);
     expect(wall).toContain(`scrollToSectionAligned('process')`);

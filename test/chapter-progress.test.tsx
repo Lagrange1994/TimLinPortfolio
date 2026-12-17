@@ -540,3 +540,18 @@ describe('homepage wiring', () => {
     expect(ids.indexOf('skills-showcase')).toBe(ids.indexOf('my-skills') + 1);
   });
 });
+
+describe('ChapterProgress depth gauge foot', () => {
+  it('gives the vertical segment a round foot that follows its end', () => {
+    const css = fs.readFileSync(path.join(__dirname, '..', 'src/styles/chapter-progress.css'), 'utf8');
+    const rule = css.match(/\.cp--v \.cp-thumb-layer::after \{[^}]*\}/)![0];
+    expect(rule).toContain('radial-gradient(circle at 50% 0, var(--cp-b) 1.5px');
+    expect(rule).toContain('translateY(calc((var(--cp-start, 0) + var(--cp-len, 0)) * 100%))');
+    const head = css.match(/\.cp--v \.cp-thumb-layer::before \{[^}]*\}/)![0];
+    expect(head).toContain('radial-gradient(circle at 50% 1.5px, var(--cp-a) 1.5px');
+    expect(head).toContain('translateY(calc(var(--cp-start, 0) * 100%))');
+    expect(head).toContain('opacity: clamp(0, calc(var(--cp-len, 0) * 1000), 1)');
+    // hidden while there is no segment
+    expect(rule).toContain('opacity: clamp(0, calc(var(--cp-len, 0) * 1000), 1)');
+  });
+});

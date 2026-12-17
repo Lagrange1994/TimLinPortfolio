@@ -181,6 +181,36 @@
   will-change: transform;
 }
 
+/* Round head: a disc centred on the segment's start, so its top half
+   sticks out above it. */
+.cp--v .cp-thumb-layer::before {
+  content: "";
+  position: absolute;
+  top: -1.5px;
+  left: -0.5px;
+  width: 3px;
+  height: 100%;
+  background: radial-gradient(circle at 50% 1.5px, var(--cp-a) 1.5px, transparent 1.6px) top / 3px 3px no-repeat;
+  transform: translateY(calc(var(--cp-start, 0) * 100%));
+  opacity: clamp(0, calc(var(--cp-len, 0) * 1000), 1);
+  will-change: transform;
+}
+
+/* Round foot: a half-disc just under the segment's end (the segment itself
+   is scaled, so a border-radius on it would squash). */
+.cp--v .cp-thumb-layer::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -0.5px;
+  width: 3px;
+  height: 100%;
+  background: radial-gradient(circle at 50% 0, var(--cp-b) 1.5px, transparent 1.6px) top / 3px 3px no-repeat;
+  transform: translateY(calc((var(--cp-start, 0) + var(--cp-len, 0)) * 100%));
+  opacity: clamp(0, calc(var(--cp-len, 0) * 1000), 1);
+  will-change: transform;
+}
+
 .cp--v .cp-marker {
   left: 0;
   top: calc(var(--pos) * 100%);

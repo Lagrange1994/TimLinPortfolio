@@ -1,11 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLang } from '../context/LangContext';
 import CardSwap, { Card } from './CardSwap';
-import AiFlowStepper from './AiFlowStepper';
 import NotchCard from './NotchCard';
-import { NOTCH_TEXT_PAD } from '../utils/notchTokens';
-import WorkCube, { type CubeWork } from './WorkCube';
-import { useLiveTiles } from '../utils/useLiveTiles';
 import { chunkLines } from '../utils/chunkLines';
 import { scrollToSectionAligned } from '../utils/navHeader';
 import { useProfileTilt } from '../utils/useProfileTilt';
@@ -14,67 +10,55 @@ import { useCardGlow } from '../utils/useCardGlow';
 import { PROJECTS } from '../data/projects';
 import { DOMAIN_COVERS } from '../data/domainCovers';
 
-// The Overview wall, right under the hero: one tile per part of the site
-// (profile, a Web and an App work, tools, How I Design, the AI workflow,
-// the stats, Service Domains, availability), each an entry to its deeper
-// section. Desktop wraps it in the hero's own notched frame (same path,
-// stroke and glow; the navbar sits in its top-left notch and menu bar, the
-// AI ask strip and chat button in its bottom-right one). The layout was
-// drafted in the Claude Design canvas "Overview Bento Wall" (Layout A).
+// The Overview wall, right under the hero: one card per part of the site
+// (profile, the works with the tools laid over them, the AI workflow, How I
+// Design, the stats, Service Domains, availability), each an entry to its
+// deeper section. The layout follows the Claude Design canvas "Overview
+// wall" (Main.dc.html).
 
-
-// The works wall's three live tiles (Windows 8 style, rolling to the next
-// work in turn): two App tiles on the left, one big Web tile on the right.
 export { DOMAIN_COVERS };
 
-export const WALL_TILES = [
-  ['p2', 'p6'],
-  ['p4', 'p8'],
-  ['p1', 'p3', 'p13', 'p5'],
-] as const;
+// The works card: every work's cover in three tilted columns, rolling up,
+// down, up (each list twice, slid by one copy so the loop has no seam).
+export const WORK_COLUMNS = [0, 1, 2].map(c => PROJECTS.filter((_, i) => i % 3 === c));
 
-// Tools: the design software row, then the web skills row.
-export const DESIGN_TOOLS = [
+// The toolbar laid over the works: the design software, then the two web
+// skills the work is built with.
+export const TOOLS: { name: string; img: string }[] = [
   { name: 'Figma', img: './img/others/Figma_logo.png' },
   { name: 'Adobe XD', img: './img/others/Adobe_XD_logo.png' },
   { name: 'Spline', img: './img/others/Spline_logo.webp' },
   { name: 'Blender', img: './img/others/Blender_logo.png' },
   { name: 'Photoshop', img: './img/others/Photoshop_logo.png' },
   { name: 'Illustrator', img: './img/others/Illustrator_logo.png' },
-  { name: 'Lightroom', img: './img/others/Lightroom_logo.png' },
-];
-export const WEB_SKILLS = [
-  { name: 'HTML', icon: 'html5/E34F26' },
-  { name: 'CSS', icon: 'css/663399' },
-  { name: 'JavaScript', icon: 'javascript/F7DF1E' },
-  { name: 'TypeScript', icon: 'typescript/3178C6' },
-  { name: 'React', icon: 'react/61DAFB' },
-  { name: 'Tailwind CSS', icon: 'tailwindcss/06B6D4' },
-  { name: 'GSAP', icon: 'gsap/0AE448' },
-  { name: 'Vite', icon: 'vite/9135FF' },
+  { name: 'React', img: 'https://cdn.simpleicons.org/react/61DAFB' },
+  { name: 'TypeScript', img: 'https://cdn.simpleicons.org/typescript/3178C6' },
 ];
 
-// How I Design: the four steps the card's images cycle through (one every
-// STEP_MS, CSS keyframes in portfolio.css), a dot for each.
+// The AI workflow's picker: the four steps rolling past a highlight band,
+// one every quarter of the CSS loop.
+export const FLOW_STEPS = ['Make', 'Claude', 'Sheets', 'LINE / Email'] as const;
+// the rows as drawn: the last step above the first, the first two again at
+// the foot, so the roll ends where it started
+export const flowRows = <T,>(steps: readonly T[]): T[] =>
+  [steps[steps.length - 1], ...steps, steps[0], steps[1]];
+
+// How I Design: the steps' illustrations as a deck of cards, the front one
+// dropping to the back every STEP_MS (CardSwap); the current step's name
+// and dot follow the front card.
 // The Freelance process's six steps, by their names (and illustrations)
 // in My Design Process below.
 export const DESIGN_STEPS = ['Intake', 'AI Brief', 'Triage', 'Discovery', 'Proposal', 'Delivery'] as const;
-export const STEP_MS = 3000;
+export const STEP_MS = 3400;
+// the deck spread as a fan of playing cards: each card further back turned
+// FAN_STEP degrees more about its foot; the front card level, so it keeps
+// the stage's tilt
+export const FAN_STEP = 3;
+export const DECK_TILTS = DESIGN_STEPS.map((_, i) => i * FAN_STEP);
 
 // The availability card's links (the same as Contact's)
 const GITHUB_URL = 'https://github.com/Lagrange1994';
 const EMAIL = 'lyfun0202@gmail.com';
-
-function useLightTheme() {
-  const read = () => typeof document !== 'undefined' && document.documentElement.getAttribute('data-theme') === 'light';
-  const [light, setLight] = useState(read);
-  useEffect(() => {
-    const mo = new MutationObserver(() => setLight(read()));
-    mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-    return () => mo.disconnect();
-  }, []);
-  return light;
-}
 
 const Digits = () => (
   <div className="digit-col">
@@ -84,63 +68,23 @@ const Digits = () => (
   </div>
 );
 
-// Desktop (>=1025px): the wall is laid out on the canvas's rows (848px tall: its 920 less the 56px notch row and its gap),
-// at least WALL_MIN_W wide, and scaled as one piece to the section's width,
-// so a narrower screen shrinks the whole wall instead of squeezing its rows
-// and cropping tiles; spare width just widens the columns. Never above 1:
-// the 4K scale lock already maps big screens to the 1920 canvas. Below
-// 1025px the wall is a plain stacked grid and the scale is unused.
-export const WALL_MIN_W = 1600;
-export const WALL_H = 848;
+// Desktop (>=1025px): the wall is laid out at the canvas's size (WALL_H
+// tall, at least WALL_MIN_W wide) and scaled as one piece to the section's
+// width, so a narrower screen shrinks the whole wall instead of squeezing
+// its rows; spare width just widens the columns. Never above 1: the 4K
+// scale lock already maps big screens to the 1920 canvas. Below 1025px
+// the wall is a plain stacked grid and the scale is unused.
+export const WALL_MIN_W = 1344;
+export const WALL_H = 756;
 export function wallScale(fitW: number): number {
   const s = Math.min(fitW / WALL_MIN_W, 1);
   return s > 0 ? s : 1;
 }
 
-// Desktop: the headline sits in the wall's top-left notch, like My
-// Portfolio's: the lead under the title runs no further than the Web
-// tile's left edge (in the wall's own px, at the wall's scale), less the
-// notch's text pad.
-export function leadNotchWidth(webLeft: number, scale: number): number {
-  return Math.max(0, webLeft * scale - NOTCH_TEXT_PAD);
-}
-
-// The title may run on into a notch cut out of the Web tile's top-left,
-// but stops short of Tools and leaves the Web tile at least WEB_MIN_TAB of
-// its top edge; past that it wraps.
-export const WEB_MIN_TAB = 160;
-export function titleNotchWidth(webLeft: number, webW: number, toolsLeft: number, scale: number): number {
-  return Math.max(0, Math.min(toolsLeft, webLeft + webW - WEB_MIN_TAB) * scale - NOTCH_TEXT_PAD);
-}
-
-// The Web tile's top-left notch (its own px) for a title whose text ends
-// at titleRight and is titleH tall (screen px, from the wall's top-left):
-// none if the title ends before the tile.
-export function webTitleNotch(titleRight: number, titleH: number, webLeft: number, scale: number): { w: number; h: number } | undefined {
-  const w = (titleRight + NOTCH_TEXT_PAD) / scale - webLeft;
-  if (!(w > 0) || !(titleH > 0)) return undefined;
-  return { w, h: (titleH + NOTCH_TEXT_PAD) / scale };
-}
-
-// The Web tile's left edge in the wall's own (unscaled) px: offsetLeft is
-// layout, untouched by the wall's scale and the tiles' entrance transforms.
-function leftInWall(el: HTMLElement, wall: HTMLElement): number {
-  let x = 0;
-  let node: HTMLElement | null = el;
-  while (node && node !== wall) {
-    x += node.offsetLeft;
-    node = node.offsetParent as HTMLElement | null;
-  }
-  return node === wall ? x : NaN;
-}
-
 export default function OverviewSection() {
   const { t } = useLang();
-  const light = useLightTheme();
   const fitRef = useRef<HTMLDivElement>(null);
-  const worksRef = useRef<HTMLDivElement>(null);
-  const steps = useLiveTiles(WALL_TILES.length, worksRef);
-  const [webNotch, setWebNotch] = useState<{ w: number; h: number }>();
+  const [step, setStep] = useState(0);
 
   useProfileTilt();
   useDigitWheel('overview-grid');
@@ -149,48 +93,11 @@ export default function OverviewSection() {
   useEffect(() => {
     const fit = fitRef.current;
     if (!fit) return;
-    // Every value goes on boxes with no entrance animation: the title's and
-    // lead's own inline styles are cleared once their rise ends.
-    const headline = fit.previousElementSibling as HTMLElement | null;
-    const title = headline?.querySelector<HTMLElement>('.about-h2');
-    const lead = headline?.querySelector<HTMLElement>('.about-lead');
-    const grid = fit.querySelector<HTMLElement>('.overview-grid');
-    const web = fit.querySelector<HTMLElement>('.overview-tile-big');
-    const tools = fit.querySelector<HTMLElement>('.overview-area-tools');
-    const setNotch = (next?: { w: number; h: number }) => setWebNotch(prev =>
-      prev && next && Math.abs(prev.w - next.w) < 0.5 && Math.abs(prev.h - next.h) < 0.5 ? prev : next);
-    const apply = () => {
-      const scale = wallScale(fit.clientWidth);
-      fit.style.setProperty('--wall-scale', String(scale));
-      if (!headline || !title || !lead || !grid || !web || !tools) return;
-      const webLeft = leftInWall(web, grid), toolsLeft = leftInWall(tools, grid);
-      if (!window.matchMedia('(min-width: 1025px)').matches || !Number.isFinite(webLeft) || !Number.isFinite(toolsLeft)) {
-        headline.style.removeProperty('--lead-max');
-        headline.style.removeProperty('--title-max');
-        fit.style.removeProperty('--head-h');
-        setNotch(undefined);
-        return;
-      }
-      headline.style.setProperty('--lead-max', `${leadNotchWidth(webLeft, scale)}px`);
-      headline.style.setProperty('--title-max', `${titleNotchWidth(webLeft, web.offsetWidth, toolsLeft, scale)}px`);
-      fit.style.setProperty('--head-h', `${headline.offsetHeight}px`);
-      // where the title's text ends: its rect, undone from any zoom on the
-      // section (the headline's rect over its layout width)
-      const box = headline.getBoundingClientRect();
-      const zoom = headline.offsetWidth ? box.width / headline.offsetWidth : 1;
-      const range = document.createRange();
-      range.selectNodeContents(title);
-      if (typeof range.getBoundingClientRect !== 'function') return;
-      const right = (range.getBoundingClientRect().right - box.left) / (zoom || 1);
-      setNotch(webTitleNotch(right, title.offsetHeight, webLeft, scale));
-    };
+    const apply = () => fit.style.setProperty('--wall-scale', String(wallScale(fit.clientWidth)));
     apply();
     if (typeof ResizeObserver === 'undefined') return;
     const ro = new ResizeObserver(apply);
     ro.observe(fit);
-    // the headline's own size changes with the language and its font loading
-    if (title) ro.observe(title);
-    if (lead) ro.observe(lead);
     return () => ro.disconnect();
   }, []);
 
@@ -199,12 +106,6 @@ export default function OverviewSection() {
   const domainsSeparator = t.about_domains_summary.includes('・') ? '・' : ' · ';
   const domainsWords = t.about_domains_summary.split(/[・·]/).map(w => w.trim());
   const domainsLines = chunkLines(domainsWords, domainsSeparator === '・' ? 3 : 2, domainsSeparator);
-
-  const title = (id: string) => (t as unknown as Record<string, string>)[`${id}_title`];
-  const tiles: CubeWork[][] = WALL_TILES.map(ids => ids.map(id => {
-    const p = PROJECTS.find(x => x.id === id)!;
-    return { id, link: p.link, img: p.img, title: title(id), kind: p.category === 'mobile' ? 'App' : 'Web' };
-  }));
 
   return (
     <div className="section-wrapper">
@@ -240,125 +141,99 @@ export default function OverviewSection() {
             </div>
           </div>
 
-          {/* The works: three live tiles, each rolling to its next work in
-              turn; the big Web one carries the wall's only "all work" button */}
-          <div className="overview-area-works overview-works" ref={worksRef}>
-            <div className="bento-card overview-tile overview-tile--a rise-card">
-              <WorkCube works={tiles[0]} step={steps[0]} />
-            </div>
-            <div className="bento-card overview-tile overview-tile--b rise-card">
-              <WorkCube works={tiles[1]} step={steps[1]} />
-            </div>
-            <NotchCard
-              area="overview-tile-big"
-              side="right"
-              shadow={false}
-              topLeft={webNotch}
-              className="bento-card overview-tile overview-tile--web rise-card"
-              notch={
-                <button type="button" className="about-more about-action" onClick={() => scrollToSectionAligned('portfolio')}>
-                  {t.overview_all_work} <span aria-hidden="true">→</span>
-                </button>
-              }
-            >
-              <WorkCube works={tiles[2]} step={steps[2]} />
-            </NotchCard>
-          </div>
-
-          {/* Tools: software over web skills */}
-          <div className="overview-area-tools overview-tools">
-            <div className="bento-card overview-tool-row overview-tool-row--design rise-card" aria-label="Design tools">
-              {/* marquee: the list twice, the copy hidden from assistive tech */}
-              <div className="overview-tool-track">
-                {[...DESIGN_TOOLS, ...DESIGN_TOOLS].map((tool, i) => (
-                  <span key={i} className="overview-tool" title={tool.name} aria-hidden={i >= DESIGN_TOOLS.length || undefined}>
-                    <img src={tool.img} alt={i < DESIGN_TOOLS.length ? tool.name : ''} loading="lazy" />
-                  </span>
+          {/* Works: one big card, the covers rolling in tilted columns behind
+              the title; the tools' toolbar laid over it, past its sides */}
+          <div className="overview-area-works rise-card">
+            <div className="overview-works-card">
+              <div className="overview-mosaic" aria-hidden="true">
+                {WORK_COLUMNS.map((col, c) => (
+                  <div key={c} className={`overview-mosaic-col overview-mosaic-col--${c % 2 ? 'down' : 'up'}`}>
+                    {[...col, ...col].map((p, i) => <img key={`${p.id}-${i}`} src={p.img} alt="" loading="lazy" />)}
+                  </div>
                 ))}
               </div>
-            </div>
-            <div className="bento-card overview-tool-row overview-tool-row--web rise-card" aria-label="Web skills">
-              <div className="overview-tool-track overview-tool-track--reverse">
-                {[...WEB_SKILLS, ...WEB_SKILLS].map((s, i) => (
-                  <span key={i} className="overview-tool overview-tool--icon" title={s.name} aria-hidden={i >= WEB_SKILLS.length || undefined}>
-                    <img src={`https://cdn.simpleicons.org/${s.icon}`} alt={i < WEB_SKILLS.length ? s.name : ''} loading="lazy" />
-                  </span>
-                ))}
+              <div className="overview-works-head">
+                <div className="overview-works-title">Works</div>
+                <p className="bento-text">{t.overview_works_desc}</p>
               </div>
-            </div>
-          </div>
-
-          {/* How I Design: the steps' illustrations in turn, with the step
-              chips lighting up in sync; the full process in #process */}
-          <NotchCard
-            area="overview-area-design"
-            side="right"
-            shadow={false}
-            className="bento-card overview-design rise-card"
-            notch={
-              <button type="button" className="about-more about-action" onClick={() => scrollToSectionAligned('process')}>
-                {t.overview_process_more} <span aria-hidden="true">→</span>
+              <button type="button" className="overview-card-btn" onClick={() => scrollToSectionAligned('portfolio')}>
+                {t.overview_all_work} <span aria-hidden="true">→</span>
               </button>
-            }
-          >
-            {DESIGN_STEPS.map((s, i) => (
-              <img
-                key={s}
-                className="overview-design-img"
-                src={`./img/process/${s}${light ? '_l_w' : '_w'}.webp`}
-                alt=""
-                loading="lazy"
-                style={{ animationDelay: `${i * STEP_MS}ms` }}
-              />
-            ))}
-            <span className="overview-design-scrim" aria-hidden="true" />
+            </div>
+            {/* a marquee: the list twice in one track, the copy hidden from
+                assistive tech */}
+            <div className="overview-toolbar" role="group" aria-label="Tools">
+              <ul className="overview-tool-track">
+                {[0, 1].map(copy => TOOLS.map(tool => (
+                  <li key={`${copy}-${tool.name}`} className="overview-tool" aria-hidden={copy === 1 || undefined}>
+                    <img src={tool.img} alt="" loading="lazy" />
+                    {tool.name}
+                  </li>
+                )))}
+              </ul>
+            </div>
+          </div>
+
+          {/* AI workflow: a picker rolling through the steps; the full
+              workflow in How I Use AI (#my-skills) */}
+          <div className="bento-card bento-spectrum card-spotlight sc-card bento-area-workflow overview-flow-card rise-card">
+            <span className="card-glass-highlight" aria-hidden="true" />
+            <div className="bento-label">{t.about_ai_label}</div>
+            <p className="bento-text" dangerouslySetInnerHTML={{ __html: t.about_ai_short }} />
+            <ol className="overview-sr">
+              {FLOW_STEPS.map(s => <li key={s}>{s}</li>)}
+            </ol>
+            <div className="overview-flow-panel" aria-hidden="true">
+              <div className="overview-flow-window">
+                <span className="overview-flow-band" />
+                <div className="overview-flow-roll">
+                  {flowRows(FLOW_STEPS.map((s, i) => [s, String(i + 1).padStart(2, '0')] as const)).map(([s, n], i) => (
+                    <div key={i} className="overview-flow-row"><span>{s}</span><span>{n}</span></div>
+                  ))}
+                </div>
+              </div>
+              <div className="overview-flow-dots">
+                {FLOW_STEPS.map((s, i) => <span key={s} className="overview-flow-dot" style={{ animationDelay: `${-((FLOW_STEPS.length - i) % FLOW_STEPS.length) * 2}s` }} />)}
+              </div>
+            </div>
+            <button type="button" className="overview-card-btn" onClick={() => scrollToSectionAligned('my-skills')}>
+              {t.about_ai_more} <span aria-hidden="true">→</span>
+            </button>
+          </div>
+
+          {/* How I Design: the steps' illustrations as a deck tilted into
+              the corner, the front card dropping to the back in turn; the
+              current step's name and dot follow it. The whole card opens
+              the full process (#process) */}
+          <div className="bento-card overview-design overview-area-design rise-card">
             <div className="overview-design-head">
               <div className="bento-label">How I Design</div>
-              {/* the current step's name, swiped in with the image's cycle
-                  (one name per STEP_MS, same offsets as the images) */}
               <span className="overview-design-sub" aria-live="off">
-                {DESIGN_STEPS.map((s, i) => (
-                  <span key={s} className="overview-design-step-name" style={{ animationDelay: `${i * STEP_MS}ms` }}
-                    aria-hidden={i > 0 || undefined}>{s}</span>
-                ))}
+                <span key={step} className="overview-design-step-name">{DESIGN_STEPS[step]}</span>
               </span>
+            </div>
+            <div className="overview-design-stage" aria-hidden="true">
+              <CardSwap width={160} height={160} cardDistance={6} verticalDistance={12} skewAmount={0} fade={0.17} tilts={DECK_TILTS} pivot="20% 100%" delay={STEP_MS} onSwap={setStep}>
+                {DESIGN_STEPS.map(s => (
+                  <Card key={s} customClass="overview-design-card">
+                    <img className="overview-design-img" src={`./img/process/${s}_l_w.webp`} alt="" loading="lazy" />
+                  </Card>
+                ))}
+              </CardSwap>
             </div>
             <div className="overview-design-steps" role="list" aria-label="Design steps">
               {DESIGN_STEPS.map((s, i) => (
                 <span key={s} className="overview-design-step-wrap" role="listitem">
-                  <span className="overview-design-chip" title={s} style={{ animationDelay: `${i * STEP_MS}ms` }}>
+                  <span className={`overview-design-chip${i === step ? ' is-current' : ''}`} title={s}>
                     <span className="overview-sr">{s}</span>
                   </span>
                 </span>
               ))}
             </div>
-          </NotchCard>
-
-          {/* AI workflow: the horizontal stepper; the full workflow in How I
-              Use AI (#my-skills) */}
-          <NotchCard
-            area="bento-area-workflow"
-            side="right"
-            className="bento-card bento-spectrum card-spotlight sc-card bento-card--wide rise-card"
-            notch={
-              <button type="button" className="about-more about-action" onClick={() => scrollToSectionAligned('my-skills')}>
-                {t.about_ai_more} <span aria-hidden="true">→</span>
-              </button>
-            }
-          >
-            <span className="card-glass-highlight" aria-hidden="true" />
-            <div className="bento-label">{t.about_ai_label}</div>
-            <p className="bento-text" dangerouslySetInnerHTML={{ __html: t.about_ai_short }} />
-            <AiFlowStepper
-              steps={['Make', 'Claude', 'Sheets', 'LINE / Email']}
-              icons={[
-                'https://cdn.simpleicons.org/make/ffffff',
-                'https://cdn.simpleicons.org/claude/ffffff',
-                'https://cdn.simpleicons.org/googlesheets/ffffff',
-                ['https://cdn.simpleicons.org/line/ffffff', 'https://cdn.simpleicons.org/gmail/ffffff'],
-              ]}
-            />
-          </NotchCard>
+            <button type="button" className="overview-card-link" onClick={() => scrollToSectionAligned('process')}>
+              <span className="overview-sr">{t.overview_process_more}</span>
+            </button>
+          </div>
 
           {/* Years / Projects */}
           <div className="overview-stats">
