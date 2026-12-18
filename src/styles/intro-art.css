@@ -52,7 +52,15 @@
     flex-direction: column;
     align-items: stretch;
   }
-  .about-intro-row > .principle-stage.pa-stage.pa-stage--intro { --iw: 100cqw; }
+  /* stacked: the principle stages' frame (582:296), the board shrunk to
+     fit it and centred, so both tabs' cards read alike. Filling the width
+     at the board's own 320:232 blew the scene up past the principles'. */
+  .about-intro-row > .principle-stage.pa-stage.pa-stage--intro {
+    --iw: 100cqw;
+    min-height: 0;
+    aspect-ratio: 582 / 296;
+    align-self: auto;
+  }
 }
 
 /* shared: three scenes, three layers each */

@@ -15,10 +15,8 @@
 }
 
 @media (max-width: 640px) {
-  /* Mobile already crops the SVG's own viewBox to just the converge-to-chips
-     region (see GoogleGeminiEffect.tsx), so the convergence point should sit
-     flush at the row's left edge instead of losing another 10% to this
-     desktop-only width trim. */
+  /* Phones give the beams the whole row: still symmetric about its centre,
+     so the bunch stays under the centred AI core. */
   .gemini-beams {
     inset: 0;
   }

@@ -2926,6 +2926,10 @@
       grid-template-areas: "p1 p2 p3";
     }
 
+    /* the swipe dots exist for phones only (see below 768px); doubled class
+       to beat the later .process-swipe-dots display */
+    .about-swipe-dots.process-swipe-dots { display: none; }
+
     /* a staircase like Design Process (STAIR_STEP 32px): each card one step
        higher than the one before, all three the same height (what one gives
        up on top it takes at the bottom; margins, as the rise reveal owns
@@ -2942,16 +2946,64 @@
       /* phones: the pill takes the row, its two tabs share it */
       .process-tabs.about-tabs { width: 100%; }
       .about-tab { min-width: 0; }
-      .about-col--principles {
-        grid-template-columns: minmax(0, 1fr);
-        grid-template-areas: "p1" "p2" "p3";
-        gap: 14px;
+      /* phones: each tab's cards (the principles, What I Do) become a swipe
+         track, one card at a time with the next one peeking in, the dots
+         below (AboutSection, useSwipeDots). The track bleeds to the screen
+         edges so a card can slide off-screen; the vertical padding keeps the
+         notch badge and the glow from clipping. */
+      .about-col.about-swipe {
+        display: flex;
+        align-items: stretch;
+        gap: 12px;
+        margin: 0 calc(-1 * var(--about-bleed, 16px));
+        padding: 22px var(--about-bleed, 16px) 24px;
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        scroll-snap-type: x mandatory;
+        scroll-padding-inline: var(--about-bleed, 16px);
+        scrollbar-width: none;
       }
-      .about-col--intro {
-        grid-template-columns: minmax(0, 1fr);
-        grid-template-areas: "intro1" "intro2";
-        gap: 14px;
+      .about-col.about-swipe::-webkit-scrollbar { display: none; }
+      .about-col.about-swipe > * {
+        flex: 0 0 86%;
+        min-width: 0;
+        scroll-snap-align: start;
+        /* every card the track's height (beats the intro cards' tablet start) */
+        align-self: stretch;
       }
+      /* both panels share one grid cell, so they already have the taller
+         one's height: let each track fill it and every card in both tabs
+         comes out the same height, the dots at the bottom */
+      .about-panels > .about-panel {
+        display: flex;
+        flex-direction: column;
+      }
+      .about-panels > .about-panel > .about-col.about-swipe { flex: 1 0 auto; }
+      /* a principle card's scene takes the room that leaves under its copy
+         (its frame's ratio stays the floor; the board keeps its scale) */
+      .about-col--principles.about-swipe .principle-stage.pa-stage { flex: 1 0 auto; }
+      /* and the board a quarter larger than the width fit, centred: the
+         frame has the height for it, the sides' spare margin crops */
+      .about-col--principles.about-swipe .pa-scene {
+        --pa-z: calc(var(--pa-s, 1) * 1.25);
+        left: calc((100% - 582px * var(--pa-z)) / 2);
+        top: calc((100% - 296px * var(--pa-z)) / 2);
+        transform: scale(var(--pa-z));
+      }
+      .about-swipe-dots.process-swipe-dots {
+        display: flex;
+        justify-content: center;
+        margin-top: 4px;
+      }
+      .about-swipe-dot {
+        padding: 0;
+        border: 0;
+        cursor: pointer;
+      }
+      /* outranks .process-swipe-dot.active's dim fill (that one waits for
+         an autoplay countdown these dots don't have) */
+      .about-swipe-dots .about-swipe-dot.active { background: var(--primary); }
+      .about-swipe-dot:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -12679,9 +12731,13 @@
 
     /* the AI at work, where the beams bunch (the beams' viewBox x≈740 of
        1440, inside their 10% side insets; y≈513 of 320–700) */
+    /* Centred on the page: the beams are symmetric about the row's centre
+       (inset 10% each side on desktop, the full row on phones, both over the
+       full 0-1440 viewBox), so 50% lands on viewBox x 720, in the middle of
+       where all five beams bunch (x ~460-1000, y ~513 = 50.8%). */
     .ai-classify-core {
       position: absolute;
-      left: 51.1%;
+      left: 50%;
       top: 50.8%;
       z-index: 2;
       width: 44px;
@@ -12749,17 +12805,16 @@
     }
 
     @media (max-width: 640px) {
-      /* phones crop the beams to their converging part, edge to edge
-         (viewBox x 480–1440): the bunch sits at 27% */
-      .ai-classify-core { left: 27%; width: 32px; height: 32px; margin: -16px 0 0 -16px; }
+      /* phones: smaller, still centred on the page (see the base rule) */
+      .ai-classify-core { width: 32px; height: 32px; margin: -16px 0 0 -16px; }
       .ai-classify-core-dot { font-size: 15px; }
     }
 
     @media(max-width:640px){
-      /* Same beam+chip diagram as desktop, just cropped to the "converge
-         then fan out" portion (see GoogleGeminiEffect's mobile viewBox),
-         which leaves no dedicated left band for the word cloud like desktop
-         has — so instead of hiding it, the cloud's own box is squeezed down
+      /* Same beam+chip diagram as desktop, over the full row width (the AI
+         core centred on the page), which leaves no dedicated left band for
+         the word cloud like desktop has — so instead of hiding it, the
+         cloud's own box is squeezed down
          to a narrow left sliver (word `left`/`top` percentages in the JSX
          are relative to this box, so shrinking its width proportionally
          compresses the whole cluster instead of just clipping it), and only

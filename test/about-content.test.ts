@@ -275,8 +275,8 @@ describe('About content', () => {
     expect(css).toMatch(/\.domain-cover-label \{[^}]*position: absolute;[^}]*top: 8px;[^}]*left: 8px;/);
   });
 
-  it('About: headline, then the tabs above the open tab\'s cards; phones stack the cards', () => {
-    expect(tsx).toMatch(/<div className="about-col about-col--intro">[\s\S]*bento-area-intro1[\s\S]*bento-area-intro2/);
+  it('About: headline, then the tabs above the open tab\'s cards; phones swipe the cards', () => {
+    expect(tsx).toMatch(/<div className="about-col about-col--intro about-swipe" \{\.\.\.intro\.trackProps\}>[\s\S]*bento-area-intro1[\s\S]*bento-area-intro2/);
     // the moved cards are gone from About
     for (const gone of ['about-col--stats', 'about-col--profile', 'bento-area-workflow', 'bento-area-cta', 'profile-card-wrap', 'stat-row'])
       expect(tsx).not.toContain(gone);
@@ -286,9 +286,9 @@ describe('About content', () => {
     expect(tsx).toMatch(/<div className="about-tabbed">\s*<div className="about-tabs-head">[\s\S]*<div className="about-panels">/);
     // the card groups keep their columns (no more unwrapping into the grid)
     expect(css).not.toMatch(/\.about-col \{\s*display: contents;/);
-    // phone: one column each
-    expect(css).toMatch(/grid-template-areas: "p1" "p2" "p3";/);
-    expect(css).toMatch(/grid-template-areas: "intro1" "intro2";/);
+    // phone: each tab's cards a swipe track (see about-principles-swipe.test.tsx)
+    expect(css).toMatch(/\.about-col\.about-swipe \{\s*display: flex;/);
+    expect(css).not.toMatch(/grid-template-areas: "intro1" "intro2";/);
   });
 
   it('Service Domains’ digit is the shared stat size (no cqh fill that threw the roll off)', () => {

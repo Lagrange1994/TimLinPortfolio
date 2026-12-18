@@ -5,6 +5,7 @@ import { INDICATOR_SPRING } from '../utils/tabIndicator';
 import NotchCard from './NotchCard';
 import { PrincipleArtContext, PrincipleArtRules, PrincipleArtSubtract } from './PrincipleArt';
 import { IntroArtSystems, IntroArtVisuals } from './IntroArt';
+import { useSwipeDots } from '../utils/useSwipeDots';
 
 // The portfolio projects behind each intro card's claims, in the order of
 // the card's tag labels (about_tags_systems / about_tags_visuals).
@@ -33,6 +34,25 @@ export default function AboutSection() {
   const { t } = useLang();
   const [tab, setTab] = useState<AboutTab>('principles');
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+
+  // Phones swipe through each tab's cards (CSS turns both strips into
+  // scroll-snap tracks below 768px); the dots follow the track and jump it.
+  const principles = useSwipeDots();
+  const intro = useSwipeDots();
+  const dots = (labels: string[], swipe: ReturnType<typeof useSwipeDots>) => (
+    <div className="about-swipe-dots process-swipe-dots">
+      {labels.map((label, i) => (
+        <button
+          key={label}
+          type="button"
+          className={`about-swipe-dot process-swipe-dot${i === swipe.slide ? ' active' : ''}`}
+          aria-label={label}
+          aria-current={i === swipe.slide ? 'true' : undefined}
+          onClick={() => swipe.goTo(i)}
+        />
+      ))}
+    </div>
+  );
   // ← → (and Home/End) move between the tabs
   const onTabKey = (e: KeyboardEvent<HTMLDivElement>) => {
     const i = ABOUT_TABS.findIndex(x => x.id === tab);
@@ -153,8 +173,8 @@ export default function AboutSection() {
               scans the cards once, at mount); only the open one shows */}
           <div className="about-panels">
           <div id="about-panel-principles" role="tabpanel" aria-labelledby="about-tab-principles" className={`about-panel${tab === 'principles' ? ' is-active' : ''}`} aria-hidden={tab !== 'principles'}>
-          {/* Design principles: one 3-column strip */}
-          <div className="about-col about-col--principles">
+          {/* Design principles: one 3-column strip; on phones a swipe track */}
+          <div className="about-col about-col--principles about-swipe" {...principles.trackProps}>
             {PRINCIPLES.map(n => {
               const key = `about_principle${n}` as const;
               return (
@@ -175,11 +195,13 @@ export default function AboutSection() {
               );
             })}
           </div>
+          {/* phones only (CSS): one dot per card, the shown one long */}
+          {dots(PRINCIPLES.map(n => `Design principle ${n}`), principles)}
 
           </div>
           <div id="about-panel-intro" role="tabpanel" aria-labelledby="about-tab-intro" className={`about-panel${tab === 'intro' ? ' is-active' : ''}`} aria-hidden={tab !== 'intro'}>
           {/* the two intro cards side by side */}
-          <div className="about-col about-col--intro">
+          <div className="about-col about-col--intro about-swipe" {...intro.trackProps}>
           {/* Intro cards — the bio prose (about_p1/about_p2) */}
           <NotchCard
             area="bento-area-intro1"
@@ -219,6 +241,7 @@ export default function AboutSection() {
           </NotchCard>
 
           </div>
+          {dots([t.about_intro1_label, t.about_intro2_label], intro)}
           </div>
           </div>
           </div>

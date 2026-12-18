@@ -104,7 +104,15 @@ describe('classify chart: icon → chart, as a relay', () => {
     expect(css).not.toMatch(/\.ai-classify-stage \{[^}]*(border:|background-color:|padding:|transform)/);
     expect(css).toMatch(/\.ai-classify-mini::before \{[^}]*opacity: var\(--mini-frame, 1\);/);
     expect(css).toMatch(/\.ai-classify-mini \.mini-sol \{\s*opacity: var\(--mini-ghost, 1\);/);
-    expect(css).toMatch(/\.ai-classify-core \{[^}]*left: 51\.1%;[^}]*top: 50\.8%;/);
+    // centred on the page at every width: beams symmetric over the full viewBox
+    expect(css).toMatch(/\.ai-classify-core \{[^}]*left: 50%;[^}]*top: 50\.8%;/);
+    expect(css).not.toMatch(/\.ai-classify-core \{[^}]*left: (?!50%)[\d.]+%/);
+    const beamsCss = readFileSync(resolve(root, 'src/components/GoogleGeminiEffect.css'), 'utf8');
+    expect(beamsCss).toMatch(/\.gemini-beams \{[^}]*inset: 0 10%;/);
+    expect(beamsCss).toMatch(/@media \(max-width: 640px\) \{[^}]*\.gemini-beams \{\s*inset: 0;/);
+    const gemini = readFileSync(resolve(root, 'src/components/GoogleGeminiEffect.tsx'), 'utf8');
+    expect(gemini).toContain('viewBox={`0 ${VIEWBOX_MIN_Y} ${VIEWBOX_FULL_WIDTH} ${VIEWBOX_HEIGHT}`}');
+    expect(gemini).not.toContain('VIEWBOX_MOBILE_MIN_X');
     // the core breathes and ripples like the Figma MCP hub; processing brightens the ripple
     expect(css).toMatch(/\.ai-classify-core::after \{[^}]*border-radius: 50%;[^}]*animation: classify-core-ripple 2\.4s/);
     expect(css).toMatch(/\.ai-classify-core::after \{\s*animation-delay: 1\.2s;/);
