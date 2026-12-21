@@ -89,25 +89,28 @@ describe('OverviewSection', () => {
     // the moving covers are decoration; the card's button is the way in
     expect(works.querySelector('.overview-mosaic')!.getAttribute('aria-hidden')).toBe('true');
     expect(works.querySelector('.overview-works-title')!.textContent).toBe('Works');
-    expect(works.querySelector('.overview-works-card .overview-card-btn')!.textContent).toContain(translations.zh.overview_all_work);
+    expect(works.querySelector('.overview-works-card .overview-card-btn')!.textContent).toContain(translations.zh.overview_more);
   });
 
   it('each card button scrolls to its section', () => {
-    const { getByText } = mount();
+    const { container, getByText } = mount();
     const zh = translations.zh;
-    for (const [label, id] of [[zh.overview_all_work, 'portfolio'], [zh.overview_process_more, 'process'], [zh.about_ai_more, 'my-skills'], [zh.about_cta_button, 'contact']] as const) {
-      fireEvent.click(getByText(label, { exact: false }).closest('button')!);
+    for (const [card, id, name] of [['.overview-works-card', 'portfolio', 'Works'], ['.overview-design', 'process', 'How I Design'], ['.overview-flow-card', 'my-skills', 'AI-Powered Workflow']] as const) {
+      const btn = container.querySelector(`${card} > .overview-card-btn`)!;
+      // one title for all three; the card's name tells them apart for AT
+      expect(btn.textContent).toBe(`${zh.overview_more} →`);
+      expect(btn.getAttribute('aria-label')).toBe(`${zh.overview_more}: ${name}`);
+      fireEvent.click(btn);
       expect(scrollTo).toHaveBeenLastCalledWith(id);
     }
+    fireEvent.click(getByText(zh.about_cta_button, { exact: false }).closest('button')!);
+    expect(scrollTo).toHaveBeenLastCalledWith('contact');
   });
 
   it('How I Design: the Freelance steps, by the names My Design Process gives them', () => {
     expect(DESIGN_STEPS).toEqual(['Intake', 'AI Brief', 'Triage', 'Discovery', 'Proposal', 'Delivery']);
     const zh = translations.zh as Record<string, string>;
     expect(DESIGN_STEPS.map((_, i) => zh[`fl_name_0${i + 1}`])).toEqual([...DESIGN_STEPS]);
-    // regression: unstyled, the bare button drew a white strip across the card's top
-    const css = readFileSync(resolve(root, 'src/styles/portfolio.css'), 'utf8');
-    expect(css.replace(/\r\n/g, '\n')).toMatch(/\.overview-card-link \{\s*position: absolute;\s*inset: 0;\s*z-index: 3;[^}]*border: 0;[^}]*background: none;/);
   });
 
   it('every image the wall uses is a real file', () => {
@@ -165,8 +168,13 @@ describe('flowRows', () => {
     const kf = css.match(/@keyframes overview-flow-roll \{[\s\S]*?\n {4}\}/)![0];
     expect(kf).toContain(`100% { translate: 0 -${FLOW_STEPS.length * 38}px; }`);
     expect(css).toMatch(/\.overview-flow-row \{\s*height: 38px;/);
-    // the picker and How I Design's panel tilt alike
-    expect(css).toMatch(/\.overview-flow-panel \{[^}]*rotate: -8deg;/);
+    // everything on the wall that leans left leans alike
+    expect(css).toMatch(/#overview \{[^}]*--wall-tilt: -8deg;/);
+    for (const sel of ['overview-mosaic', 'overview-flow-panel', 'overview-design-stage', 'domain-swap-stage']) {
+      expect(css, sel).toMatch(new RegExp(`\\.${sel} \\{[^}]*rotate: var\\(--wall-tilt\\);`));
+    }
+    expect(css).toMatch(/\.stat-glass-icon \{[^}]*transform: rotate\(var\(--wall-tilt\)\);/);
+    expect(css).toContain('0%, 100% { transform: rotate(var(--wall-tilt)) translateY(0); }');
     // the picker grows from its bottom-right corner; the button may overlap it
     expect(css).toMatch(/\.overview-flow-panel \{[^}]*scale: 1\.12;\s*transform-origin: 100% 100%;/);
     // the covers' columns: each slides by one copy

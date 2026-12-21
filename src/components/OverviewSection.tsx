@@ -60,8 +60,13 @@ export const STEP_MS = 3400;
 // the deck spread as a fan of playing cards: each card further back turned
 // FAN_STEP degrees more about its foot; the front card level, so it keeps
 // the stage's tilt
-export const FAN_STEP = 3;
+export const FAN_STEP = 2;
 export const DECK_TILTS = DESIGN_STEPS.map((_, i) => i * FAN_STEP);
+// The fan both decks share (How I Design, Service Domains).
+export const DECK_FAN = {
+  cardDistance: 4, verticalDistance: 8, skewAmount: 0,
+  tilts: DECK_TILTS, pivot: '20% 100%', delay: STEP_MS,
+};
 
 // The availability card's links (the same as Contact's)
 const GITHUB_URL = 'https://github.com/Lagrange1994';
@@ -163,8 +168,8 @@ export default function OverviewSection() {
                 <div className="overview-works-title">Works</div>
                 <p className="bento-text">{t.overview_works_desc}</p>
               </div>
-              <button type="button" className="overview-card-btn" onClick={() => scrollToSectionAligned('portfolio')}>
-                {t.overview_all_work} <span aria-hidden="true">→</span>
+              <button type="button" className="overview-card-btn" aria-label={`${t.overview_more}: Works`} onClick={() => scrollToSectionAligned('portfolio')}>
+                {t.overview_more} <span aria-hidden="true">→</span>
               </button>
             </div>
             {/* a marquee: the list repeated in one track, the copies hidden from
@@ -203,15 +208,15 @@ export default function OverviewSection() {
                 {FLOW_STEPS.map((s, i) => <span key={s} className="overview-flow-dot" style={{ animationDelay: `${-((FLOW_STEPS.length - i) % FLOW_STEPS.length) * 2}s` }} />)}
               </div>
             </div>
-            <button type="button" className="overview-card-btn" onClick={() => scrollToSectionAligned('my-skills')}>
-              {t.about_ai_more} <span aria-hidden="true">→</span>
+            <button type="button" className="overview-card-btn" aria-label={`${t.overview_more}: AI-Powered Workflow`} onClick={() => scrollToSectionAligned('my-skills')}>
+              {t.overview_more} <span aria-hidden="true">→</span>
             </button>
           </div>
 
           {/* How I Design: the steps' illustrations as a deck tilted into
               the corner, the front card dropping to the back in turn; the
-              current step's name and dot follow it. The whole card opens
-              the full process (#process) */}
+              current step's name follows it. The button opens the full
+              process (#process) */}
           <div className="bento-card overview-design overview-area-design rise-card">
             <div className="overview-design-head">
               <div className="bento-label">How I Design</div>
@@ -220,7 +225,7 @@ export default function OverviewSection() {
               </span>
             </div>
             <div className="overview-design-stage" aria-hidden="true">
-              <CardSwap width={160} height={160} cardDistance={6} verticalDistance={12} skewAmount={0} fade={0.17} tilts={DECK_TILTS} pivot="20% 100%" delay={STEP_MS} onSwap={setStep}>
+              <CardSwap width={160} height={160} {...DECK_FAN} onSwap={setStep}>
                 {DESIGN_STEPS.map(s => (
                   <Card key={s} customClass="overview-design-card">
                     <img className="overview-design-img" src={`./img/process/${s}_l_w.webp`} alt="" loading="lazy" />
@@ -228,17 +233,8 @@ export default function OverviewSection() {
                 ))}
               </CardSwap>
             </div>
-            <div className="overview-design-steps" role="list" aria-label="Design steps">
-              {DESIGN_STEPS.map((s, i) => (
-                <span key={s} className="overview-design-step-wrap" role="listitem">
-                  <span className={`overview-design-chip${i === step ? ' is-current' : ''}`} title={s}>
-                    <span className="overview-sr">{s}</span>
-                  </span>
-                </span>
-              ))}
-            </div>
-            <button type="button" className="overview-card-link" onClick={() => scrollToSectionAligned('process')}>
-              <span className="overview-sr">{t.overview_process_more}</span>
+            <button type="button" className="overview-card-btn" aria-label={`${t.overview_more}: How I Design`} onClick={() => scrollToSectionAligned('process')}>
+              {t.overview_more} <span aria-hidden="true">→</span>
             </button>
           </div>
 
@@ -285,7 +281,7 @@ export default function OverviewSection() {
               {domainsLines.map((line, i) => <span key={line}>{i > 0 && <br />}{line}</span>)}
             </p>
             <div className="domain-swap-stage">
-              <CardSwap width={216} height={144} cardDistance={18} verticalDistance={16} skewAmount={4} delay={3400} pauseOnHover>
+              <CardSwap width={234} height={156} {...DECK_FAN} verticalDistance={13} pauseOnHover>
                 {DOMAIN_COVERS.map((d, i) => (
                   <Card key={d.label} customClass="domain-cover-card">
                     <img src={d.img} alt={d.label} loading="lazy" />

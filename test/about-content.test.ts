@@ -38,7 +38,7 @@ describe('About content', () => {
       expect(strip(t.about_intro1_short).length).toBeLessThan(strip(t.about_p1).length);
       expect(strip(t.about_intro2_short).length).toBeLessThan(strip(t.about_p2).length);
       expect(strip(t.about_ai_short).length).toBeLessThan(strip(t.about_p3).length / 2);
-      expect(t.about_ai_more).toBeTruthy();
+      expect(t.overview_more).toBeTruthy();
     }
   });
 
@@ -151,7 +151,7 @@ describe('About content', () => {
     expect((tsx.match(/className="about-more about-action"/g) ?? []).length).toBe(0);
     // the wall's cards carry the canvas's dark pill instead
     expect((wall.match(/className="about-more about-action"/g) ?? []).length).toBe(0);
-    expect((wall.match(/className="overview-card-btn"/g) ?? []).length).toBe(2);
+    expect((wall.match(/className="overview-card-btn"/g) ?? []).length).toBe(3);
     // the availability title reads "Open for opportunities", in bold
     for (const lang of ['zh', 'en'] as const) expect(translations[lang].about_cta_status).toBe('Open for opportunities');
     expect(translations.zh.about_cta_text).toContain('接受全職 / 兼職 / 專案合作');
@@ -333,7 +333,7 @@ describe('About content', () => {
     expect(block).toContain('grid-template-rows: 300px 200px 224px;');
     expect(block).toMatch(/\.overview-profile \.pc-card \{\s*aspect-ratio: auto;\s*height: 100%;/);
     // only the works card carries the "all work" button
-    expect((wall.match(/t\.overview_all_work/g) ?? []).length).toBe(1);
+    expect((wall.match(/\{t\.overview_more\} </g) ?? []).length).toBe(3);
     expect(wall).toContain(`scrollToSectionAligned('portfolio')`);
     expect(wall).toContain(`scrollToSectionAligned('process')`);
     // the wall drops the "Now" row

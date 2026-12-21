@@ -3021,6 +3021,12 @@
        every other section) */
     #overview {
       position: relative;
+      /* every left-leaning piece of the wall leans by this: the works'
+         covers, the AI picker, both decks, the stat cards' icon tiles */
+      --wall-tilt: -8deg;
+      /* the decks' cards are opaque: a hairline and a little shade above
+         each one keep it apart from the card behind */
+      --deck-shadow: 0 0 0 1px rgba(20, 16, 50, 0.1), 0 -2px 8px rgba(20, 16, 50, 0.18), 0 18px 40px rgba(0, 0, 0, 0.45);
     }
 
     .overview-headline {
@@ -3145,7 +3151,7 @@
          would end in a blank stretch and slide by the wrong distance */
       align-items: flex-start;
       gap: 16px;
-      rotate: -14deg;
+      rotate: var(--wall-tilt);
       /* a fixed pivot, so the tilt doesn't move with the columns' length */
       transform-origin: 50% 661px;
     }
@@ -3223,7 +3229,8 @@
        spotlight rule would make it relative) */
     .overview-card-btn {
       position: absolute !important;
-      left: 28px;
+      /* on the title's left edge */
+      left: 24px;
       bottom: 24px;
       z-index: 3;
       display: inline-flex;
@@ -3243,6 +3250,16 @@
     }
 
     .overview-card-btn:hover { background: #2c2452; }
+
+    /* dark theme: near-black would vanish into How I Design's ground, so all
+       three take a lifted violet */
+    :root:not([data-theme="light"]) .overview-card-btn { background: #332b5e; }
+    :root:not([data-theme="light"]) .overview-card-btn:hover { background: #40367a; }
+
+    /* the works' title sits further in, from 768px up */
+    @media (min-width: 768px) {
+      .overview-works-card > .overview-card-btn { left: 32px; }
+    }
 
     .overview-card-btn:focus-visible {
       outline: 2px solid #8b7bff;
@@ -3332,7 +3349,7 @@
       border-radius: 20px;
       background: #fbfaff;
       color: #2a1a5e;
-      rotate: -8deg;
+      rotate: var(--wall-tilt);
       scale: 1.12;
       transform-origin: 100% 100%;
       box-shadow: 0 18px 40px rgba(10, 8, 30, 0.45);
@@ -3434,11 +3451,12 @@
       z-index: 1;
       width: 160px;
       height: 160px;
-      rotate: -8deg;
+      rotate: var(--wall-tilt);
     }
 
     /* (beats CardSwap.css's own corner offset and its small-screen scale) */
-    .overview-design-stage .cardswap-container {
+    .overview-design-stage .cardswap-container,
+    .domain-swap-stage .cardswap-container {
       inset: 0;
       transform: none;
     }
@@ -3448,7 +3466,7 @@
       border: 0;
       border-radius: 18px;
       background: #fbfaff;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+      box-shadow: var(--deck-shadow);
     }
 
     .overview-design-img {
@@ -3470,25 +3488,6 @@
       /* no lit top edge: on the flat ground it reads as a white rim */
       border-color: rgba(255, 255, 255, 0.08);
       box-shadow: 0 4px 10px rgba(20, 16, 30, 0.16), 8px 24px 56px rgba(10, 9, 16, 0.12);
-    }
-
-    /* the whole card opens the process: a bare button laid over it
-       (its name for AT only) */
-    .overview-card-link {
-      position: absolute;
-      inset: 0;
-      z-index: 3;
-      margin: 0;
-      padding: 0;
-      border: 0;
-      border-radius: inherit;
-      background: none;
-      cursor: pointer;
-    }
-
-    .overview-card-link:focus-visible {
-      outline: 2px solid #8b7bff;
-      outline-offset: -4px;
     }
 
     .overview-design-head {
@@ -3534,43 +3533,6 @@
       .overview-design-step-name { animation: none; }
     }
 
-    /* the steps as plain dots, the current one lit */
-    .overview-design-steps {
-      position: absolute;
-      left: 24px;
-      bottom: 26px;
-      z-index: 2;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .overview-design-step-wrap {
-      display: flex;
-    }
-
-    /* the current step stretches into a pill */
-    .overview-design-chip {
-      width: 8px;
-      height: 8px;
-      border-radius: 9999px;
-      background: var(--overview-dot-off, rgba(255, 255, 255, 0.28));
-      transition: width .4s cubic-bezier(.2, 0, .2, 1), background-color .4s ease;
-    }
-
-    .overview-design-chip.is-current {
-      width: 28px;
-      background: #6C63FF;
-    }
-
-    :root[data-theme="light"] .overview-design-steps {
-      --overview-dot-off: rgba(20, 20, 30, 0.2);
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .overview-design-chip { transition: none; }
-    }
-
     /* Phones: one column */
     @media (max-width: 767px) {
       .overview-grid {
@@ -3587,6 +3549,10 @@
 
       .overview-area-works { min-height: 520px; }
       .overview-works-head { left: 24px; top: 24px; width: auto; right: 24px; }
+      /* a taller card here: the deck grows with it */
+      .overview-design-stage { scale: 1.2; transform-origin: 100% 100%; }
+      /* and a shorter one here: clear of the title and the card's top */
+      .domain-swap-stage { scale: .84; transform-origin: 100% 100%; }
       /* starts above the card, so the loop's start leaves no gap at the top */
       .overview-mosaic { right: -90px; top: -40px; width: 440px; transform-origin: 50% 665px; }
     }
@@ -3988,25 +3954,21 @@
 
     .bento-area-workflow { grid-area: workflow; }
 
-    /* Domain CardSwap — now the Service Domains card's own background layer
-       rather than a boxed-in strip: it's taken out of the card's flex flow
-       (position:absolute, inset:0) and sits behind the label/number/caption
-       text, which get position:relative + a higher z-index to read on top.
-       min-height on .bento-area-domains (above) keeps the card — and the
-       canvas this stack has to play in — generous now that the stack no
-       longer contributes flow height of its own. The stack is still
-       anchored bottom-right and allowed to overhang past the card's own
-       rounded corner (that's fine — it's clipped by the card's squircle
-       clip-path, and the reference look wants a dominant, slightly
-       overflowing stack, not one that's boxed to fit exactly). */
+    /* Service Domains' deck: the same fan as How I Design's (DECK_FAN),
+       tilted into the card's bottom-right corner, behind the text. */
     /* Beats the generic .bento-card.card-spotlight > * rule (below) that
        otherwise forces every direct child — this stage included — to
        position:relative + z-index:2, which would flatten it back into flow
        and stack it above (not below) the text siblings. */
     .bento-card.card-spotlight.bento-area-domains > .domain-swap-stage {
       position: absolute;
-      inset: 0;
+      /* the stack stands about as tall as the card */
+      right: -40px;
+      bottom: -4px;
       z-index: 0;
+      width: 234px;
+      height: 156px;
+      rotate: var(--wall-tilt);
     }
 
     /* Cover image fills its swap card edge-to-edge — no more inner browser-
@@ -4017,7 +3979,9 @@
     .cardswap-card.domain-cover-card {
       overflow: hidden;
       cursor: default;
-      border-radius: 8px;
+      border: 0;
+      border-radius: 14px;
+      box-shadow: var(--deck-shadow);
     }
 
     /* Photo has its own <img>, so grain can't go on the background —
@@ -4242,7 +4206,7 @@
       -webkit-backdrop-filter: blur(8px);
       border: 1px solid rgba(255, 255, 255, 0.28);
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 10px 24px rgba(10, 9, 18, 0.18);
-      transform: rotate(-10deg);
+      transform: rotate(var(--wall-tilt));
       animation: stat-glass-float 6s ease-in-out infinite;
       pointer-events: none;
     }
@@ -4253,8 +4217,8 @@
     }
 
     @keyframes stat-glass-float {
-      0%, 100% { transform: rotate(-10deg) translateY(0); }
-      50% { transform: rotate(-10deg) translateY(-6px); }
+      0%, 100% { transform: rotate(var(--wall-tilt)) translateY(0); }
+      50% { transform: rotate(var(--wall-tilt)) translateY(-6px); }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -10596,51 +10560,6 @@
          that follows it on mobile's single-column stack. */
       .about-photo {
         margin-bottom: 24px;
-      }
-
-      /* Domain CardSwap — mobile drops the min-height (below) so the card's
-         height comes purely from the label/number/caption text stack. The
-         stack's own width/height (216/144 props, see AboutSection.tsx) are
-         inline styles React sets on both .cardswap-container and every
-         .cardswap-card, and inline style always wins over any stylesheet
-         selector regardless of specificity — re-deriving width/height from
-         container query length units (cqh) needs !important to actually
-         land. .domain-swap-stage is the query container (container-type:
-         size), with its top inset by .bento-label's own line-height so the
-         "Service Domains" title has a clear row above the stack instead of
-         the stack's box starting underneath it — that reserved row also
-         shrinks the container's queried height, so the cqh-derived stack
-         size (already trimmed a notch smaller than the prior pass) comes
-         out smaller too. Driving both width and height off cqh (not
-         cqw) keeps the 3:2 aspect ratio while tying the whole thing to
-         card height — taller caption text (longer translation, larger
-         type) grows the stack with it instead of it staying pinned to a
-         fixed px size. The now-shorter card's overflow:hidden (.sc-card)
-         clips whatever spills past the right/bottom edges — a fixed crop
-         instead of a fitted shrink. */
-      .domain-swap-stage {
-        container-type: size;
-      }
-
-      /* .bento-card.card-spotlight.bento-area-domains > .domain-swap-stage's
-         own inset:0 (3-class + child-combinator selector) outranks a plain
-         .domain-swap-stage rule regardless of media-query source order —
-         match its specificity to actually move the top edge. */
-      .bento-card.card-spotlight.bento-area-domains > .domain-swap-stage {
-        top: 22px;
-      }
-
-      .domain-swap-stage .cardswap-container,
-      .domain-swap-stage .cardswap-card {
-        width: 108cqh !important;
-        height: 72cqh !important;
-      }
-
-      .domain-swap-stage .cardswap-container {
-        bottom: 0;
-        right: 0;
-        transform: translate(5%, 20%);
-        transform-origin: bottom right;
       }
 
       .bento-area-domains {

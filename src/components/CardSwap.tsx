@@ -28,18 +28,15 @@ interface Slot {
   y: number;
   z: number;
   zIndex: number;
-  opacity: number;
   rotation: number;
 }
 
-// fade: how much opacity each card further back loses (0 keeps them all opaque);
 // tilts: each depth's own turn in degrees, e.g. a fan (none: level)
-export const makeSlot = (i: number, distX: number, distY: number, total: number, fade = 0, tilts: readonly number[] = []): Slot => ({
+export const makeSlot = (i: number, distX: number, distY: number, total: number, tilts: readonly number[] = []): Slot => ({
   x: i * distX,
   y: -i * distY,
   z: -i * distX * 1.5,
   zIndex: total - i,
-  opacity: Math.max(0, 1 - i * fade),
   rotation: tilts[i] ?? 0,
 });
 
@@ -53,7 +50,6 @@ const placeNow = (el: HTMLElement, slot: Slot, skew: number, origin: string) =>
     skewY: skew,
     transformOrigin: origin,
     zIndex: slot.zIndex,
-    opacity: slot.opacity,
     rotation: slot.rotation,
     force3D: true,
   });
@@ -71,8 +67,6 @@ interface CardSwapProps {
   // called with the new front card's index as each swap promotes it
   onSwap?: (front: number) => void;
   skewAmount?: number;
-  // each card further back this much more transparent, fading into the ground
-  fade?: number;
   // each depth's own turn in degrees (index 0 the front card)
   tilts?: readonly number[];
   // the point each card turns about (a fan pivots near its foot)
@@ -91,7 +85,6 @@ export default function CardSwap({
   onCardClick,
   onSwap,
   skewAmount = 6,
-  fade = 0,
   tilts,
   pivot = 'center center',
   easing = 'elastic',
@@ -137,7 +130,7 @@ export default function CardSwap({
   useEffect(() => {
     const total = refs.length;
     refs.forEach((r, i) => {
-      if (r.current) placeNow(r.current, makeSlot(i, cardDistance, verticalDistance, total, fade, tilts), skewAmount, pivot);
+      if (r.current) placeNow(r.current, makeSlot(i, cardDistance, verticalDistance, total, tilts), skewAmount, pivot);
     });
 
     // Site-wide convention (see useRiseReveal) — leave the front card resting
@@ -173,21 +166,21 @@ export default function CardSwap({
       rest.forEach((idx, i) => {
         const el = refs[idx]?.current;
         if (!el) return;
-        const slot = makeSlot(i, cardDistance, verticalDistance, refs.length, fade, tilts);
+        const slot = makeSlot(i, cardDistance, verticalDistance, refs.length, tilts);
         tl.set(el, { zIndex: slot.zIndex }, 'promote');
         tl.to(
           el,
-          { x: slot.x, y: slot.y, z: slot.z, opacity: slot.opacity, rotation: slot.rotation, duration: config.durMove, ease: config.ease },
+          { x: slot.x, y: slot.y, z: slot.z, rotation: slot.rotation, duration: config.durMove, ease: config.ease },
           `promote+=${i * 0.15}`
         );
       });
 
-      const backSlot = makeSlot(refs.length - 1, cardDistance, verticalDistance, refs.length, fade, tilts);
+      const backSlot = makeSlot(refs.length - 1, cardDistance, verticalDistance, refs.length, tilts);
       tl.addLabel('return', `promote+=${config.durMove * config.returnDelay}`);
       tl.call(() => { gsap.set(elFront, { zIndex: backSlot.zIndex }); }, undefined, 'return');
       tl.to(
         elFront,
-        { x: backSlot.x, y: backSlot.y, z: backSlot.z, opacity: backSlot.opacity, rotation: backSlot.rotation, duration: config.durReturn, ease: config.ease },
+        { x: backSlot.x, y: backSlot.y, z: backSlot.z, rotation: backSlot.rotation, duration: config.durReturn, ease: config.ease },
         'return'
       );
 
@@ -226,7 +219,7 @@ export default function CardSwap({
       tlRef.current?.kill();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [cardDistance, verticalDistance, delay, pauseOnHover, skewAmount, fade, tiltKey, pivot, easing]);
+  }, [cardDistance, verticalDistance, delay, pauseOnHover, skewAmount, tiltKey, pivot, easing]);
 
   const rendered = childArr.map((child, i) =>
     isValidElement(child)
