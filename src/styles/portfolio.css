@@ -3116,12 +3116,23 @@
     }
 
     .overview-works-card {
+      --works-ground: #cdbff5;
       position: absolute;
       inset: 0;
       overflow: hidden;
       border-radius: 28px;
-      background: #cdbff5;
+      background: var(--works-ground);
       color: #2a1a5e;
+    }
+
+    /* light theme: the same white raised surface as the cards beside it */
+    :root[data-theme="light"] .overview-works-card {
+      --works-ground: var(--neu-bg);
+      box-shadow: var(--neu-raised);
+    }
+
+    :root[data-theme="light"] .overview-toolbar {
+      box-shadow: 0 14px 32px rgba(40, 20, 90, 0.2);
     }
 
     .overview-mosaic {
@@ -3130,13 +3141,19 @@
       top: -200px;
       width: 580px;
       display: flex;
+      /* each column its own length: stretched to the longest, a shorter one
+         would end in a blank stretch and slide by the wrong distance */
+      align-items: flex-start;
       gap: 16px;
       rotate: -14deg;
+      /* a fixed pivot, so the tilt doesn't move with the columns' length */
+      transform-origin: 50% 661px;
     }
 
-    /* each column holds its list twice and slides by one copy (-50%):
-       every cover carries its own bottom margin instead of a flex gap, so
-       the two halves are equal and the loop has no seam */
+    /* each column holds its list three times and slides by one copy, so
+       two copies always cover the card: every cover carries its own bottom
+       margin instead of a flex gap, so the copies are equal and the loop
+       has no seam */
     .overview-mosaic-col {
       flex: 1 1 0;
       min-width: 0;
@@ -3159,11 +3176,11 @@
 
     @keyframes overview-mosaic-up {
       from { translate: 0 0; }
-      to { translate: 0 -50%; }
+      to { translate: 0 calc(-100% / 3); }
     }
 
     @keyframes overview-mosaic-down {
-      from { translate: 0 -50%; }
+      from { translate: 0 calc(-100% / 3); }
       to { translate: 0 0; }
     }
 
@@ -3171,13 +3188,13 @@
       .overview-mosaic-col { animation: none; }
     }
 
-    /* a soft lavender fade at the top-left, so the title and its line
+    /* a soft fade of the ground at the top-left, so the title and its line
        read over the covers rolling past */
     .overview-works-card::after {
       content: "";
       position: absolute;
       inset: 0;
-      background: radial-gradient(420px 240px at 0 0, #cdbff5 45%, rgba(205, 191, 245, 0) 100%);
+      background: radial-gradient(420px 240px at 0 0, var(--works-ground) 45%, rgb(from var(--works-ground) r g b / 0) 100%);
       pointer-events: none;
     }
 
@@ -3234,15 +3251,17 @@
 
     /* Tools: a white toolbar over the works card's lower half (past its
        left side on desktop), the tools running through it as a marquee:
-       the list twice in one track, slid by exactly one copy (-50%), every
-       tool carrying its own trailing margin so the halves are equal */
+       the list four times in one track, slid by exactly one copy (-25%),
+       so three always fill the bar; every tool carries its own trailing
+       margin so the copies are equal */
     .overview-toolbar {
       position: absolute;
       left: 12px;
       right: 12px;
-      bottom: 92px;
+      bottom: 84px;
       z-index: 2;
-      height: 68px;
+      /* as tall as the card's button below it */
+      height: 44px;
       display: flex;
       align-items: center;
       overflow: hidden;
@@ -3269,7 +3288,7 @@
     }
 
     @keyframes overview-tools-marquee {
-      to { translate: -50% 0; }
+      to { translate: -25% 0; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -3278,16 +3297,15 @@
 
     .overview-tool {
       display: flex;
-      flex-direction: column;
       align-items: center;
-      gap: 4px;
+      gap: 8px;
       margin-right: 28px;
       white-space: nowrap;
     }
 
     .overview-tool img {
-      width: 26px;
-      height: 26px;
+      width: 22px;
+      height: 22px;
       object-fit: contain;
     }
 
@@ -3569,7 +3587,8 @@
 
       .overview-area-works { min-height: 520px; }
       .overview-works-head { left: 24px; top: 24px; width: auto; right: 24px; }
-      .overview-mosaic { right: -90px; top: 110px; width: 440px; }
+      /* starts above the card, so the loop's start leaves no gap at the top */
+      .overview-mosaic { right: -90px; top: -40px; width: 440px; transform-origin: 50% 665px; }
     }
 
     /* Desktop: the wall laid out at the canvas's size (756px tall, at

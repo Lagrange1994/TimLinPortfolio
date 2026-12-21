@@ -22,6 +22,13 @@ export { DOMAIN_COVERS };
 // down, up (each list twice, slid by one copy so the loop has no seam).
 export const WORK_COLUMNS = [0, 1, 2].map(c => PROJECTS.filter((_, i) => i % 3 === c));
 
+// How many times each loop repeats its list. A loop slides by one copy, so
+// the copies left over must still fill the view (the CSS keyframes divide
+// by the same numbers).
+export const MOSAIC_COPIES = 3;
+export const TOOL_COPIES = 4;
+const copies = (n: number) => Array.from({ length: n }, (_, i) => i);
+
 // The toolbar laid over the works: the design software, then the two web
 // skills the work is built with.
 export const TOOLS: { name: string; img: string }[] = [
@@ -148,7 +155,7 @@ export default function OverviewSection() {
               <div className="overview-mosaic" aria-hidden="true">
                 {WORK_COLUMNS.map((col, c) => (
                   <div key={c} className={`overview-mosaic-col overview-mosaic-col--${c % 2 ? 'down' : 'up'}`}>
-                    {[...col, ...col].map((p, i) => <img key={`${p.id}-${i}`} src={p.img} alt="" loading="lazy" />)}
+                    {copies(MOSAIC_COPIES).map(copy => col.map(p => <img key={`${copy}-${p.id}`} src={p.img} alt="" loading="lazy" />))}
                   </div>
                 ))}
               </div>
@@ -160,12 +167,12 @@ export default function OverviewSection() {
                 {t.overview_all_work} <span aria-hidden="true">→</span>
               </button>
             </div>
-            {/* a marquee: the list twice in one track, the copy hidden from
+            {/* a marquee: the list repeated in one track, the copies hidden from
                 assistive tech */}
             <div className="overview-toolbar" role="group" aria-label="Tools">
               <ul className="overview-tool-track">
-                {[0, 1].map(copy => TOOLS.map(tool => (
-                  <li key={`${copy}-${tool.name}`} className="overview-tool" aria-hidden={copy === 1 || undefined}>
+                {copies(TOOL_COPIES).map(copy => TOOLS.map(tool => (
+                  <li key={`${copy}-${tool.name}`} className="overview-tool" aria-hidden={copy > 0 || undefined}>
                     <img src={tool.img} alt="" loading="lazy" />
                     {tool.name}
                   </li>

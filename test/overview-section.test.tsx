@@ -9,7 +9,7 @@ const scrollTo = vi.hoisted(() => vi.fn());
 vi.mock('../src/utils/navHeader', () => ({ scrollToSectionAligned: scrollTo }));
 
 import OverviewSection, {
-  wallScale, flowRows, WALL_MIN_W, WALL_H, DESIGN_STEPS, TOOLS, WORK_COLUMNS, FLOW_STEPS,
+  wallScale, flowRows, WALL_MIN_W, WALL_H, DESIGN_STEPS, TOOLS, WORK_COLUMNS, FLOW_STEPS, MOSAIC_COPIES, TOOL_COPIES,
 } from '../src/components/OverviewSection';
 import { LangProvider } from '../src/context/LangContext';
 import { translations } from '../src/i18n/translations';
@@ -79,12 +79,12 @@ describe('OverviewSection', () => {
     expect(cols).toHaveLength(3);
     // up, down, up
     expect(cols.map(c => c.className.match(/--(up|down)/)![1])).toEqual(['up', 'down', 'up']);
-    // every work once per copy, each column's list twice (the loop's seam)
+    // every work once per copy, each column's list repeated (the loop's seam)
     expect(WORK_COLUMNS.flat().map(p => p.id).sort()).toEqual(PROJECTS.map(p => p.id).sort());
     cols.forEach((c, i) => {
       const srcs = [...c.querySelectorAll('img')].map(img => img.getAttribute('src'));
       const one = WORK_COLUMNS[i].map(p => p.img);
-      expect(srcs).toEqual([...one, ...one]);
+      expect(srcs).toEqual(Array.from({ length: MOSAIC_COPIES }, () => one).flat());
     });
     // the moving covers are decoration; the card's button is the way in
     expect(works.querySelector('.overview-mosaic')!.getAttribute('aria-hidden')).toBe('true');
@@ -116,16 +116,17 @@ describe('OverviewSection', () => {
     for (const p of PROJECTS) expect(existsSync(resolve(root, 'public', p.img.slice(2))), p.img).toBe(true);
   });
 
-  it('Tools is one marquee over the works: each tool with its name, the copy hidden', () => {
+  it('Tools is one marquee over the works: each tool with its name, the copies hidden', () => {
     const { container } = mount();
     const bar = container.querySelector('.overview-area-works > .overview-toolbar')!;
     expect(bar.getAttribute('role')).toBe('group');
     expect(bar.getAttribute('aria-label')).toBe('Tools');
     const tools = [...bar.querySelectorAll('ul.overview-tool-track > li.overview-tool')];
     const n = TOOLS.length;
-    expect(tools).toHaveLength(n * 2);
-    expect(tools.map(t => t.textContent)).toEqual([...TOOLS, ...TOOLS].map(t => t.name));
-    expect(tools.map(t => t.querySelector('img')!.getAttribute('src'))).toEqual([...TOOLS, ...TOOLS].map(t => t.img));
+    expect(tools).toHaveLength(n * TOOL_COPIES);
+    const all = Array.from({ length: TOOL_COPIES }, () => TOOLS).flat();
+    expect(tools.map(t => t.textContent)).toEqual(all.map(t => t.name));
+    expect(tools.map(t => t.querySelector('img')!.getAttribute('src'))).toEqual(all.map(t => t.img));
     expect(tools.slice(0, n).every(t => !t.hasAttribute('aria-hidden'))).toBe(true);
     expect(tools.slice(n).every(t => t.getAttribute('aria-hidden') === 'true')).toBe(true);
     // the name is the label: the icon stays silent
@@ -133,9 +134,12 @@ describe('OverviewSection', () => {
     // CSS: slid by one copy, each tool its own trailing margin (no gap), so the loop has no seam
     const css = readFileSync(resolve(root, 'src/styles/portfolio.css'), 'utf8').replace(/\r\n/g, '\n');
     expect(css).toMatch(/\.overview-tool-track \{[^}]*width: max-content;[^}]*animation: overview-tools-marquee 24s linear infinite;/);
-    expect(css).toMatch(/@keyframes overview-tools-marquee \{\s*to \{ translate: -50% 0; \}/);
+    expect(css).toContain(`to { translate: -${100 / TOOL_COPIES}% 0; }`);
     expect(css).toMatch(/\.overview-tool \{[^}]*margin-right: 28px;/);
     expect(css).toMatch(/\.overview-toolbar \{[^}]*overflow: hidden;/);
+    // no taller than the card's button
+    expect(css).toMatch(/\.overview-toolbar \{[^}]*height: 44px;/);
+    expect(css).toMatch(/\.overview-card-btn \{[^}]*height: 44px;/);
   });
 
   it('AI workflow: a picker rolling through the steps, the list for AT', () => {
@@ -166,8 +170,21 @@ describe('flowRows', () => {
     // the picker grows from its bottom-right corner; the button may overlap it
     expect(css).toMatch(/\.overview-flow-panel \{[^}]*scale: 1\.12;\s*transform-origin: 100% 100%;/);
     // the covers' columns: each slides by one copy
-    expect(css).toMatch(/@keyframes overview-mosaic-up \{\s*from \{ translate: 0 0; \}\s*to \{ translate: 0 -50%; \}/);
+    const one = `translate: 0 calc(-100% / ${MOSAIC_COPIES});`;
+    expect(css).toMatch(/@keyframes overview-mosaic-up \{\s*from \{ translate: 0 0; \}/);
+    expect(css.split(one)).toHaveLength(3); // up's end and down's start
+    // regression: columns of 4 and 5 covers must not stretch to one height
+    // (blank tail, wrong slide), and the copies left after a slide must
+    // cover the card: 4 covers of 132px each, 728px down the tilted card
+    expect(css).toMatch(/\.overview-mosaic \{[^}]*align-items: flex-start;/);
+    expect((MOSAIC_COPIES - 1) * Math.min(...WORK_COLUMNS.map(c => c.length)) * 132).toBeGreaterThan(728);
     expect(css).toMatch(/\.overview-mosaic-col img \{[^}]*margin-bottom: 18px;/);
+    // phones: the columns start above the card (no gap at the loop's start)
+    expect(css).toContain('.overview-mosaic { right: -90px; top: -40px; width: 440px; transform-origin: 50% 665px; }');
+    // light theme: the works card is white like its neighbours, and its
+    // corner fade follows the same ground
+    expect(css).toMatch(/:root\[data-theme="light"\] \.overview-works-card \{\s*--works-ground: var\(--neu-bg\);/);
+    expect(css).toMatch(/\.overview-works-card::after \{[^}]*var\(--works-ground\) 45%, rgb\(from var\(--works-ground\) r g b \/ 0\)/);
   });
 });
 
