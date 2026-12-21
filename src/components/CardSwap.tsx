@@ -136,7 +136,7 @@ export default function CardSwap({
     // Site-wide convention (see useRiseReveal) — leave the front card resting
     // in place instead of looping an animation reduced-motion users asked to
     // avoid.
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
 
     const swap = () => {
       if (order.current.length < 2) return;
@@ -194,7 +194,7 @@ export default function CardSwap({
     // the card would fire mouseenter, pause the swap, and leave it stuck —
     // skip the hover listeners there and let it keep auto-cycling. Gate on
     // any-hover (not hover) so touchscreen laptops with a mouse still pause.
-    if (pauseOnHover && !window.matchMedia('(any-hover: none)').matches) {
+    if (pauseOnHover && !window.matchMedia?.('(any-hover: none)').matches) {
       const node = container.current;
       const pause = () => {
         tlRef.current?.pause();

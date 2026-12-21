@@ -3024,9 +3024,15 @@
       /* every left-leaning piece of the wall leans by this: the works'
          covers, the AI picker, both decks, the stat cards' icon tiles */
       --wall-tilt: -8deg;
-      /* the decks' cards are opaque: a hairline and a little shade above
-         each one keep it apart from the card behind */
-      --deck-shadow: 0 0 0 1px rgba(20, 16, 50, 0.1), 0 -2px 8px rgba(20, 16, 50, 0.18), 0 18px 40px rgba(0, 0, 0, 0.45);
+      /* the decks' cards are opaque: a hairline keeps each one apart
+         from the card behind, over the outer cards' own shadow */
+      --deck-shadow: 0 0 0 1px rgba(20, 16, 50, 0.1), var(--card-shadow-md);
+    }
+
+    /* light theme: the outer cards' soft grey shadow. Not their white half:
+       cast upwards, it would bleach the edges of the cards behind */
+    :root[data-theme="light"] #overview {
+      --deck-shadow: 0 0 0 1px rgba(20, 16, 50, 0.11), 8px 8px 18px var(--neu-shadow-dark);
     }
 
     .overview-headline {
@@ -3352,7 +3358,7 @@
       rotate: var(--wall-tilt);
       scale: 1.12;
       transform-origin: 100% 100%;
-      box-shadow: 0 18px 40px rgba(10, 8, 30, 0.45);
+      box-shadow: var(--deck-shadow);
       font-family: var(--font-heading);
       pointer-events: none;
     }
@@ -3496,15 +3502,18 @@
 
     .overview-design-num.is-front { opacity: 1; }
 
-    /* Dark theme: a flat dark ground (the canvas's), no glass, grain or
-       tint, so the white panel reads on its own */
+    /* Dark theme: a blue tile (the illustrations' own blue), deep to light
+       like the stat tiles under it (.bento-stat-big), no glass */
     :root:not([data-theme="light"]) .bento-card.overview-design {
-      background-color: #151226;
-      background-image: none;
+      --tone: 59, 110, 246;
+      background:
+        var(--noise-grain) 0 0 / 180px 180px repeat,
+        radial-gradient(90% 70% at 25% 105%, oklch(from rgb(var(--tone)) .62 .15 h / .35), transparent 70%),
+        linear-gradient(160deg, oklch(from rgb(var(--tone)) .3 .13 h) 0%, oklch(from rgb(var(--tone)) .38 .15 h) 55%, oklch(from rgb(var(--tone)) .46 .14 h) 100%);
       -webkit-backdrop-filter: none;
       backdrop-filter: none;
-      /* no lit top edge: on the flat ground it reads as a white rim */
-      border-color: rgba(255, 255, 255, 0.08);
+      /* no lit top edge: it reads as a white rim */
+      border-color: rgba(255, 255, 255, 0.1);
       box-shadow: 0 4px 10px rgba(20, 16, 30, 0.16), 8px 24px 56px rgba(10, 9, 16, 0.12);
     }
 
@@ -7966,6 +7975,27 @@
       border-radius: 22px;
     }
 
+    /* From tablet up the wrappers cut the very corner of the card they
+       shadow, or the shadow shows as a second, rounder edge outside it: the
+       wall's cards the shared squircle (glass-cards.css), the grid's their
+       clip-path's superellipse (n = 5, so 2^2.32). The plain radii above
+       stay for phones and for browsers without corner-shape. */
+    @supports (corner-shape: squircle) {
+      @media (min-width: 768px) {
+        .project-card-shadow,
+        .project-card-shadow::after {
+          border-radius: 48px;
+          corner-shape: squircle;
+        }
+
+        .grid-card-shadow,
+        .grid-card-shadow::after {
+          border-radius: 48px;
+          corner-shape: superellipse(2.32);
+        }
+      }
+    }
+
     .grid-card-shadow > .grid-card {
       width: 100%;
       height: 100%;
@@ -8407,25 +8437,24 @@
     }
     @keyframes fit-roll { from { translate: 0 0; } to { translate: 0 var(--roll); } }
 
-    /* CardSwap: three covers, the front one moving to the back in turn */
-    .fit-swap { position: relative; width: 62%; aspect-ratio: 4 / 3; margin: 24px 36px 0 0; }
-    .fit-swap img {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      border-radius: 12px;
-      border: 1px solid rgba(255, 255, 255, .2);
-      box-shadow: 0 16px 30px -12px rgba(0, 0, 0, .7);
-      animation: fit-swap 7.5s cubic-bezier(.6, 0, .3, 1) infinite;
-      animation-delay: calc(var(--k) * -2.5s);
+    /* Shipped: Overview's fanned deck (CardSwap with DECK_FAN), leaning as it
+       does there; the panel crops the front card's foot and the drop */
+    .fit-swap {
+      position: relative;
+      flex: none;
+      width: 210px;
+      height: 140px;
+      margin: 28px 16px 0 0;
+      rotate: -8deg;
     }
-    @keyframes fit-swap {
-      0%, 27%, 100% { transform: translate(0, 0) rotate(-5deg); z-index: 3; opacity: 1; }
-      33%, 60% { transform: translate(20px, -16px) rotate(2deg); z-index: 2; opacity: .85; }
-      66%, 94% { transform: translate(40px, -32px) rotate(9deg); z-index: 1; opacity: .55; }
+    .fit-swap .cardswap-container { inset: 0; transform: none; }
+    .cardswap-card.fit-swap-card {
+      overflow: hidden;
+      border: 0;
+      border-radius: 14px;
+      box-shadow: 0 0 0 1px rgba(20, 16, 50, .14), var(--card-shadow-md);
     }
+    .fit-swap-card img { display: block; width: 100%; height: 100%; object-fit: cover; }
 
     /* RotatingText: three words, one at a time (the first repeats to loop) */
     /* Service Domains: the six industry covers, three to a row, each with
@@ -11209,7 +11238,9 @@
     }
 
     .skills-cards.is-active :is(.skill-card, .skills-tag-tile) {
-      animation: skill-card-in .55s cubic-bezier(.2, .9, .25, 1.15) both;
+      /* backwards, not both: a finished animation that still fills holds
+         translate, and the hover lift then jumps instead of easing */
+      animation: skill-card-in .55s cubic-bezier(.2, .9, .25, 1.15) backwards;
       animation-delay: calc(var(--i, 0) * 70ms);
     }
 
@@ -11256,6 +11287,15 @@
     .skill-card:hover {
       translate: 0 -4px;
       box-shadow: 0 24px 48px -18px rgba(60, 40, 180, .7);
+    }
+
+    /* the lifted card still answers where it rested (the strip it left, its
+       bottom corners), or a pointer on that edge flips the hover on and off */
+    .skill-card:hover::after {
+      content: "";
+      position: absolute;
+      inset: 50% 0 -4px;
+      z-index: -1;
     }
 
     .skill-card--wide {

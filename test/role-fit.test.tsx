@@ -2,6 +2,7 @@ import { describe, it, expect, afterEach, vi } from 'vitest';
 import { readFileSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { render, cleanup, fireEvent, act } from '@testing-library/react';
+import { DECK_TILTS } from '../src/utils/deckFan';
 import RoleFit, { FIT_ROLES, FIT_WORKS, LOOP_STACK, ORBIT_CORE, FIT_COLUMNS, FIT_PHONE_ORDER, findRole, nextRoleIndex, typedFrame, decryptFrame, reducedMotion } from '../src/components/RoleFit';
 import { LangProvider } from '../src/context/LangContext';
 import { translations } from '../src/i18n/translations';
@@ -57,7 +58,13 @@ describe('For You: proof by role, in My Skills\' layout', () => {
     expect(shown(container).querySelector('.fit-counter > .fit-unit')!.textContent).toBe('yr');
     expect(css).toMatch(/\.fit-unit \{\n {6}grid-area: 1 \/ 2;\n {6}align-self: end;/);
     for (const lang of ['zh', 'en'] as const) expect(FIT_ROLES[0].cards[0].text[lang]).not.toMatch(/^(年|Years)/);
-    expect(shown(container).querySelectorAll('.fit-swap img')).toHaveLength(3);
+    // Shipped: Overview's fanned deck, six covers, run in the open role only
+    expect(shown(container).querySelectorAll('.fit-swap .cardswap-card.fit-swap-card img')).toHaveLength(6);
+    expect(FIT_WORKS).toHaveLength(DECK_TILTS.length);
+    expect(css).toMatch(/\.fit-swap \{[^}]*rotate: -8deg;/);
+    fireEvent.click(container.querySelectorAll('.fit-showcase [role=tab]')[1]);
+    expect(container.querySelectorAll('.cardswap-card')).toHaveLength(0);
+    fireEvent.click(container.querySelectorAll('.fit-showcase [role=tab]')[0]);
     // Service Domains: the six covers, each with its industry, in the page's language
     const domains = [...shown(container).querySelectorAll('.fit-domains > .fit-domain')];
     expect(domains).toHaveLength(DOMAIN_COVERS.length);
@@ -112,8 +119,8 @@ describe('For You: proof by role, in My Skills\' layout', () => {
       const { container, getByRole, unmount } = mount();
       const bubble = () => shown(container).querySelector('.fit-type-live')!.textContent;
       expect(bubble()).toBe('');
-      // only the shown role's ticker runs (Recruiter's TextType)
-      expect(vi.getTimerCount()).toBe(1);
+      // only the shown role runs: Recruiter's TextType and its deck
+      expect(vi.getTimerCount()).toBe(2);
       act(() => { vi.advanceTimersByTime(70 * 4); });
       expect(bubble()).toBe('Sure');
       fireEvent.click(getByRole('tab', { name: 'Engineer' }));

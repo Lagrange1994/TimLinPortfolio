@@ -5,6 +5,8 @@ import { translations, type Lang } from '../i18n/translations';
 import { DOMAIN_COVERS } from '../data/domainCovers';
 import { INDICATOR_SPRING } from '../utils/tabIndicator';
 import { trackPointerSpot } from '../utils/pointerSpot';
+import { DECK_FAN } from '../utils/deckFan';
+import CardSwap, { Card as DeckCard } from './CardSwap';
 
 // apple.com's upgrader ("pick the Mac you have now") in My Skills' layout:
 // the copy and the role tabs on the left, the picked role's proof on the
@@ -103,8 +105,8 @@ export const FIT_ROLES: FitRole[] = [
   },
 ];
 
-// the shipped-works fan: three of the portfolio's covers
-export const FIT_WORKS = ['./img/my_portfolio/CNC.webp', './img/my_portfolio/police.webp', './img/my_portfolio/coin.webp'];
+// the shipped-works fan: six of the portfolio's covers
+export const FIT_WORKS = ['CNC', 'aviation', 'video_analyzation', 'enviroment', 'zoo', 'dam'].map(n => `./img/my_portfolio/${n}.webp`);
 
 // the two columns: left (set lower) wide then tall, right tall then wide
 export const FIT_COLUMNS = [[0, 1], [2, 3]] as const;
@@ -203,7 +205,20 @@ function FitScene({ s, lang, on }: { s: Scene; lang: Lang; on: boolean }) {
         </span>
       );
     case 'swap':
-      return <span className="fit-swap">{FIT_WORKS.map((src, i) => <img key={src} src={src} alt="" loading="lazy" decoding="async" style={k(i)} />)}</span>;
+      // Overview's fanned deck; only in the open role, so a hidden one never runs
+      return (
+        <div className="fit-swap">
+          {on && (
+            <CardSwap width={210} height={140} {...DECK_FAN}>
+              {FIT_WORKS.map(src => (
+                <DeckCard key={src} customClass="fit-swap-card">
+                  <img src={src} alt="" loading="lazy" decoding="async" />
+                </DeckCard>
+              ))}
+            </CardSwap>
+          )}
+        </div>
+      );
     case 'domains': {
       // the six Service Domains covers, each with its industry, lit in turn
       const labels = translations[lang].about_domain_labels.split('|');

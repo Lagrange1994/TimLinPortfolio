@@ -9,6 +9,7 @@ import { useDigitWheel } from '../utils/useDigitWheel';
 import { useCardGlow } from '../utils/useCardGlow';
 import { PROJECTS } from '../data/projects';
 import { DOMAIN_COVERS } from '../data/domainCovers';
+import { DECK_FAN } from '../utils/deckFan';
 
 // The Overview wall, right under the hero: one card per part of the site
 // (profile, the works with the tools laid over them, the AI workflow, How I
@@ -52,21 +53,10 @@ export const flowRows = <T,>(steps: readonly T[]): T[] =>
 
 // How I Design: the steps' illustrations as a deck of cards, the front one
 // dropping to the back every STEP_MS (CardSwap); the current step's name
-// and dot follow the front card.
+// and number follow the front card.
 // The Freelance process's six steps, by their names (and illustrations)
 // in My Design Process below.
 export const DESIGN_STEPS = ['Intake', 'AI Brief', 'Triage', 'Discovery', 'Proposal', 'Delivery'] as const;
-export const STEP_MS = 3400;
-// the deck spread as a fan of playing cards: each card further back turned
-// FAN_STEP degrees more about its foot; the front card level, so it keeps
-// the stage's tilt
-export const FAN_STEP = 2;
-export const DECK_TILTS = DESIGN_STEPS.map((_, i) => i * FAN_STEP);
-// The fan both decks share (How I Design, Service Domains).
-export const DECK_FAN = {
-  cardDistance: 4, verticalDistance: 8, skewAmount: 0,
-  tilts: DECK_TILTS, pivot: '20% 100%', delay: STEP_MS,
-};
 
 // The availability card's links (the same as Contact's)
 const GITHUB_URL = 'https://github.com/Lagrange1994';

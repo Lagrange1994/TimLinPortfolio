@@ -15,7 +15,8 @@ vi.mock('gsap', () => {
 });
 
 import CardSwap, { Card, makeSlot } from '../src/components/CardSwap';
-import OverviewSection, { DESIGN_STEPS, STEP_MS, DECK_TILTS, DECK_FAN, FAN_STEP } from '../src/components/OverviewSection';
+import OverviewSection, { DESIGN_STEPS } from '../src/components/OverviewSection';
+import { STEP_MS, DECK_TILTS, DECK_FAN, FAN_STEP } from '../src/utils/deckFan';
 import { LangProvider } from '../src/context/LangContext';
 import { translations } from '../src/i18n/translations';
 
@@ -107,7 +108,13 @@ describe('How I Design deck', () => {
     const css = readFileSync(resolve(root, 'src/styles/portfolio.css'), 'utf8').replace(/\r\n/g, '\n');
     expect(css).toMatch(/\.overview-design-stage \{[^}]*width: 160px;\s*height: 160px;\s*rotate: var\(--wall-tilt\);/);
     expect(css).toMatch(/\.overview-design-stage \.cardswap-container,\s*\.domain-swap-stage \.cardswap-container \{\s*inset: 0;\s*transform: none;/);
-    // dark theme: the button lifted off the card's near-black ground
+    // the picker and both decks take the outer cards' shadow, per theme
+    expect(css).toMatch(/#overview \{[^}]*--deck-shadow: [^;]*var\(--card-shadow-md\);/);
+    expect(css).toMatch(/:root\[data-theme="light"\] #overview \{\s*--deck-shadow: [^;]*8px 8px 18px var\(--neu-shadow-dark\);/);
+    expect(css.match(/box-shadow: var\(--deck-shadow\);/g)).toHaveLength(3);
+    // dark theme: a coloured tile, not the near-black ground
+    expect(css).toMatch(/:root:not\(\[data-theme="light"\]\) \.bento-card\.overview-design \{\s*--tone: 59, 110, 246;\s*background:/);
+    // dark theme: the button lifted off the cards' dark ground
     expect(css).toContain(':root:not([data-theme="light"]) .overview-card-btn { background: #332b5e; }');
     // phones: each deck sized to its card's height there
     expect(css).toContain('.overview-design-stage { scale: 1.2; transform-origin: 100% 100%; }');

@@ -120,6 +120,10 @@ describe('My Skills showcase', () => {
     expect(css).toMatch(/prefers-reduced-motion: reduce\) \{[^@]*\.skills-tag-list--copy \{ display: none; \}/);
     // it comes in like the cards, right after the tab's last one
     expect(css).toContain('.skills-cards.is-active :is(.skill-card, .skills-tag-tile) {');
+    // the entrance lets go of translate, so the hover lift eases (no jump)
+    expect(css).toMatch(/animation: skill-card-in [^;]* backwards;/);
+    // and the lifted card keeps the pointer that sits on its resting edge
+    expect(css).toMatch(/\.skill-card:hover::after \{\s*content: "";\s*position: absolute;\s*inset: 50% 0 -4px;/);
     SKILL_TABS.forEach((tb, i) => {
       const count = tb.columns.flat().length;
       expect((tiles[i] as HTMLElement).style.getPropertyValue('--i')).toBe(String(count));
