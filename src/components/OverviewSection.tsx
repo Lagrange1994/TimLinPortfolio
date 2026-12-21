@@ -226,9 +226,10 @@ export default function OverviewSection() {
             </div>
             <div className="overview-design-stage" aria-hidden="true">
               <CardSwap width={160} height={160} {...DECK_FAN} onSwap={setStep}>
-                {DESIGN_STEPS.map(s => (
+                {DESIGN_STEPS.map((s, i) => (
                   <Card key={s} customClass="overview-design-card">
                     <img className="overview-design-img" src={`./img/process/${s}_l_w.webp`} alt="" loading="lazy" />
+                    <span className={`overview-design-num${i === step ? ' is-front' : ''}`}>{String(i + 1).padStart(2, '0')}</span>
                   </Card>
                 ))}
               </CardSwap>

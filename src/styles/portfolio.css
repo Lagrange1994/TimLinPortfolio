@@ -3478,6 +3478,24 @@
       display: block;
     }
 
+    /* the step's number, in the card's top-left corner (white card in both
+       themes, so one colour); the front card's only, or the ones behind
+       would show a sliver of theirs above it */
+    .overview-design-num {
+      position: absolute;
+      left: 13px;
+      top: 9px;
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+      color: #5b52e0;
+      opacity: 0;
+      transition: opacity .3s ease;
+    }
+
+    .overview-design-num.is-front { opacity: 1; }
+
     /* Dark theme: a flat dark ground (the canvas's), no glass, grain or
        tint, so the white panel reads on its own */
     :root:not([data-theme="light"]) .bento-card.overview-design {

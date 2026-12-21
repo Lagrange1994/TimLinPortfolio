@@ -82,6 +82,8 @@ describe('How I Design deck', () => {
     expect(cards).toHaveLength(DESIGN_STEPS.length);
     // white cards in both themes: the light (uncoloured) images
     expect(cards.map(c => c.querySelector('img')!.getAttribute('src'))).toEqual(DESIGN_STEPS.map(s => `./img/process/${s}_l_w.webp`));
+    // each numbered by its place in the process
+    expect(cards.map(c => c.querySelector('.overview-design-num')!.textContent)).toEqual(['01', '02', '03', '04', '05', '06']);
     expect(cards.every(c => c.style.width === '160px' && c.style.height === '160px')).toBe(true);
     expect(container.querySelector('.overview-design-stage')!.getAttribute('aria-hidden')).toBe('true');
     // the button is the way in to the process
@@ -95,6 +97,8 @@ describe('How I Design deck', () => {
     expect(name()).toBe(DESIGN_STEPS[1]);
     act(() => { vi.advanceTimersByTime(STEP_MS); });
     expect(name()).toBe(DESIGN_STEPS[2]);
+    // and so does the number: the front card's only
+    expect([...container.querySelectorAll('.overview-design-num.is-front')].map(n => n.textContent)).toEqual(['03']);
     expect(container.querySelector('.overview-design-steps, .overview-design-chip')).toBeNull();
     expect(container.querySelectorAll('.overview-design-step-name')).toHaveLength(1);
   });
