@@ -1,5 +1,4 @@
 import { useEffect, useRef, type ReactNode } from 'react';
-import { fitCodeCard, jumpToCoding } from '../utils/mcpCodeFocus';
 
 // Two response-native cards (Figma design canvas mockup + VS Code mockup)
 // bridged by a centered "Figma MCP" hub — same shell mechanics as the
@@ -341,8 +340,6 @@ export default function FigmaMcpShowcase({ header }: { header?: ReactNode } = {}
   const wrapRef = useRef<HTMLDivElement>(null);
   const gridRef = useRef<HTMLDivElement>(null);
   const bleedRef = useRef<HTMLDivElement>(null);
-  const zoomRef = useRef<HTMLDivElement>(null);
-  const cueRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const wrap = wrapRef.current;
@@ -357,6 +354,9 @@ export default function FigmaMcpShowcase({ header }: { header?: ReactNode } = {}
     // cards' box-shadow (--card-shadow-md has an 8px 24px 56px layer — up to
     // ~64px of visible bleed) and the hub's glow are never cut off above or
     // below, scaled or not.
+    // The mockup's own (layout) height, for the tablets' centred opening
+    // zoom; the heading outside the zoom layer reads it too.
+    const setHeight = () => bleedRef.current?.style.setProperty('--mcp-zh', `${wrap.offsetHeight}px`);
     const sync = () => {
       const w = wrap.clientWidth;
       const design = window.matchMedia?.(MCP_TABLET_MQ).matches ? MCP_TABLET_DESIGN_WIDTH : MCP_DESIGN_WIDTH;
@@ -365,12 +365,14 @@ export default function FigmaMcpShowcase({ header }: { header?: ReactNode } = {}
         grid.style.transform = '';
         grid.style.width = '';
         wrap.style.height = '';
+        setHeight();
         return;
       }
       const scale = w / design;
       grid.style.width = `${design}px`;
       grid.style.transform = `scale(${scale})`;
       wrap.style.height = `${grid.offsetHeight * scale}px`;
+      setHeight();
     };
     sync();
     const observer = new ResizeObserver(sync);
@@ -388,82 +390,21 @@ export default function FigmaMcpShowcase({ header }: { header?: ReactNode } = {}
   // The live-edit loop (.mcp-ops cursors etc.) plays only while the grid is
   // on screen and picks up wherever it paused; .is-live just flips
   // animation-play-state.
-  // The same observer watches .mcp-code-cue, a marker in the scroll track
-  // that comes on screen as the closing zoom on the VS Code card lands: the
-  // loop then moves on to Claude writing Card.tsx (once per arrival), so
-  // the close-up shows the coding.
   useEffect(() => {
     const grid = gridRef.current;
     if (!grid || typeof IntersectionObserver === 'undefined') return;
-    const cue = cueRef.current;
-    let cued = false;
     const io = new IntersectionObserver(entries => {
-      const own = entries.filter(e => !cue || e.target !== cue);
-      if (own.length) grid.classList.toggle('is-live', own.some(e => e.isIntersecting));
-      const atCue = entries.find(e => cue && e.target === cue);
-      if (!atCue) return;
-      if (atCue.isIntersecting && !cued && typeof grid.getAnimations === 'function') {
-        jumpToCoding(grid.getAnimations({ subtree: true }));
-      }
-      cued = atCue.isIntersecting;
+      grid.classList.toggle('is-live', entries.some(e => e.isIntersecting));
     });
     io.observe(grid);
-    if (cue) io.observe(cue);
     return () => io.disconnect();
-  }, []);
-
-  // How close the closing zoom gets: the whole VS Code card fits the pinned
-  // frame, centred below the heading's spot. Measured with the zoom (and
-  // the card's own slide-in) switched off, then handed to the keyframes as
-  // --mcp-fit-*.
-  useEffect(() => {
-    const bleed = bleedRef.current;
-    const layer = zoomRef.current;
-    const wrap = wrapRef.current;
-    const card = layer?.querySelector<HTMLElement>('.mcp-card.code-card');
-    if (!bleed || !layer || !wrap || !card) return;
-    const measure = () => {
-      layer.style.animation = 'none';
-      card.style.animation = 'none';
-      const f = bleed.getBoundingClientRect();
-      const z = layer.getBoundingClientRect();
-      const c = card.getBoundingClientRect();
-      const head = bleed.firstElementChild !== wrap ? bleed.firstElementChild?.getBoundingClientRect() : undefined;
-      layer.style.animation = '';
-      card.style.animation = '';
-      if (!f.width || !c.width) return;
-      const rel = (r: DOMRect) => ({ x: r.left - f.left, y: r.top - f.top, w: r.width, h: r.height });
-      // tablets centre the pinned group (portfolio.css): centre the close-up
-      // too, clear of the navbar at both ends
-      const centred = !!window.matchMedia?.(MCP_TABLET_MQ).matches;
-      const fit = centred
-        ? fitCodeCard({ w: f.width, h: f.height }, rel(z), rel(c), parseFloat(getComputedStyle(bleed).paddingTop) || 0, true)
-        : fitCodeCard({ w: f.width, h: f.height }, rel(z), rel(c), head ? head.top - f.top : z.top - f.top);
-      // the mockup's own (scaled, layout) height, not the layer's (it reaches
-      // further down), for the tablets' centred opening zoom (the heading,
-      // outside the layer, reads it too)
-      bleed.style.setProperty('--mcp-zh', `${wrap.offsetHeight}px`);
-      layer.style.setProperty('--mcp-fit-s', fit.scale.toFixed(4));
-      layer.style.setProperty('--mcp-fit-x', `${fit.x.toFixed(1)}px`);
-      layer.style.setProperty('--mcp-fit-y', `${fit.y.toFixed(1)}px`);
-    };
-    measure();
-    // the wrap's rise (y + squash) skews a measurement taken mid-reveal
-    wrap.addEventListener('rise-settled', measure);
-    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
-    observer?.observe(bleed);
-    observer?.observe(wrap);
-    return () => {
-      wrap.removeEventListener('rise-settled', measure);
-      observer?.disconnect();
-    };
   }, []);
 
   // Scroll zoom-out (Apple product page style), all in CSS: .mcp-scroll is a
   // tall track whose view-timeline drives the animations, .mcp-bleed sticks
   // to the viewport while it plays. .mcp-zoom starts zoomed on the Figma
   // card and shrinks to the full grid, then the hub, trails and code card
-  // come in; scrolling on, it zooms in on the VS Code card. Its own layer,
+  // come in, and it stays on the two cards side by side. Its own layer,
   // so the phone scale-sync on .mcp-grid is untouched.
   return (
     <div className="mcp-scroll">
@@ -472,7 +413,7 @@ export default function FigmaMcpShowcase({ header }: { header?: ReactNode } = {}
       {/* rides the track's band: measured while stuck, a sticky element's
           own band lands in the wrong place and the reveal never fires */}
       <div className="mcp-grid-wrap rise-card" data-rise-with=".mcp-scroll" aria-hidden="true" ref={wrapRef}>
-        <div className="mcp-zoom" ref={zoomRef}>
+        <div className="mcp-zoom">
         <div className="mcp-grid" ref={gridRef}>
           <div className="mcp-card" dangerouslySetInnerHTML={{ __html: FIGMA_CARD_HTML }} />
           <div className="mcp-card code-card" dangerouslySetInnerHTML={{ __html: CODE_CARD_HTML }} />
@@ -525,7 +466,6 @@ export default function FigmaMcpShowcase({ header }: { header?: ReactNode } = {}
         </div>
       </div>
     </div>
-    <div className="mcp-code-cue" ref={cueRef} aria-hidden="true" />
     </div>
   );
 }

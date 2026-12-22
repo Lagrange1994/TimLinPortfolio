@@ -9,9 +9,10 @@
 
 .cp {
   --cp-track: color-mix(in srgb, var(--text, #fff) 16%, transparent);
-  --cp-a: #6C63FF;
-  --cp-b: #FF6584;
-  --cp-m: #C25BD6; /* orchid middle stop: keeps the a→b blend from greying */
+  /* the logo gradient's three stops (--grad-logo) */
+  --cp-a: #8A2BE2;
+  --cp-b: #00D4FF;
+  --cp-m: #4A00E0;
   --cp-gap: var(--bg, #0A0912);
   --cp-ink: var(--text, #fff);
   --cp-ink-dim: color-mix(in srgb, var(--text, #fff) 48%, transparent);
@@ -39,9 +40,9 @@
 }
 
 :root[data-theme="light"] .cp {
-  --cp-a: #5B4FE0;
-  --cp-b: #E8496B;
-  --cp-m: #B542BA;
+  --cp-a: #8A2BE2;
+  --cp-b: #0284C7;
+  --cp-m: #4A00E0;
 }
 
 .cp-rail {

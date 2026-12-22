@@ -515,6 +515,11 @@
       --neu-pressed:
         2px 2px 5px var(--neu-shadow-dark),
         -2px -2px 5px var(--neu-shadow-light);
+      /* Sunken track (switches): the same pair turned inward, scaled to a
+         35-44px pill: a shallow dip. */
+      --neu-track:
+        inset 2px 2px 4px var(--neu-shadow-dark),
+        inset -2px -2px 4px var(--neu-shadow-light);
       --card-shadow-selected:
         0 8px 18px rgba(var(--shadow-near), 0.24),
         12px 40px 90px rgba(var(--shadow-far), 0.22),
@@ -1281,8 +1286,14 @@
     .theme-switch.theme-switch--light {
       /* Light whites: page #F7FAFC, sunken lavender --bg-hover, raised #fff. */
       background: var(--bg-hover);
-      border: 1px solid rgba(58, 58, 66, 0.18);
+      /* the track pressed into the page (--neu-track), no line; the 1px
+         stays for the knob geometry above */
+      border: 1px solid transparent;
+      box-shadow: var(--neu-track);
     }
+
+    .theme-switch:focus-visible,
+    .sm-theme-switch:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
 
     .theme-switch-knob {
       position: absolute;
@@ -3230,6 +3241,10 @@
     }
 
     .overview-works-head .bento-text { margin: 0; color: #3d2e78; }
+    /* light theme: a white card like the others, so their title and body
+       colours too (the purple ink is for the dark theme's lavender ground) */
+    :root[data-theme="light"] .overview-works-title { color: var(--text); }
+    :root[data-theme="light"] .overview-works-head .bento-text { color: var(--text-70); }
 
     /* a card's own action: a dark pill at its bottom-left (the AI card's
        spotlight rule would make it relative) */
@@ -3898,7 +3913,7 @@
         color-mix(in oklab, rgb(var(--tone)) 4%, transparent);
       border-color: transparent;
       /* pressed in: the neumorphic inset pair the notched containers use
-         (.stage-inset: 6px offset, ~12px blur, the site's neu shadows) */
+         (inset, 6px offset, ~12px blur, the site's neu shadows) */
       box-shadow:
         inset 6px 6px 12px var(--neu-shadow-dark),
         inset -6px -6px 12px var(--neu-shadow-light);
@@ -6760,16 +6775,6 @@
       background: var(--mcp-code-bg);
     }
     .mcp-mono { font-family: var(--mono); }
-    /* scroll marker for the VS Code close-up; only the zoom track shows it */
-    .mcp-code-cue {
-      display: none;
-      position: absolute;
-      left: 0;
-      width: 1px;
-      height: 1px;
-      pointer-events: none;
-    }
-
     /* MCP hub — centered on the grid's own gap (not a fixed pixel offset),
        so it stays put in the seam between the two cards at any width. */
     .mcp-hub {
@@ -6833,7 +6838,7 @@
       @media (prefers-reduced-motion: no-preference) and (min-width: 768px) {
         .mcp-scroll {
           position: relative;
-          height: 340svh;
+          height: 240svh;
           view-timeline: --mcp-zoom block;
         }
         /* The heading sits in the upper quarter (clear of the navbar) and
@@ -6841,22 +6846,16 @@
         .mcp-scroll .mcp-bleed {
           position: sticky;
           top: 0;
-          height: 100svh;
+          /* as tall as the heading and grid, not the screen: the rest of a
+             100svh frame was a blank strip under the cards, taller the
+             taller the window. The zoomed grid may hang out below it (the
+             track runs on there); sideways .mcp-bleed's own clip holds. */
           display: flex;
           flex-direction: column;
           justify-content: flex-start;
           padding-top: max(96px, 12svh);
-          /* the zoomed grid is cut at the screen edges, both axes */
-          overflow: clip;
         }
-        /* fades out as the closing zoom starts, so the VS Code card can
-           use the whole frame below the navbar */
-        .mcp-scroll .figma-mcp-header {
-          margin: 0;
-          animation: mcp-head-out linear both;
-          animation-timeline: --mcp-zoom;
-          animation-range: contain 52% contain 62%;
-        }
+        .mcp-scroll .figma-mcp-header { margin: 0; }
         .mcp-scroll .mcp-grid-wrap { margin-top: clamp(28px, 5svh, 56px); }
         /* Tablets: the scaled-down mockup is short, so a heading pinned up
            under the navbar left the lower half of the screen empty. The
@@ -6865,6 +6864,8 @@
            centre); the heading holds that spot while the zoom plays. */
         @media (max-width: 1024px) {
           .mcp-scroll .mcp-bleed {
+            height: 100svh;
+            overflow: clip;
             justify-content: safe center;
             padding-bottom: max(96px, 12svh);
           }
@@ -6872,105 +6873,55 @@
              grid stands (s − 1) × its height taller (it grows down from its
              top), so the heading and the grid both ride up by half of that
              (--mcp-zh, the grid's measured height), easing in lockstep with
-             the scale. The heading's fade-out (contain 52–62%) is folded
-             into the same keyframes, mapped onto the zoom's 0–80% range. */
+             the scale. */
           .mcp-scroll .mcp-zoom { animation-name: mcp-zoom-out-centred; }
           .mcp-scroll .figma-mcp-header {
-            animation: mcp-head-centred linear both;
+            animation: mcp-head-centred cubic-bezier(.3, 0, .2, 1) both;
             animation-timeline: --mcp-zoom;
-            animation-range: contain 0% contain 80%;
+            animation-range: contain 0% contain 50%;
           }
-          @keyframes mcp-zoom-out-centred {
-            0% { translate: 25.6% calc(-0.5 * var(--mcp-zh, 0px)); scale: 2; animation-timing-function: cubic-bezier(.3, 0, .2, 1); }
-            36.5%, 65% { translate: 0% 0; scale: 1; animation-timing-function: cubic-bezier(.45, 0, .2, 1); }
-            100% { translate: var(--mcp-fit-x, -76.2%) var(--mcp-fit-y, 0px); scale: var(--mcp-fit-s, 2); }
-          }
-          @keyframes mcp-head-centred {
-            0% { translate: 0 calc(-0.5 * var(--mcp-zh, 0px)); opacity: 1; animation-timing-function: cubic-bezier(.3, 0, .2, 1); }
-            36.5%, 65% { translate: 0 0; opacity: 1; }
-            77.5%, 100% { translate: 0 -24px; opacity: 0; }
-          }
+          @keyframes mcp-zoom-out-centred { from { translate: 25.6% calc(-0.5 * var(--mcp-zh, 0px)); scale: 2; } }
+          @keyframes mcp-head-centred { from { translate: 0 calc(-0.5 * var(--mcp-zh, 0px)); } }
         }
 
-        /* 0–29%: zoomed in on the Figma card (centred: its centre sits at
-           ~24.4% of the grid), shrinking to the full grid. 29–52% holds the
-           full grid, then 52–80% zooms in on the VS Code card, the mirror
-           of the opening shot (its centre sits at ~75.3%). Anchored at the
-           top so the zoomed grid grows down, never over the heading. One
-           animation, so the two zooms never fight over scale/translate. */
+        /* 0–50%: zoomed in on the Figma card (centred: its centre sits at
+           ~24.4% of the grid), shrinking to the full grid, which then
+           stays: both cards side by side. Anchored at the top so the zoomed
+           grid grows down, never over the heading. */
         .mcp-zoom {
           transform-origin: 24.4% 0;
-          animation: mcp-zoom-out linear both;
+          animation: mcp-zoom-out cubic-bezier(.3, 0, .2, 1) both;
           animation-timeline: --mcp-zoom;
-          animation-range: contain 0% contain 80%;
+          animation-range: contain 0% contain 50%;
         }
-        /* 26–38% hub, 29–44% code card, 32–44% trails; 80–100% holds the
-           VS Code close-up. During the closing zoom (52–66%) the hub and
-           trails dim and Claude's panel lights up, so the eye goes to the
-           AI writing the code. */
+        /* 45–65% hub, 50–75% code card, 55–75% trails; 75–100% holds */
         .mcp-scroll .mcp-hub {
-          animation: mcp-hub-in ease-out both, mcp-dim linear both;
-          animation-timeline: --mcp-zoom, --mcp-zoom;
-          animation-range: contain 26% contain 38%, contain 52% contain 66%;
+          animation: mcp-hub-in ease-out both;
+          animation-timeline: --mcp-zoom;
+          animation-range: contain 45% contain 65%;
         }
         .mcp-scroll .mcp-trail-svg {
-          animation: mcp-fade-in linear both, mcp-dim linear both;
-          animation-timeline: --mcp-zoom, --mcp-zoom;
-          animation-range: contain 32% contain 44%, contain 52% contain 66%;
+          animation: mcp-fade-in linear both;
+          animation-timeline: --mcp-zoom;
+          animation-range: contain 55% contain 75%;
         }
         .mcp-scroll .mcp-card.code-card {
           animation: mcp-code-in ease-out both;
           animation-timeline: --mcp-zoom;
-          animation-range: contain 29% contain 44%;
+          animation-range: contain 50% contain 75%;
         }
         /* keeps the hover radar the other cards have */
         .mcp-scroll .mcp-card.code-card:hover {
           animation: mcp-code-in ease-out both, card-radar 3s ease-out infinite;
           animation-timeline: --mcp-zoom, auto;
-          animation-range: contain 29% contain 44%, normal;
-        }
-        /* The AI is the point of the close-up: Claude's panel grows from its
-           corner and lights up. Its own live-edit loop (opacity/translate,
-           see "Live edits" below) keeps running alongside. */
-        .mcp-scroll .mcp-chat {
-          transform-origin: 100% 100%;
-          animation: mcp-chat 20s cubic-bezier(.2, .8, .3, 1) infinite var(--mcp-play), mcp-ai-focus ease-out both;
-          animation-timeline: auto, --mcp-zoom;
-          animation-range: normal, contain 56% contain 80%;
-        }
-        /* Marker the showcase's IntersectionObserver watches: on screen from
-           68% of the track on, as the closing zoom lands; the loop then
-           moves on to Claude writing Card.tsx (FigmaMcpShowcase.tsx). */
-        .mcp-code-cue {
-          display: block;
-          top: calc(100svh + 240svh * .68);
+          animation-range: contain 50% contain 75%, normal;
         }
         /* A nav/CTA auto-scroll (navHeader.ts) never targets this section,
-           so it flies past the plain grid: no zoom, nothing fading. Claude's
-           panel keeps its rule: restating its animation would restart the
-           live-edit loop out of step with the rest. */
+           so it flies past the plain grid: no zoom, nothing fading. */
         :root[data-auto-scroll] .mcp-scroll :is(.mcp-zoom, .figma-mcp-header, .mcp-hub, .mcp-trail-svg, .mcp-card.code-card) {
           animation: none;
         }
-        /* keyframe % are of the 0–80% range: 36.5% = 29%, 65% = 52%. The
-           close-up's scale and offset come from FigmaMcpShowcase.tsx
-           (--mcp-fit-*): as large as the whole card fits the frame. */
-        @keyframes mcp-zoom-out {
-          0% { translate: 25.6% 0; scale: 2; animation-timing-function: cubic-bezier(.3, 0, .2, 1); }
-          36.5%, 65% { translate: 0% 0; scale: 1; animation-timing-function: cubic-bezier(.45, 0, .2, 1); }
-          100% { translate: var(--mcp-fit-x, -76.2%) var(--mcp-fit-y, 0px); scale: var(--mcp-fit-s, 2); }
-        }
-        @keyframes mcp-head-out { to { opacity: 0; translate: 0 -24px; } }
-        @keyframes mcp-dim { to { filter: opacity(.3); } }
-        @keyframes mcp-ai-focus {
-          to {
-            scale: 1.22;
-            border-color: color-mix(in srgb, var(--primary) 60%, transparent);
-            box-shadow: 0 10px 24px rgba(0, 0, 0, .3),
-              0 0 0 1px color-mix(in srgb, var(--primary) 30%, transparent),
-              0 12px 40px -6px color-mix(in srgb, var(--primary) 55%, transparent);
-          }
-        }
+        @keyframes mcp-zoom-out { from { translate: 25.6% 0; scale: 2; } }
         @keyframes mcp-hub-in { from { opacity: 0; scale: .6; } }
         @keyframes mcp-fade-in { from { opacity: 0; } }
         @keyframes mcp-code-in { from { opacity: 0; translate: 48px 0; } }
@@ -9933,17 +9884,14 @@
       mix-blend-mode: normal;
     }
 
-    /* Solid gray, not a gradient-clip fill — override both the gradient
-       and the transparent text-fill-color the base rule pairs it with.
-       Was --text-30 (same gray tier as the big stat digits), but this is
-       the profile card's actual name/title — at ~1.9:1 against the card
-       bg it read as barely-there. Bumped to --text-50, matching the
-       stat digits (.digit-col-inner span) above — same tradeoff noted
-       there. */
+    /* A solid fill, not the gradient clip — override both the gradient and
+       the transparent text-fill-color the base rule pairs it with. The name
+       takes the same --text as every other card title; the role under it
+       stays a step lighter (--text-50). */
     :root[data-theme="light"] .pc-details h3 {
       background-image: none;
-      -webkit-text-fill-color: var(--text-50);
-      color: var(--text-50);
+      -webkit-text-fill-color: var(--text);
+      color: var(--text);
     }
 
     :root[data-theme="light"] .pc-details p {
@@ -10317,8 +10265,7 @@
 
       /* Design Process keeps the desktop carousel on tablets (three cards
          a page, the ‹ › row); the 2×3 static grid it used to flatten into
-         is gone. No notch to hold the controls here (that's ≥1025px), so
-         they get a row of their own under the cards: 12px, the 40px
+         is gone. The controls get a row of their own under the cards: 12px, the 40px
          buttons, 12px. */
       .process-scroll-wrap--process { padding-bottom: 64px; }
       .process-scroll-wrap--process .process-swipe-nav { right: 12px; bottom: 12px; }
@@ -11289,6 +11236,11 @@
       box-shadow: 0 24px 48px -18px rgba(60, 40, 180, .7);
     }
 
+    /* light theme: the neumorphic pair of every other card there, not the
+       purple glow */
+    :root[data-theme="light"] .skill-card { box-shadow: var(--neu-raised); }
+    :root[data-theme="light"] .skill-card:hover { box-shadow: var(--neu-raised-hover); }
+
     /* the lifted card still answers where it rested (the strip it left, its
        bottom corners), or a pointer on that edge flips the hover on and off */
     .skill-card:hover::after {
@@ -12091,13 +12043,13 @@
     }
 
     :root[data-theme="light"] .sm-theme-switch {
-      background: rgba(23, 15, 45, 0.05);
-      border-color: var(--border-hi);
+      background: var(--bg-hover);
+      border-color: transparent;
+      box-shadow: var(--neu-track);
     }
 
     :root[data-theme="light"] .sm-theme-switch:hover {
       background: rgba(23, 15, 45, 0.08);
-      border-color: var(--glass-border-hov);
     }
 
     /* Position is a CSS transform transition, not Motion's animate={{x}} —
@@ -12898,13 +12850,43 @@
       border: 1px solid var(--border-hi);
       border-radius: 16px;
       corner-shape: squircle;
-      display: none;
+      display: flex;
       flex-direction: column;
       z-index: 10000;
       box-shadow: 0 8px 40px rgba(0,0,0,0.6);
       overflow: hidden;
+      /* Closed = shrunk into #chat-fab's centre. visibility (not display) keeps
+         it out of the tab order while letting both directions animate, and a
+         click mid-way turns the motion around from where it is. Closing swells
+         a touch before it is sucked back into the button. */
+      --chat-spring: linear(0, 0.052, 0.178, 0.342, 0.514, 0.674, 0.812, 0.921, 1.001, 1.053, 1.083, 1.094, 1.092, 1.082, 1.068, 1.052, 1.036, 1.022, 1.011, 1.002, 0.996, 0.993, 0.991, 0.991, 0.992, 0.993, 0.995, 0.996, 1);
+      transform-origin: calc(100% - 1.5rem) calc(100% + 2rem);
+      scale: 0.3;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition:
+        scale 0.32s cubic-bezier(0.5, -0.4, 0.75, 0.4),
+        opacity 0.14s linear 0.18s,
+        visibility 0s linear 0.32s;
     }
-    #chat-panel.open { display: flex; }
+    #chat-panel.open {
+      scale: 1;
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transition:
+        scale 0.65s var(--chat-spring),
+        opacity 0.14s linear,
+        visibility 0s;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #chat-panel, #chat-panel.open {
+        scale: 1;
+        transition: opacity 0.14s linear, visibility 0s linear 0.14s;
+      }
+      #chat-panel.open { transition-delay: 0s; }
+    }
 
     #chat-header {
       padding: 14px 16px;
@@ -13035,6 +13017,22 @@
     }
     #chat-send:disabled { opacity: 0.4; cursor: not-allowed; }
 
+    /* Light theme: surfaces and shadows separate the parts, not lines. The
+       panel floats on its shadow, the bot's bubbles and the quick questions
+       are plain tinted fills, the input is pressed in; only a focused or
+       failed input keeps its line. */
+    :root[data-theme="light"] #chat-panel {
+      border-color: transparent;
+      box-shadow: 0 12px 40px rgba(40, 30, 80, 0.22);
+    }
+    :root[data-theme="light"] :is(#chat-header, .chat-msg.bot, #chat-quick, .chat-quick-btn, #chat-input-row) { border-color: transparent; }
+    :root[data-theme="light"] .chat-quick-btn:not(:hover) { background: rgba(108, 99, 255, 0.09); }
+    :root[data-theme="light"] #chat-input {
+      background: var(--bg-hover);
+      box-shadow: var(--neu-track);
+    }
+    :root[data-theme="light"] #chat-input:not(:focus):not(.error) { border-color: transparent; }
+
     /* Mobile chat panel — desktop uses a fixed 320px box anchored right:2rem,
        which overflows the left edge on any viewport <=351px (iPhone SE 320px
        cut off by 32px). Anchor to both gutters with width:auto so it stays
@@ -13047,6 +13045,7 @@
         width: auto;
         max-height: min(70dvh, 440px);
         bottom: calc(1rem + 2.75rem + 0.5rem);
+        transform-origin: calc(100% - 1.375rem) calc(100% + 1.875rem);
       }
 
       /* iOS Safari auto-zooms the page on focus for any input with
@@ -14176,9 +14175,8 @@
       /* the subtitle's inline -32px bottom margin (for the old stage)
          would cancel that 32px out, leaving the stage flush under it */
       #my-skills:has(.ai-viewer.is-bare) .ai-sub { margin-bottom: 0 !important; }
-      /* phones: the solid stage too (AI_VIEWER_STAGE), as on desktop — no
-         ⌃ ⌄ here, so no bay: the compact frame's own corners, its border
-         the hero frame's 1px line (.stage-outline) */
+      /* phones: the solid stage too (AI_VIEWER_STAGE), with the
+         compact frame's own corners and the hero frame's 1px line */
       .ai-viewer.is-bare.is-stage { padding: 16px; background: #1A1825; border: 1px solid rgba(255, 255, 255, 0.4); }
       :root[data-theme="light"] .ai-viewer.is-bare.is-stage { background: var(--neu-bg); border-color: rgba(21, 19, 31, 0.14); }
       /* the swipe track's sideways clip reaches the stage's inner edge (its
@@ -14379,50 +14377,32 @@
       box-shadow: 0 2px 6px rgba(255, 101, 132, 0.18), inset 0 0 0 1px rgba(255, 255, 255, 0.1);
     }
 
-    /* ── Design Process, desktop: the carousel in a filled container, the
-       ⏸ ‹ › row in its bottom-right notch (ProcessCarousel, --pn-clip). The
-       section drops its band there, so the band tone fills the container
-       instead: one tone under the cards. ── */
+    /* ── Design Process, desktop: no container — the cards line up with the
+       section's own edges, the ⏸ ‹ › row in the corner the staircase
+       leaves free. ── */
     @media (min-width: 1025px) {
-      .section-band:has(.process-scroll-wrap--process[data-notch]) { border-image: none; }
-      /* no border-radius of its own: with overflow: hidden it would round
-         off the ‹ › row sitting in the corner; the rounded shape is the
-         fill's clip path (corner radius CARD_RADIUS) */
-      /* The sliding cards are clipped to the box, as overflow: hidden did,
-         except round the notch: there the clip reaches 16px further out,
-         so the buttons' raised shadows (light theme) aren't cut. */
-      .process-scroll-wrap--process[data-notch] {
-        isolation: isolate;
+      /* The sliding cards are cut 24px outside the content; above and
+         below the clip only leaves room for the shadows and badges. */
+      .process-scroll-wrap--process {
         overflow: visible;
-        clip-path: polygon(
-          0 0, 100% 0,
-          100% calc(100% - var(--pn-nh, 52px)),
-          calc(100% + 16px) calc(100% - var(--pn-nh, 52px)),
-          calc(100% + 16px) calc(100% + 16px),
-          calc(100% - var(--pn-nw, 156px)) calc(100% + 16px),
-          calc(100% - var(--pn-nw, 156px)) 100%,
-          0 100%
-        );
+        clip-path: inset(-48px -24px);
       }
-      .process-scroll-wrap--process[data-notch]::before {
-        content: '';
-        position: absolute;
-        inset: 0;
-        z-index: -1;
+      .process-scroll-wrap--process .process-column-grid--inhouse { padding: 16px 0 0; }
+      /* cards out of view fade as they slide off, or their edges would
+         show in those 24px; a drag brings them back */
+      .process-scroll-wrap--process .process-swipe-slot {
+        transition: margin-top .45s cubic-bezier(.22,.61,.36,1), opacity .35s ease !important;
+      }
+      .process-scroll-wrap--process .process-column-grid--inhouse:not(.is-dragging) .process-swipe-slot.is-out {
+        opacity: 0;
         pointer-events: none;
-        background: radial-gradient(var(--stage-dot) 1px, transparent 1px) 0 0 / 14px 14px, var(--band);
-        clip-path: var(--pn-clip);
       }
-      .process-scroll-wrap--process[data-notch] > .pn-outline { display: block; clip-path: var(--pn-clip); }
-      .process-scroll-wrap--process[data-notch] .process-column-grid--inhouse { padding: 24px; }
-      /* The cards' rim (and their STEP badges riding it) as bright and as
-         thick as the container's border: the site's 1.5px card edge, which
-         the browser snaps to whole device pixels — the
-         container's stroke is snapped the same way (rimPx), so both draw
-         the same device pixels at any zoom. (An inset shadow sat under the
+      /* The cards' rim (and their STEP badges riding it) at the site's
+         1.5px card edge, which the browser snaps to whole device pixels
+         (--rim, rimPx). (An inset shadow sat under the
          card's illustration layer and got covered.)
          (!important: .border-glow-card pins its own border, 1px included.) */
-      :root:not([data-theme="light"]) .process-scroll-wrap--process[data-notch] :is(.process-card, .process-step-badge) {
+      :root:not([data-theme="light"]) .process-scroll-wrap--process :is(.process-card, .process-step-badge) {
         border-width: var(--rim, 1.5px) !important;
         border-color: rgba(255, 255, 255, 0.4) !important;
       }
@@ -14430,11 +14410,8 @@
          gradient fills the border box under the card's own fill (kept to
          the padding box) — bright along the top-left where the light
          falls, fading down the sides, a faint return at the bottom. The
-         STEP badge rides the brightest stretch, so its .4 line meets it.
-         The neighbours out of view (.is-out), peeking at the container's
-         edges, take the container border's even .4 instead, so where they
-         meet it the two read as one line. */
-      :root:not([data-theme="light"]) .process-scroll-wrap--process[data-notch] .process-card {
+         STEP badge rides the brightest stretch, so its .4 line meets it. */
+      :root:not([data-theme="light"]) .process-scroll-wrap--process .process-card {
         border-color: transparent !important;
         background:
           linear-gradient(#0d0a1c, #0d0a1c) padding-box,
@@ -14444,97 +14421,23 @@
             rgba(255, 255, 255, 0.08) 62%,
             rgba(255, 255, 255, 0.18) 100%) border-box !important;
       }
-      :root:not([data-theme="light"]) .process-scroll-wrap--process[data-notch] .process-swipe-slot.is-out .process-card {
-        background:
-          linear-gradient(#0d0a1c, #0d0a1c) padding-box,
-          linear-gradient(rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0.4)) border-box !important;
-      }
       /* the hover cursor ring (.sc-ring: inset 0, 1px — made for a 1px
          border, it now ran inside the rim) lies on the 1.5px border itself */
       /* the STEP badge centred on the thicker rim again (its -12px was set
          for a 1px border and a 1px badge outline: 2px low now) */
-      :root:not([data-theme="light"]) .process-scroll-wrap--process[data-notch] .process-step-badge { top: -14px; }
+      :root:not([data-theme="light"]) .process-scroll-wrap--process .process-step-badge { top: -14px; }
       /* the glass top-edge highlight likewise (top: 0, 1px: it lay under
          the rim as a second line) */
-      :root:not([data-theme="light"]) .process-scroll-wrap--process[data-notch] .process-card > .card-glass-highlight {
+      :root:not([data-theme="light"]) .process-scroll-wrap--process .process-card > .card-glass-highlight {
         top: calc(-1 * var(--rim, 1.5px));
         height: var(--rim, 1.5px);
       }
-      :root:not([data-theme="light"]) .process-scroll-wrap--process[data-notch] .process-card > .sc-ring {
+      :root:not([data-theme="light"]) .process-scroll-wrap--process .process-card > .sc-ring {
         inset: calc(-1 * var(--rim, 1.5px));
         padding: var(--rim, 1.5px);
       }
-      .process-scroll-wrap--process[data-notch] .process-swipe-nav { right: 0; bottom: 0; }
-      .process-scroll-wrap--process[data-notch] .process-swipe-controls { bottom: 24px; }
-    }
-
-    /* ── The notched containers' border (Design Process's carousel, How I
-       Use AI's stage): the hero frame's 1px rgba(255,255,255,.4) line
-       (.bg-frame-stroke) along the same outline — stroked 2px, the svg
-       clipped to the path, so 1px shows inside every edge, the notch's
-       included. ── */
-    .stage-outline {
-      display: none;
-      position: absolute;
-      top: 0;
-      left: 0;
-      z-index: 0;
-      overflow: visible;
-      pointer-events: none;
-    }
-    .stage-outline path { stroke: rgba(255, 255, 255, 0.4); stroke-width: 2px; }
-    /* light theme: no line, the neumorphic inset shadow (.stage-inset) shapes the edge */
-    :root[data-theme="light"] .stage-outline path { stroke: none; }
-    /* the neumorphic inset shadow along the same outline (StageInset):
-       light theme only, the site's --neu-shadow-dark / -light pair */
-    .stage-inset {
-      display: none;
-      position: absolute;
-      top: 0;
-      left: 0;
-      z-index: -1;
-      overflow: visible;
-      pointer-events: none;
-    }
-    /* the notched containers' dot grid: the principle stages' (.principle-stage
-       --pa-dot, 14px), in both themes */
-    :root { --stage-dot: rgba(255, 255, 255, .09); }
-    :root[data-theme="light"] { --stage-dot: color-mix(in oklab, var(--text) 10%, transparent); }
-    .stage-inset .si-dark { flood-color: var(--neu-shadow-dark); }
-    .stage-inset .si-light { flood-color: var(--neu-shadow-light); }
-    :root[data-theme="light"] .process-scroll-wrap--process[data-notch] > .pn-inset,
-    :root[data-theme="light"] .ai-viewer.is-stage[data-av-notch] > .av-inset { display: block; }
-
-    /* ── How I Use AI, desktop (SkillsSection AI_VIEWER_STAGE): the stage
-       back as a solid card — no outline, no glass — with the ⌃ ⌄ pair in
-       a bay cut into its left edge, as the old notched stage had it. The
-       fill is a ::before clipped to the outline (--av-clip), so the pair
-       sitting in the bay is never cut. Phones stay bare. ── */
-    @media (min-width: 961px) {
-      .ai-viewer.is-bare.is-stage[data-av-notch] {
-        padding: 40px clamp(32px, 3.4vw, 48px);
-        isolation: isolate;
-      }
-      .ai-viewer.is-stage[data-av-notch]::before {
-        content: '';
-        position: absolute;
-        inset: 0;
-        z-index: -1;
-        pointer-events: none;
-        background: radial-gradient(var(--stage-dot) 1px, transparent 1px) 0 0 / 14px 14px, #1A1825;
-        clip-path: var(--av-clip);
-      }
-      :root[data-theme="light"] .ai-viewer.is-stage[data-av-notch]::before { background: radial-gradient(var(--stage-dot) 1px, transparent 1px) 0 0 / 14px 14px, var(--neu-bg); }
-      .ai-viewer.is-stage[data-av-notch] > .av-outline { display: block; clip-path: var(--av-clip); }
-      /* no border box offset between the viewer and its fill: the path is
-         measured on the border box */
-      .ai-viewer.is-bare.is-stage[data-av-notch] { border-width: 0; }
-      /* the ⌃ ⌄ column flush with the stage's left edge, in its bay (the
-         old notched stage's [data-ai-notch] .ai-viewer-nav) */
-      .ai-viewer.is-stage[data-av-notch] .ai-viewer-nav {
-        margin-left: calc(-1 * clamp(32px, 3.4vw, 48px));
-        margin-right: calc(clamp(32px, 3.4vw, 48px) - 24px);
-      }
+      .process-scroll-wrap--process .process-swipe-nav { right: 0; bottom: 0; }
+      .process-scroll-wrap--process .process-swipe-controls { bottom: 0; }
     }
 
     /* ===== CARD TYPE SCALE =====

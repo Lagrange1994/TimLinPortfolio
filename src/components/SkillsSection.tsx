@@ -1,4 +1,4 @@
-import { useEffect, useId, useLayoutEffect, useState, useRef, useMemo, type ReactNode, type CSSProperties, type PointerEvent as ReactPointerEvent, type AnimationEvent as ReactAnimationEvent, type TouchEvent as ReactTouchEvent, type KeyboardEvent as ReactKeyboardEvent } from 'react';
+import { useEffect, useLayoutEffect, useState, useRef, useMemo, type ReactNode, type CSSProperties, type PointerEvent as ReactPointerEvent, type AnimationEvent as ReactAnimationEvent, type TouchEvent as ReactTouchEvent, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { gsap } from 'gsap';
 import { motion } from 'motion/react';
 import { useLang } from '../context/LangContext';
@@ -13,11 +13,9 @@ import ClassifyMini from './ClassifyMini';
 import PlayPauseButton from './PlayPauseButton';
 import AiAppStage from './AiAppStage';
 import { attachAiViewerEntrance } from '../utils/aiViewerEntrance';
-import { attachStageNotch, navBaySize } from '../utils/aiStageNotch';
+import { attachStageNotch } from '../utils/aiStageNotch';
 import { swipeStep } from '../utils/swipeStep';
 import { INDICATOR_SPRING } from '../utils/tabIndicator';
-import { notchPath, leftBayPath } from '../utils/notchPath';
-import { CARD_RADIUS, NOTCH_GAP, NOTCH_TURN } from '../utils/notchTokens';
 import LazyUnit from './LazyUnit';
 import { processCardLayers, useProcessCardThemes, type ProcessTheme } from '../utils/processCardImages';
 
@@ -81,12 +79,9 @@ const AI_HEAD_RIDE = { 'data-rise-with': '.ai-viewer', 'data-rise-lock': '' };
 // shadow, .ai-viewer.is-bare): the rail and the app window sit straight on
 // the section. Flip to true to restore the notched stage.
 const AI_VIEWER_NOTCH = false;
-// TRIAL: on desktop the stage comes back as a solid card (no outline), its
-// ⌃ ⌄ in a bay cut into its left edge, as the old notched stage had them
-// (.is-stage, --av-clip). Phones keep the bare layout. Needs
-// AI_VIEWER_NOTCH off.
+// Phones and tablets (≤960px) get the solid stage (.is-stage); on desktop the
+// viewer has no container at all. Needs AI_VIEWER_NOTCH off.
 const AI_VIEWER_STAGE = true;
-export const AI_STAGE_MQ = '(min-width: 961px)';
 
 function makeAiCards(t: Record<string, string>) {
   return [
@@ -186,68 +181,14 @@ const PROCESS_VISIBLE_MOBILE = 1;
 const PROCESS_MOBILE_QUERY = '(max-width: 767px)';
 
 const STAIR_STEP = 32;
-// The notched containers' border (Design Process, How I Use AI's stage),
-// like the hero frame's: the outline path stroked twice as wide, the svg
-// clipped to the same path (CSS), so an even 1px shows inside every edge.
-// The notched containers' neumorphic inset shadow (light theme): what
-// box-shadow: inset 6px 6px 12px dark, -6px -6px 12px light does on a plain
-// box, along the notched outline, which box-shadow can't follow. The
-// outline filled, and the filter keeps only the inverse shape, offset and
-// blurred, inside it. Its own svg under the content (z-index -1, above the
-// fill), so it never shades what sits in the box.
-export function StageInset({ className }: { className: string }) {
-  // (Design Process has two carousels: one filter id each)
-  const id = `stage-inset-${useId().replace(/:/g, '')}`;
-  return (
-    <svg className={`stage-inset ${className}`} aria-hidden="true">
-      <defs>
-        <filter id={id} x="-10%" y="-10%" width="120%" height="120%" colorInterpolationFilters="sRGB">
-          <feFlood className="si-dark" result="dk" />
-          <feComposite in="dk" in2="SourceAlpha" operator="out" />
-          <feOffset dx="6" dy="6" />
-          <feGaussianBlur stdDeviation="6" />
-          <feComposite in2="SourceAlpha" operator="in" result="shadeDark" />
-          <feFlood className="si-light" result="lt" />
-          <feComposite in="lt" in2="SourceAlpha" operator="out" />
-          <feOffset dx="-6" dy="-6" />
-          <feGaussianBlur stdDeviation="6" />
-          <feComposite in2="SourceAlpha" operator="in" result="shadeLight" />
-          <feMerge><feMergeNode in="shadeDark" /><feMergeNode in="shadeLight" /></feMerge>
-        </filter>
-      </defs>
-      <path fill="#000" filter={`url(#${id})`} />
-    </svg>
-  );
-}
-
-function setOutline(svg: SVGSVGElement | null, w: number, h: number, d: string) {
-  if (!svg) return;
-  svg.setAttribute('width', String(w));
-  svg.setAttribute('height', String(h));
-  // (the inset shadow's svg too: every path takes the outline)
-  svg.querySelectorAll('path').forEach(p => p.setAttribute('d', d));
-  const path = svg.querySelector('path');
-  if (!path) return;
-  // twice the line, the clip keeps the inner half
-  path.style.strokeWidth = `${rimPx() * 2}px`;
-}
-
 // The cards' border (the site-wide 1.5px card edge, glass-cards.css) as the
 // browser draws it: borders snap down to whole device pixels (2 on a 1.5×
-// display, 1.333 CSS px). The container's SVG stroke isn't snapped, so it
-// takes the same width here to match.
+// display, 1.333 CSS px). What lies on that border without being one (the
+// hover ring, the glass highlight) takes the same width from here.
 export function rimPx(dpr = typeof window === 'undefined' ? 1 : window.devicePixelRatio || 1) {
   return Math.max(1, Math.floor(1.5 * dpr)) / dpr;
 }
 
-// Design Process on desktop: the carousel sits in a filled container whose
-// bottom-right corner is cut round the ⏸ ‹ › row (the staircase leaves that
-// corner free: the rightmost card is the highest). Only where the ‹ › row
-// shows.
-export const PROCESS_NOTCH_MQ = '(min-width: 1025px)';
-export function processNotchOpts(nav: { width: number; height: number }, r: number) {
-  return { nw: nav.width + NOTCH_GAP, nh: nav.height + NOTCH_GAP, r, nr: NOTCH_TURN, nf: nav.height / 2 + NOTCH_GAP, side: 'right' as const };
-}
 const SWIPE_TRANSITION = 'transform .45s cubic-bezier(.22,.61,.36,1)';
 // Release speed (px/ms) that turns a short drag into a page turn.
 const SWIPE_FLICK_PX_PER_MS = 0.35;
@@ -311,45 +252,16 @@ export function ProcessCarousel({ cards, single = false, variant, tabs, aside, a
   const wrapRef = useRef<HTMLDivElement>(null);
   const navRef = useRef<HTMLDivElement>(null);
 
-  // The container's notch round the ⏸ ‹ › row (variant "process", desktop):
-  // its fill is a ::before clipped to the outline (--pn-clip), so the row
-  // sitting in the notch is never cut.
+  // The cards' rim as drawn (device-pixel snapped), for what lies on it
+  // (variant "process"); browser zoom changes it, and fires a resize.
   useLayoutEffect(() => {
     const w = wrapRef.current;
     if (variant !== 'process' || !w) return;
-    const mq = window.matchMedia(PROCESS_NOTCH_MQ);
-    const sync = () => {
-      const nav = navRef.current;
-      const ww = w.offsetWidth, wh = w.offsetHeight;
-      if (!mq.matches || !nav || !nav.offsetWidth || !ww || !wh) {
-        delete w.dataset.notch;
-        w.style.removeProperty('--pn-clip');
-        return;
-      }
-      w.dataset.notch = '';
-      // (the site-wide card corner: the wrap itself stays square, see CSS)
-      const opts = processNotchOpts({ width: nav.offsetWidth, height: nav.offsetHeight }, CARD_RADIUS);
-      const d = notchPath(ww, wh, opts);
-      // the notch's size, for the wrap's clip (room for the buttons' shadows)
-      w.style.setProperty('--pn-nw', `${opts.nw}px`);
-      w.style.setProperty('--pn-nh', `${opts.nh}px`);
-      // the cards' rim as drawn (device-pixel snapped): their border and
-      // the hover ring lying on it take this exact width
-      w.style.setProperty('--rim', `${rimPx()}px`);
-      w.style.setProperty('--pn-clip', `path('${d}')`);
-      setOutline(w.querySelector<SVGSVGElement>(':scope > .pn-outline'), ww, wh, d);
-      setOutline(w.querySelector<SVGSVGElement>(':scope > .pn-inset'), ww, wh, d);
-    };
+    const sync = () => w.style.setProperty('--rim', `${rimPx()}px`);
     sync();
-    mq.addEventListener?.('change', sync);
-    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(sync);
-    ro?.observe(w);
-    if (navRef.current) ro?.observe(navRef.current);
-    return () => {
-      ro?.disconnect();
-      mq.removeEventListener?.('change', sync);
-    };
-  }, [variant, maxOffset]);
+    window.addEventListener('resize', sync);
+    return () => window.removeEventListener('resize', sync);
+  }, [variant]);
   // Live drag state lives in a ref, not React state: a setState per
   // pointermove re-rendered every card (BorderGlow, illustration layers)
   // ~60×/s and made finger swipes stutter on phones. The move handler
@@ -514,9 +426,6 @@ export function ProcessCarousel({ cards, single = false, variant, tabs, aside, a
 
   return (
     <div ref={wrapRef} className={`process-scroll-wrap${variant ? ` process-scroll-wrap--${variant}` : ''}${showTabs ? ' process-scroll-wrap--tabs' : ''}`}>
-      {/* the notched container's border (desktop, variant "process") */}
-      {variant === 'process' && <StageInset className="pn-inset" />}
-      {variant === 'process' && <svg className="stage-outline pn-outline" aria-hidden="true"><path fill="none" /></svg>}
       {/* Tabs sit above the cards (apple.com puts them below; here they
           read as the section's chooser before the card). */}
       {/* the tabs and the open card's line as one block (Tech Stack's
@@ -572,7 +481,7 @@ export function ProcessCarousel({ cards, single = false, variant, tabs, aside, a
           return (
             <div
               key={i}
-              // (out of view: the neighbours peeking at the container's edges)
+              // (out of view)
               className={`process-swipe-slot${slot < 0 || slot >= visible ? ' is-out' : ''}`}
               style={{ marginTop, transition: dragging ? 'none' : 'margin-top .45s cubic-bezier(.22,.61,.36,1)' }}
             >
@@ -941,56 +850,6 @@ export function AiIntakeSection() {
     return attachStageNotch(v, l, t, s, svg, p);
   }, []);
 
-  // The solid stage's left-edge bay round the ⌃ ⌄ pair (desktop): the fill
-  // is the viewer's ::before, clipped to the outline (--av-clip).
-  useLayoutEffect(() => {
-    const v = viewerRef.current;
-    if (AI_VIEWER_NOTCH || !AI_VIEWER_STAGE || !v) return;
-    const mq = window.matchMedia(AI_STAGE_MQ);
-    const sync = () => {
-      const nav = v.querySelector<HTMLElement>('.ai-viewer-nav');
-      const w = v.offsetWidth, h = v.offsetHeight;
-      if (!mq.matches || !nav || !nav.offsetWidth || !w || !h) {
-        delete v.dataset.avNotch;
-        v.style.removeProperty('--av-clip');
-        return;
-      }
-      v.dataset.avNotch = '';
-      const cs = getComputedStyle(v);
-      const cornerShape = cs.getPropertyValue('corner-top-left-shape') || cs.getPropertyValue('corner-shape');
-      // the buttons' box in the viewer's own (untransformed) frame: the
-      // rise entrance moves / squashes the viewer, so divide its scale out
-      const vr = v.getBoundingClientRect();
-      const kx = vr.width / w || 1, ky = vr.height / h || 1;
-      const btns = [...nav.querySelectorAll<HTMLElement>('.ai-viewer-nav-btn')].map(b => b.getBoundingClientRect());
-      if (!btns.length) return;
-      const first = nav.querySelector<HTMLElement>('.ai-viewer-nav-btn')!;
-      const d = leftBayPath(w, h, {
-        r: parseFloat(cs.borderTopLeftRadius) || 0,
-        shape: /squircle|superellipse\(2\)/.test(cornerShape) ? 'squircle' : 'round',
-        bay: navBaySize({
-          top: (btns[0].top - vr.top) / ky,
-          bottom: (btns[btns.length - 1].bottom - vr.top) / ky,
-          right: Math.max(...btns.map(b => (b.right - vr.left) / kx)),
-          radius: first.offsetWidth / 2,
-        }),
-      });
-      v.style.setProperty('--av-clip', `path('${d}')`);
-      setOutline(v.querySelector<SVGSVGElement>(':scope > .av-outline'), w, h, d);
-      setOutline(v.querySelector<SVGSVGElement>(':scope > .av-inset'), w, h, d);
-    };
-    sync();
-    mq.addEventListener?.('change', sync);
-    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(sync);
-    ro?.observe(v);
-    const nav = v.querySelector<HTMLElement>('.ai-viewer-nav');
-    if (nav) ro?.observe(nav);
-    return () => {
-      ro?.disconnect();
-      mq.removeEventListener?.('change', sync);
-    };
-  }, []);
-
   // Open step 01 the first time the viewer scrolls into view, so its demo
   // plays where it can be seen (it replays after a lazy-unit remount too).
   useEffect(() => {
@@ -1288,9 +1147,6 @@ export function AiIntakeSection() {
           <path className="notch-ring" fill="none" stroke="url(#ai-viewer-ring-glow)" />
         </svg>
       </div>
-      {/* the solid stage's border (AI_VIEWER_STAGE), along its bay path */}
-      <StageInset className="av-inset" />
-      <svg className="stage-outline av-outline" aria-hidden="true"><path fill="none" /></svg>
       {isCompact && viewerIndex >= 0 && aiCards[viewerIndex].badge && (
         <span className="ai-focal-badge ai-stage-badge">{aiCards[viewerIndex].badge}</span>
       )}

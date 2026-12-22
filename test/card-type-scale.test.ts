@@ -55,4 +55,10 @@ describe('card type scale', () => {
     expect(block).not.toMatch(/\n {4}\.bento-label,|\n {4}\.bento-caption,/);
     expect(block).toContain('.bento-card:not(.bento-stat-big) .bento-caption,');
   });
+
+  it('light theme: the profile name and Works take the card title colour', () => {
+    expect(css).toMatch(/:root\[data-theme="light"\] \.pc-details h3 \{\s*background-image: none;\s*-webkit-text-fill-color: var\(--text\);\s*color: var\(--text\);/);
+    expect(css).toContain(':root[data-theme="light"] .overview-works-title { color: var(--text); }');
+    expect(css).toContain(':root[data-theme="light"] .overview-works-head .bento-text { color: var(--text-70); }');
+  });
 });

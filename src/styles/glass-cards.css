@@ -127,7 +127,7 @@
    ring lies on that rim itself, so it keeps the card's outer radius. The
    gradient rim stays on hover (it is not flattened to the hover colour). */
 @media (min-width: 1025px) {
-  :root:not([data-theme="light"]) .process-scroll-wrap--process[data-notch] .process-card > .sc-ring {
+  :root:not([data-theme="light"]) .process-scroll-wrap--process .process-card > .sc-ring {
     border-radius: var(--card-r);
   }
 }

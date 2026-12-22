@@ -22,10 +22,13 @@ describe('brand gradients keep their vivid middle stop', () => {
     expect(light).toBe('linear-gradient(45deg, #8A2BE2, #4A00E0, #0284C7)');
   });
 
-  it('chapter progress bar and ring blend through --cp-m', () => {
+  it('chapter progress bar and ring take the logo gradient’s stops', () => {
     const css = read('src/styles/chapter-progress.css');
-    expect(css).toMatch(/--cp-m: #C25BD6;/);
-    expect(css).toMatch(/--cp-m: #B542BA;/);
+    const stops = (n: string) => [...css.matchAll(new RegExp(`--cp-${n}: (#[0-9A-F]{6});`, 'g'))].map(m => m[1]);
+    // dark, then light: --grad-logo in portfolio.css
+    expect(stops('a')).toEqual(['#8A2BE2', '#8A2BE2']);
+    expect(stops('m')).toEqual(['#4A00E0', '#4A00E0']);
+    expect(stops('b')).toEqual(['#00D4FF', '#0284C7']);
     expect(css.match(/var\(--cp-a\), var\(--cp-m\), var\(--cp-b\)/g)).toHaveLength(2);
     expect(read('src/components/ChapterProgress.tsx')).toContain('<stop offset="50%" className="cp-ring-m" />');
   });

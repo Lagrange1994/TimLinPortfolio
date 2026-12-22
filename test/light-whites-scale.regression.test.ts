@@ -23,11 +23,20 @@ describe('light mode — three whites', () => {
 
   it('maps the theme switch and the MCP code window onto it', () => {
     expect(site).toMatch(/\.theme-switch\.theme-switch--light \{[^}]*background: var\(--bg-hover\);/);
+    // both switches' tracks are pressed in, neumorphic
+    expect(site).toMatch(/\.theme-switch\.theme-switch--light \{[^}]*box-shadow: var\(--neu-track\);/);
+    expect(site).toMatch(/\[data-theme="light"\] \.sm-theme-switch \{[^}]*box-shadow: var\(--neu-track\);/);
     const mcp = site.match(/:root\[data-theme="light"\] \.mcp-grid \{([^}]*)\}/)![1];
     expect(mcp).toMatch(/--mcp-code-bg: var\(--bg-hover\);/);
     expect(mcp).toMatch(/--mcp-code-editor-bg: #ffffff;/);
     // the one deliberate step below the scale: the tab track on the window
     expect(mcp).toMatch(/--mcp-code-tab-bg: #E4E1F0;/);
     expect(site).toMatch(/--frame-glow-base: #F7FAFC;/);
+  });
+
+  it('light chat panel drops its lines, keeping the focus and error ones', () => {
+    expect(site).toContain(':root[data-theme="light"] :is(#chat-header, .chat-msg.bot, #chat-quick, .chat-quick-btn, #chat-input-row) { border-color: transparent; }');
+    expect(site).toMatch(/\[data-theme="light"\] #chat-panel \{\s*border-color: transparent;/);
+    expect(site).toContain(':root[data-theme="light"] #chat-input:not(:focus):not(.error) { border-color: transparent; }');
   });
 });

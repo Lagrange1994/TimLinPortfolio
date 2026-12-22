@@ -123,6 +123,9 @@ describe('My Skills showcase', () => {
     // the entrance lets go of translate, so the hover lift eases (no jump)
     expect(css).toMatch(/animation: skill-card-in [^;]* backwards;/);
     // and the lifted card keeps the pointer that sits on its resting edge
+    // light theme: the site's neumorphic shadows on the purple cards too
+    expect(css).toContain(':root[data-theme="light"] .skill-card { box-shadow: var(--neu-raised); }');
+    expect(css).toContain(':root[data-theme="light"] .skill-card:hover { box-shadow: var(--neu-raised-hover); }');
     expect(css).toMatch(/\.skill-card:hover::after \{\s*content: "";\s*position: absolute;\s*inset: 50% 0 -4px;/);
     SKILL_TABS.forEach((tb, i) => {
       const count = tb.columns.flat().length;

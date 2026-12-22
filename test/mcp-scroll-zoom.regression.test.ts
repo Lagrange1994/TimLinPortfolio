@@ -12,7 +12,7 @@ const block = css.slice(css.indexOf('@supports (animation-timeline: view()) {'))
 
 describe('Figma MCP scroll zoom-out', () => {
   it('nests track > bleed > wrap > zoom > grid, so the phone scale-sync keeps its own layer', () => {
-    expect(tsx).toMatch(/className="mcp-scroll">\s*<div className="mcp-bleed" ref=\{bleedRef\}>[\s\S]*?<div className="mcp-grid-wrap[^"]*"[^>]*>\s*<div className="mcp-zoom" ref=\{zoomRef\}>\s*<div className="mcp-grid" ref=\{gridRef\}>/);
+    expect(tsx).toMatch(/className="mcp-scroll">\s*<div className="mcp-bleed" ref=\{bleedRef\}>[\s\S]*?<div className="mcp-grid-wrap[^"]*"[^>]*>\s*<div className="mcp-zoom">\s*<div className="mcp-grid" ref=\{gridRef\}>/);
   });
 
   // Measured while stuck, the sticky wrap's own ScrollTrigger band landed in
@@ -39,8 +39,11 @@ describe('Figma MCP scroll zoom-out', () => {
   });
 
   it('pins the grid with sticky inside a tall track that owns the timeline', () => {
-    expect(block).toMatch(/\.mcp-scroll \{[^}]*height: 340svh;[^}]*view-timeline: --mcp-zoom block;/);
-    expect(block).toMatch(/\.mcp-scroll \.mcp-bleed \{[^}]*position: sticky;[^}]*top: 0;[^}]*height: 100svh;/);
+    expect(block).toMatch(/\.mcp-scroll \{[^}]*height: 240svh;[^}]*view-timeline: --mcp-zoom block;/);
+    expect(block).toMatch(/\.mcp-scroll \.mcp-bleed \{[^}]*position: sticky;[^}]*top: 0;/);
+    // desktop: no 100svh frame, which left a blank strip under the cards
+    const frame = block.match(/\.mcp-scroll \.mcp-bleed \{[^}]*\}/)![0];
+    expect(frame).not.toMatch(/\bheight:|overflow:/);
   });
 
   it('zooms out first, then brings in hub, code card and trails, in that order', () => {
@@ -49,39 +52,19 @@ describe('Figma MCP scroll zoom-out', () => {
     const hub = range('\\.mcp-scroll \\.mcp-hub');
     const code = range('\\.mcp-scroll \\.mcp-card\\.code-card');
     const trail = range('\\.mcp-scroll \\.mcp-trail-svg');
-    expect(zoom).toEqual([0, 80]);
+    expect(zoom).toEqual([0, 50]);
     expect(hub[0]).toBeLessThan(code[0]);
     expect(code[0]).toBeLessThan(trail[0]);
-    // everything is in before the closing zoom starts (52%)
-    expect(Math.max(hub[1], code[1], trail[1])).toBeLessThan(52);
+    // everything is in with a quarter of the track left to hold the grid
+    expect(Math.max(hub[1], code[1], trail[1])).toBeLessThanOrEqual(75);
   });
 
-  // After the full grid holds, the camera moves on to the VS Code card: the
-  // mirror of the opening Figma close-up, on the same single animation.
-  it('opens on the Figma card, holds the full grid, then closes on the VS Code card', () => {
-    const kf = block.match(/@keyframes mcp-zoom-out \{([\s\S]*?)\n\s*\}/)![1];
-    expect(kf).toMatch(/0% \{ translate: 25\.6% 0; scale: 2;/);
-    expect(kf).toMatch(/36\.5%, 65% \{ translate: 0% 0; scale: 1;/);
-    // the close-up's size comes from FigmaMcpShowcase (--mcp-fit-*); the
-    // fallback is the mirror of the opening shot
-    expect(kf).toMatch(/100% \{ translate: var\(--mcp-fit-x, -76\.2%\) var\(--mcp-fit-y, 0px\); scale: var\(--mcp-fit-s, 2\); \}/);
-  });
-
-  // The closing zoom hands the frame to the AI: the heading fades out, the
-  // hub and trails dim, Claude's panel grows and lights up.
-  it('fades the heading, dims hub and trails, brings Claude forward during the closing zoom', () => {
-    expect(block).toMatch(/\.mcp-scroll \.figma-mcp-header \{[^}]*animation: mcp-head-out[^}]*animation-range: contain 52% contain 62%;/);
-    expect(block).toMatch(/\.mcp-scroll \.mcp-hub \{[^}]*mcp-dim linear both;[^}]*contain 52% contain 66%;/);
-    expect(block).toMatch(/\.mcp-scroll \.mcp-trail-svg \{[^}]*mcp-dim linear both;[^}]*contain 52% contain 66%;/);
-    // the AI is the focus, not the card: no glow on the card itself
-    expect(block).not.toMatch(/mcp-code-focus/);
-    expect(block).toMatch(/\.mcp-scroll \.mcp-chat \{[^}]*transform-origin: 100% 100%;[^}]*animation: mcp-chat 20s [^;]*var\(--mcp-play\), mcp-ai-focus ease-out both;[^}]*animation-timeline: auto, --mcp-zoom;[^}]*animation-range: normal, contain 56% contain 80%;/);
-    // the loop shorthand restated here must match the original
-    const loop = css.match(/\n {4}\.mcp-chat \{[^}]*animation: (mcp-chat 20s [^;]*);/)![1];
-    expect(block).toContain(`animation: ${loop}, mcp-ai-focus`);
-    // the marker only shows on the zoom track
-    expect(css).toMatch(/\.mcp-code-cue \{\s*display: none;/);
-    expect(block).toMatch(/\.mcp-code-cue \{\s*display: block;\s*top: calc\(100svh \+ 240svh \* \.68\);/);
+  // The closing zoom on the VS Code card was removed: once zoomed out, the
+  // two cards stay side by side, nothing fades, dims or grows.
+  it('opens on the Figma card and stays on the full grid', () => {
+    expect(block).toContain('@keyframes mcp-zoom-out { from { translate: 25.6% 0; scale: 2; } }');
+    expect(css).not.toMatch(/--mcp-fit-|mcp-head-out|mcp-dim|mcp-ai-focus|mcp-code-cue/);
+    expect(tsx).not.toMatch(/mcp-code-cue|jumpToCoding|fitCodeCard/);
   });
 
   // The hub is centred with transform: translate(-50%, -50%); animating the
