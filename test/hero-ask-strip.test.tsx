@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { act, render, screen, fireEvent } from '@testing-library/react';
 import { LangProvider } from '../src/context/LangContext';
 import HeroAskStrip from '../src/components/HeroAskStrip';
 import ChatPanel from '../src/components/ChatPanel';
@@ -48,6 +48,39 @@ describe('HeroAskStrip', () => {
     window.removeEventListener(ASK_TIM_EVENT, onAsk);
     expect(onAsk).toHaveBeenCalledTimes(1);
     expect((onAsk.mock.calls[0][0] as CustomEvent<AskTimDetail>).detail.q).toBe('Tim 目前開放工作機會嗎？');
+  });
+});
+
+describe('HeroAskStrip pill width', () => {
+  afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
+
+  // Regression: loaded below 1025px (strip hidden, labels measure 0) and then
+  // widened, the pills stayed squeezed to their padding.
+  it('is measured again when the strip appears, and never set to 0', () => {
+    let resized = () => {};
+    const disconnect = vi.fn();
+    vi.stubGlobal('ResizeObserver', class {
+      constructor(cb: () => void) { resized = cb; }
+      observe() {}
+      disconnect = disconnect;
+    });
+    let width = 0;
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(() => ({ width }) as DOMRect);
+    const { container, unmount } = render(<LangProvider><HeroAskStrip /></LangProvider>);
+    const widths = () => [...container.querySelectorAll<HTMLElement>('button.hero-ask-btn')].map(b => b.style.width);
+    expect(widths()).toEqual(['', '', '']);
+    width = 83.2;
+    // applied before the callback returns: the hero frame's notch is measured next
+    let during: string[] = [];
+    act(() => { resized(); during = widths(); });
+    expect(during).toEqual(['84px', '84px', '84px']);
+    expect(widths()).toEqual(['84px', '84px', '84px']);
+    // hidden again: the last good width stays
+    width = 0;
+    act(() => resized());
+    expect(widths()).toEqual(['84px', '84px', '84px']);
+    unmount();
+    expect(disconnect).toHaveBeenCalled();
   });
 });
 

@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { useLang } from '../context/LangContext';
 import { askTim } from '../utils/askTim';
 import { pickReplacement } from '../utils/heroAskRotation';
@@ -89,22 +90,27 @@ export default function HeroAskStrip() {
   // Every pill is as wide as the pool's widest label, so a roll changes the
   // text without changing the layout — natural widths would shove the
   // neighbouring pills sideways on every flip. Measured rather than hardcoded
-  // because the widest label differs per language, and re-measured once the
-  // webfont lands (the fallback face measures differently).
+  // because the widest label differs per language. The observer re-measures
+  // when the webfont lands (the fallback face measures differently) and when
+  // the strip appears: below 1025px it is display:none and measures 0, so a
+  // page loaded narrow and widened later needs its width then.
   const measureRef = useRef<HTMLDivElement>(null);
   const [pillWidth, setPillWidth] = useState<number>();
+  const measure = () => {
+    const labels = Array.from(measureRef.current?.children ?? []);
+    const widest = Math.ceil(Math.max(0, ...labels.map(c => c.getBoundingClientRect().width)));
+    if (widest) setPillWidth(widest);
+  };
+  useLayoutEffect(measure, [pool]);
   useLayoutEffect(() => {
-    let cancelled = false;
-    function measure() {
-      const el = measureRef.current;
-      if (cancelled || !el) return;
-      const widths = Array.from(el.children, c => c.getBoundingClientRect().width);
-      if (widths.length) setPillWidth(Math.ceil(Math.max(...widths)));
-    }
-    measure();
-    document.fonts?.ready.then(measure);
-    return () => { cancelled = true; };
-  }, [pool]);
+    if (!measureRef.current || typeof ResizeObserver === 'undefined') return;
+    // flushSync, from an observer made before BeamsBackground's own: the
+    // pills have their width by the time it measures this strip for the
+    // hero frame's notch, in the same resize.
+    const ro = new ResizeObserver(() => flushSync(measure));
+    ro.observe(measureRef.current);
+    return () => ro.disconnect();
+  }, []);
 
   return (
     <div className="hero-ask">
