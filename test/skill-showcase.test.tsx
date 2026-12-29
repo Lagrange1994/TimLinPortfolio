@@ -104,9 +104,13 @@ describe('My Skills showcase', () => {
     // the copy and every tab's cards line up at the top
     const css = readFileSync(resolve(__dirname, '../src/styles/portfolio.css'), 'utf8');
     expect(css).toMatch(/\.skills-panels > \.skills-panel \{[^}]*align-self: start;/);
-    expect(css).toMatch(/\.skills-showcase \{[^}]*align-items: start;/);
-    // the tall cards' art is kept low
-    expect(css).toMatch(/\.skill-card--tall \.skill-card-art \{\s*aspect-ratio: 3 \/ 2;/);
+    expect(css).toMatch(/\.skills-split \{[^}]*grid-template-rows: auto auto auto 1fr;[^}]*align-items: start;/);
+    // the left column starts lower, so the cards step
+    expect(css).toMatch(/\.skills-col--low \{ padding-top: 56px; \}/);
+    // the art runs to the card's edges; it is not a framed panel
+    expect(css).toMatch(/\.skills-cards \.skill-card-art \{[^}]*aspect-ratio: 3 \/ 2;/);
+    expect(css.match(/\n {4}\.skill-card \{[^}]*\}/)![0]).not.toContain('padding');
+    for (const card of container.querySelectorAll('.skill-card')) expect([...card.children].map(c => c.className)).toEqual(['skill-card-cap', 'skill-card-art']);
     // the tags run as a marquee: the list plus one unread copy, resting under reduced motion
     for (const tile of tiles) {
       const lists = tile.querySelectorAll('.skills-tag-marquee > .skills-tag-track > ul.skills-tag-list');
@@ -122,17 +126,17 @@ describe('My Skills showcase', () => {
     expect(css).toContain('.skills-cards.is-active :is(.skill-card, .skills-tag-tile) {');
     // the entrance lets go of translate, so the hover lift eases (no jump)
     expect(css).toMatch(/animation: skill-card-in [^;]* backwards;/);
-    // and the lifted card keeps the pointer that sits on its resting edge
     // light theme: the site's neumorphic shadows on the purple cards too
     expect(css).toContain(':root[data-theme="light"] .skill-card { box-shadow: var(--neu-raised); }');
-    expect(css).toContain(':root[data-theme="light"] .skill-card:hover { box-shadow: var(--neu-raised-hover); }');
-    expect(css).toMatch(/\.skill-card:hover::after \{\s*content: "";\s*position: absolute;\s*inset: 50% 0 -4px;/);
+    expect(css).toContain(':root[data-theme="light"] .skills-cards .skill-card:hover { box-shadow: var(--neu-raised-hover); }');
     SKILL_TABS.forEach((tb, i) => {
       const count = tb.columns.flat().length;
       expect((tiles[i] as HTMLElement).style.getPropertyValue('--i')).toBe(String(count));
     });
     // as tall as its pills, not a fixed square
     expect(css.match(/\n {4}\.skills-tag-tile \{[^}]*\}/)![0]).not.toContain('aspect-ratio');
+    // a tab not open rests its strip
+    expect(css).toContain('.skills-panel:not(.is-active) .skills-tag-track { animation-play-state: paused; }');
     // the tags shown are the open tab's
     expect([...container.querySelectorAll('.skills-tag-list.is-active > li.skill-pill')].map(l => l.textContent)).toEqual(SKILL_TABS[0].tags.map(s => s.label));
   });

@@ -8,8 +8,9 @@ import CutPaper from './CutPaper';
 // on the left holds the tabs; the line under them and the cards on the
 // right follow the open tab. Each tab's
 // cards sit in two columns, the left one lower so the cards step like a
-// staggered wall. The cards' art (CutPaper): a small picture of what
-// each tool is for.
+// staggered wall. A card's art (CutPaper), a small picture of what the
+// tool is for, runs to the card's edges; the words sit under it or, on a
+// wide card, beside it.
 
 type ToolId = 'figma' | 'xd' | 'dora' | 'photoshop' | 'illustrator' | 'lightroom' | 'krita' | 'blender' | 'spline';
 
@@ -104,10 +105,12 @@ function ToolCard({ tool, index, order, active }: { tool: SkillTool; index: numb
       data-tool={tool.id}
       style={{ '--i': index, '--order': order } as CSSProperties}
     >
-      <div className="skill-card-text">
+      <div className="skill-card-cap">
         <span className="skill-card-logo"><img src={tool.logo} alt="" loading="lazy" /></span>
-        <h3 className="skill-card-name">{tool.name}</h3>
-        <p className="skill-card-desc">{t[tool.descKey]}</p>
+        <div className="skill-card-text">
+          <h3 className="skill-card-name">{tool.name}</h3>
+          <p className="skill-card-desc">{t[tool.descKey]}</p>
+        </div>
       </div>
       <div className="skill-card-art" aria-hidden="true"><CutPaper id={`skill-${tool.id}`} play={active} /></div>
     </article>
@@ -132,7 +135,7 @@ export default function SkillShowcase() {
   };
 
   return (
-    <div className="skills-showcase" id="skills-showcase">
+    <div className="skills-showcase skills-split" id="skills-showcase">
       <div className="skills-intro">
         <div className="section-label rise-soft">My Skills</div>
         <h2 className="about-h2 skills-h2 rise-soft">Tools behind <span className="gradient-text">the work</span></h2>

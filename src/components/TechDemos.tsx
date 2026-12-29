@@ -160,7 +160,7 @@ const HtmlPicker = () => (
     <div className="tm-m-h">Primary<small>HEX</small></div>
     <div className="tm-cp-f"><span className="tm-cp-t" /></div>
     <div className="tm-cp-h"><span className="tm-cp-k" /></div>
-    <div className="tm-m-r"><span className="tm-cp-s" /><Tick values={['#2563EB', '#0EA5E9', '#7C3AED']} /></div>
+    <div className="tm-m-r"><span className="tm-cp-s" /><Tick values={['#0284C7', '#4A00E0', '#8A2BE2']} /></div>
   </div>
 );
 

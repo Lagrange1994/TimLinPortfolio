@@ -206,7 +206,7 @@ export default function ContactSection() {
                 </div>
                 <SpecularOverlay
                   targetRef={sendEmailRef}
-                  lineColor="#FF6584"
+                  lineColor="#00D4FF"
                   baseColor="#6C63FF"
                   proximity={220}
                 />

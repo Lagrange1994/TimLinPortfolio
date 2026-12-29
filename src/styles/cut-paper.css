@@ -269,3 +269,49 @@
 .pc-92{animation:pc-92 3s var(--pc-ease) .25s both;transform-origin:173px 154px}
 @keyframes pc-93{0%{transform:scale(0)}80%{transform:scale(0);animation-timing-function:cubic-bezier(.3,1.5,.5,1)}100%{transform:none}100%{transform:none}}
 .pc-93{animation:pc-93 3s var(--pc-ease) .25s both;transform-origin:238px 165px}
+/* fit-years */
+@keyframes pc-94{0%{transform:translate(-32px,24px) rotate(-8.8deg)}34%{transform:translate(-32px,24px) rotate(-8.8deg)}60%{transform:none}100%{transform:none}}
+.pc-94{animation:pc-94 2.6s var(--pc-ease) .25s both;transform-origin:298px 66px}
+@keyframes pc-95{0%{transform:translate(-24px,18px) rotate(-6.6000000000000005deg)}37%{transform:translate(-24px,18px) rotate(-6.6000000000000005deg)}63%{transform:none}100%{transform:none}}
+.pc-95{animation:pc-95 2.6s var(--pc-ease) .25s both;transform-origin:298px 66px}
+@keyframes pc-96{0%{transform:translate(-16px,12px) rotate(-4.4deg)}40%{transform:translate(-16px,12px) rotate(-4.4deg)}66%{transform:none}100%{transform:none}}
+.pc-96{animation:pc-96 2.6s var(--pc-ease) .25s both;transform-origin:298px 66px}
+@keyframes pc-97{0%{transform:translate(-8px,6px) rotate(-2.2deg)}43%{transform:translate(-8px,6px) rotate(-2.2deg)}69%{transform:none}100%{transform:none}}
+.pc-97{animation:pc-97 2.6s var(--pc-ease) .25s both;transform-origin:298px 66px}
+@keyframes pc-98{0%{transform:translateY(-290px)}0%{transform:translateY(-290px)}24%{transform:none}100%{transform:none}}
+.pc-98{animation:pc-98 2.6s var(--pc-ease) .25s both}
+@keyframes pc-99{0%{transform:scale(0)}52%{transform:scale(0);animation-timing-function:cubic-bezier(.3,1.5,.5,1)}74%{transform:none}100%{transform:none}}
+.pc-99{animation:pc-99 2.6s var(--pc-ease) .25s both;transform-origin:276px 162px}
+@keyframes pc-100{0%{transform:scale(0)}70%{transform:scale(0);animation-timing-function:cubic-bezier(.3,1.5,.5,1)}92%{transform:none}100%{transform:none}}
+.pc-100{animation:pc-100 2.6s var(--pc-ease) .25s both;transform-origin:357px 124px}
+/* fit-shipped */
+@keyframes pc-101{0%{transform:translateX(360px)}2%{transform:translateX(360px)}34%{transform:none}100%{transform:none}}
+.pc-101{animation:pc-101 2.8s var(--pc-ease) .25s both}
+@keyframes pc-102{0%{transform:translateX(-360px)}10%{transform:translateX(-360px)}42%{transform:none}100%{transform:none}}
+.pc-102{animation:pc-102 2.8s var(--pc-ease) .25s both}
+@keyframes pc-103{0%{transform:translateX(360px)}18%{transform:translateX(360px)}50%{transform:none}100%{transform:none}}
+.pc-103{animation:pc-103 2.8s var(--pc-ease) .25s both}
+@keyframes pc-104{0%{transform:translateX(-360px)}26%{transform:translateX(-360px)}58%{transform:none}100%{transform:none}}
+.pc-104{animation:pc-104 2.8s var(--pc-ease) .25s both}
+@keyframes pc-105{0%{transform:translateX(360px)}34%{transform:translateX(360px)}66%{transform:none}100%{transform:none}}
+.pc-105{animation:pc-105 2.8s var(--pc-ease) .25s both}
+@keyframes pc-106{0%{transform:translateX(-360px)}42%{transform:translateX(-360px)}74%{transform:none}100%{transform:none}}
+.pc-106{animation:pc-106 2.8s var(--pc-ease) .25s both}
+/* fit-six */
+@keyframes pc-107{0%{transform:scale(0)}2%{transform:scale(0);animation-timing-function:cubic-bezier(.3,1.5,.5,1)}40%{transform:none}100%{transform:none}}
+.pc-107{animation:pc-107 1.8s var(--pc-ease) .25s both;transform-origin:87px 240px}
+@keyframes pc-108{0%{transform:scale(0)}50%{transform:scale(0);animation-timing-function:cubic-bezier(.3,1.5,.5,1)}86%{transform:none}100%{transform:none}}
+.pc-108{animation:pc-108 1.8s var(--pc-ease) .25s both;transform-origin:89px 164px}
+/* domain-*: a street of six */
+@keyframes pc-109{0%{transform:translateY(160px)}2%{transform:translateY(160px)}96%{transform:none}100%{transform:none}}
+.pc-109{animation:pc-109 1.1s var(--pc-ease) .25s both}
+@keyframes pc-110{0%{transform:translateY(160px)}2%{transform:translateY(160px)}96%{transform:none}100%{transform:none}}
+.pc-110{animation:pc-110 1.1s var(--pc-ease) .39s both}
+@keyframes pc-111{0%{transform:translateY(160px)}2%{transform:translateY(160px)}96%{transform:none}100%{transform:none}}
+.pc-111{animation:pc-111 1.1s var(--pc-ease) .53s both}
+@keyframes pc-112{0%{transform:translateY(160px)}2%{transform:translateY(160px)}96%{transform:none}100%{transform:none}}
+.pc-112{animation:pc-112 1.1s var(--pc-ease) .67s both}
+@keyframes pc-113{0%{transform:translateY(160px)}2%{transform:translateY(160px)}96%{transform:none}100%{transform:none}}
+.pc-113{animation:pc-113 1.1s var(--pc-ease) .81s both}
+@keyframes pc-114{0%{transform:translateY(160px)}2%{transform:translateY(160px)}96%{transform:none}100%{transform:none}}
+.pc-114{animation:pc-114 1.1s var(--pc-ease) .95s both}

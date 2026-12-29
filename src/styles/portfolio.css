@@ -23,7 +23,7 @@
        COLOR SYSTEM — faithfully from index.html
        primary   : #6C63FF
        secondary : #FF6584
-       gradient  : linear-gradient(to right, #6C63FF, #C25BD6, #FF6584)
+       gradient  : linear-gradient(to right, #B066FF, #7C6CFF, #00D4FF)
        logo      : linear-gradient(45deg, #8A2BE2, #4A00E0, #00D4FF)
        bg        : #0A0912
        bg-card   : #1E1E1E
@@ -82,10 +82,15 @@
       --text-70: rgba(255, 255, 255, 0.7);
       --text-50: rgba(255, 255, 255, 0.62);
       --text-30: rgba(255, 255, 255, 0.45);
-      /* Purple → pink are 91° apart: a plain 2-stop sRGB blend greys out in
-         the middle (#B664C2, ~22% less chroma). The explicit orchid middle
-         stop (= the oklch midpoint) keeps it vivid in every browser. */
-      --grad: linear-gradient(to right, #6C63FF, #C25BD6, #FF6584);
+      /* The logo gradient (--grad-logo) for headline words, its violet and
+         indigo lightened: #4A00E0 is only 2:1 on the dark page. Violet and
+         cyan are ~90° apart, so a plain 2-stop sRGB blend greys out in the
+         middle; the explicit indigo middle stop keeps it vivid. */
+      --grad: linear-gradient(to right, #B066FF, #7C6CFF, #00D4FF);
+      /* The same three for fills under white text (buttons, chat bubbles):
+         the logo's own violet and indigo, ending on the deeper cyan, since
+         white on #00D4FF is 1.8:1. Same in both themes. */
+      --grad-fill: linear-gradient(to right, #8A2BE2, #4A00E0, #0284C7);
       --grad-logo: linear-gradient(45deg, #8A2BE2, #4A00E0, #00D4FF);
       /* --grad-logo's own middle (50%) stop — used as .hero-h1's pre-settle
          solid color (see .hero-h1.grad-settled below) so the fade-in lands
@@ -440,7 +445,7 @@
       --text-70: rgba(58, 58, 66, 0.75);
       --text-50: rgba(58, 58, 66, 0.52);
       --text-30: rgba(58, 58, 66, 0.35);
-      --grad: linear-gradient(to right, #5B4FE0, #B542BA, #E8496B);
+      --grad: linear-gradient(to right, #8A2BE2, #4A00E0, #0284C7);
       /* Light hero name/role: #00D4FF on the light page is 1.7:1, so the
          gradient's tail washed out. A deeper cyan (3.9:1) ends it instead. */
       --grad-logo: linear-gradient(45deg, #8A2BE2, #4A00E0, #0284C7);
@@ -551,7 +556,7 @@
     :root[data-theme="light"] .contact-headline,
     :root[data-theme="light"] .process-column-header,
     :root[data-theme="light"] .portfolio-headline-title {
-      color: var(--primary);
+      color: var(--text);
     }
 
     /* .bento-label and .ai-card h3 are excluded from the shared
@@ -843,14 +848,25 @@
     }
 
     .btn-grad {
-      background: var(--grad);
+      background: var(--grad-fill);
       border: 1px solid rgba(255, 255, 255, 0.3);
-      box-shadow: 0 4px 20px rgba(255, 101, 132, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.1), inset 0 0 15px rgba(255, 255, 255, 0.1);
+      box-shadow: 0 4px 20px rgba(108, 99, 255, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.1), inset 0 0 15px rgba(255, 255, 255, 0.1);
     }
 
     .btn-grad:hover {
+      box-shadow: 0 6px 25px rgba(108, 99, 255, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.4), inset 0 0 20px rgba(255, 255, 255, 0.2);
+    }
+
+    /* the hero's View My Work keeps violet to coral, with its vivid middle:
+       it stands on the hero's own purple, where the logo's violet sinks in */
+    .btn-grad.btn-grad--warm {
+      background: linear-gradient(to right, #6C63FF, #C25BD6, #FF6584);
+      box-shadow: 0 4px 20px rgba(255, 101, 132, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.1), inset 0 0 15px rgba(255, 255, 255, 0.1);
+    }
+    .btn-grad.btn-grad--warm:hover {
       box-shadow: 0 6px 25px rgba(255, 101, 132, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.4), inset 0 0 20px rgba(255, 255, 255, 0.2);
     }
+    :root[data-theme="light"] .btn-grad.btn-grad--warm { background: linear-gradient(to right, #5B4FE0, #B542BA, #E8496B); }
 
     /* Contact Me (.btn-glass alone, no .btn-grad — the only bare .btn-glass
        in the site): matches the hero pill-carousel's glass look exactly
@@ -887,7 +903,7 @@
     }
 
     #toggle-portfolio-icon::before {
-      background: var(--grad);
+      background: var(--grad-fill);
       -webkit-background-clip: text;
       background-clip: text;
       -webkit-text-fill-color: transparent;
@@ -1049,7 +1065,7 @@
     /* "My Portfolio" eyebrow only — single-layer text-shadow using the
        exact View All Projects button formula (.btn-grad: 0 4px 20px COLOR). */
     #portfolio .section-label {
-      text-shadow: 0 6px 22px rgba(255, 101, 132, 0.75);
+      text-shadow: 0 6px 22px rgba(108, 99, 255, 0.75);
     }
 
     .section-label::before {
@@ -4829,7 +4845,7 @@
        (.btn-glass.btn-grad) at the notch-button size. Light mode's shared
        card block still swaps both cards to the neumorphic fill. */
     .bento-card.about-cta-card {
-      background: linear-gradient(135deg, rgba(108, 99, 255, 0.12), rgba(255, 101, 132, 0.06));
+      background: linear-gradient(135deg, rgba(108, 99, 255, 0.12), rgba(var(--ai-cyan-rgb), 0.06));
       border-color: rgba(108, 99, 255, 0.25);
     }
 
@@ -5309,9 +5325,9 @@
     :root[data-theme="light"] .process-step-badge {
       /* 8% sat right on the page's grey-white (#EDF1F7): a stronger tint
          keeps it apart from the page (no border) */
-      background: color-mix(in oklab, rgb(30, 100, 215) 18%, #fff);
+      background: color-mix(in oklab, var(--ai-spectrum) 14%, #fff);
       border: 1px solid transparent;
-      color: rgb(30, 100, 215);
+      color: var(--ai-spectrum);
       box-shadow: none;
     }
 
@@ -6462,8 +6478,8 @@
 
 
     .tech-item.html-item {
-      border: 1px solid rgba(96, 165, 250, 0.22);
-      --spotlight-color: rgba(96, 165, 250, 0.22);
+      border: 1px solid rgba(var(--ai-cyan-rgb), 0.22);
+      --spotlight-color: rgba(var(--ai-cyan-rgb), 0.22);
     }
 
     .tech-item.js-item {
@@ -6525,9 +6541,9 @@
     }
 
     .tech-level-badge.html-item {
-      background: linear-gradient(135deg, #60a5fa, #3b82f6);
+      background: linear-gradient(135deg, var(--ai-cyan), #0EA5E9);
       color: #0b1220;
-      box-shadow: 0 10px 30px -6px rgba(96, 165, 250, .5);
+      box-shadow: 0 10px 30px -6px rgba(var(--ai-cyan-rgb), .5);
     }
 
     .tech-level-badge.js-item {
@@ -8269,42 +8285,56 @@
       margin-bottom: 28px;
     }
 
-    /* FOR YOU (RoleFit.tsx): apple.com's upgrader in My Skills' layout
-       (.skills-showcase: copy and role tabs left, the role's purple cards
-       right in two stepped columns). What follows is only what My Skills
-       doesn't have: the cards' live scenes and the hand-over tile. */
-    .fit-showcase { margin-top: 0; }
+    /* FOR YOU (RoleFit.tsx): the heading row (.skills-showcase), then the
+       role's four points and the hand-over tile as one tight mosaic */
+    .fit-showcase { margin-top: 0; gap: 24px; }
 
-    /* a scene's panel: flat, in the cut-paper colours (cut-paper.css) */
+    .fit-mosaic {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      /* the last row is the step under the right column */
+      grid-template-rows: 306px 82px 142px 46px;
+      gap: 10px;
+    }
+    /* two side by side over a wide one; the fourth at the right, with the
+       hand-over tile under it */
+    .fit-mosaic > .fit-card { grid-column: span 4; }
+    .fit-mosaic > .fit-card:nth-child(3) { grid-column: 1 / 9; grid-row: 2 / 5; }
+    .fit-mosaic > .fit-card:nth-child(4) { grid-column: 9 / -1; grid-row: 1 / 3; }
+    .fit-mosaic > .fit-next { grid-column: 9 / -1; grid-row: 3; }
+    /* low at the left, high at the right, as across the page: each column's
+       top is a step above the one before it, and the right one's foot sits
+       the same two steps up */
+    .fit-mosaic { --step: 28px; }
+    .fit-mosaic > .fit-card:nth-child(1) { margin-top: calc(var(--step) * 2); }
+    .fit-mosaic > .fit-card:nth-child(2) { margin-top: var(--step); }
+    .fit-cards.is-active .fit-mosaic > * {
+      animation: skill-card-in .55s cubic-bezier(.2, .9, .25, 1.15) backwards;
+      animation-delay: calc(var(--i, 0) * 70ms);
+    }
+
+    /* a scene fills its card: flat, in the cut-paper colours
+       (cut-paper.css); the live ones keep clear of the plate */
     .skill-card-art.fit-art {
-      position: relative;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 18px;
+      padding: 16px 20px;
       line-height: normal;
       background: var(--pc-g);
     }
-    /* a drawing fills the panel without setting its height */
+    .fit-card--loop .fit-art { padding-bottom: 80px; }
     .fit-art > .pc { position: absolute; inset: 0; }
-    .skill-card--tall .skill-card-art.fit-art { aspect-ratio: auto; min-height: 190px; }
-    /* the right column's tall card (top right): its scenes are one or two
-       rows, so its panel is lower */
-    .fit-cards .skills-col--high > .skill-card--tall .skill-card-art.fit-art { min-height: 120px; }
-    /* a wide card's scene: beside the copy, as tall as the card */
-    .skill-card--wide .skill-card-art.fit-art {
-      aspect-ratio: auto;
-      align-self: stretch;
-      min-height: 116px;
-      padding: 12px;
-    }
+    /* and the picture climbs the same way (Overview's and the works' tilt);
+       its ground runs on past the board, so the corners stay covered */
+    .fit-card--paper:not(.fit-poster) .fit-art > .pc { overflow: visible; scale: .9; }
+    /* (3D's blocks and the five stages already climb: they stand level) */
+    .fit-card--paper:not(.fit-poster) .fit-art > .pc:not([data-pc="fit-3d"], [data-pc="fit-stages"]) { rotate: -5deg; }
 
-    /* four role tabs share the copy column's width */
+    /* four role tabs share the block's width */
     .fit-showcase .process-tabs.fit-tabs { width: 100%; max-width: 440px; }
     .fit-showcase .faq-tab.skills-tab { flex: 1 1 0; min-width: 0; padding-inline: 8px; }
-    /* every role's cards share one cell (.skills-panels): the area keeps the
-       tallest role's height, so the tabs centred on it never move; the
-       roles not shown stay still (a drawing holds itself: dropping its
+    /* the roles not shown stay still (a drawing holds itself: dropping its
        animation would play it again on every return) */
     .fit-cards:not(.is-active) :not(.pc *),
     .fit-cards:not(.is-active) *::before,
@@ -8327,118 +8357,70 @@
     .fit-card:hover .fit-spot { opacity: 1; }
     .touch-input .fit-spot,
     :root[data-theme="light"] .fit-spot { display: none; }
-    .fit-card > :not(.fit-spot) { position: relative; }
 
-    /* The scenes: React Bits components rebuilt in CSS (RoleFit.tsx names
-       each one). A wide card's panel is narrower: scenes shrink there. */
+    /* The live scenes (RoleFit.tsx) */
 
-    /* Counter: Overview's Years number (.bento-stat-big): the heading
-       face at --big, weight 800, a light ink in the card's own purple
-       clipped to the glyphs, the + at .55, and the digit wheel's one 2s
-       glide to the value. No dark panel: the number sits on the card. */
-    .fit-card--counter .skill-card-art.fit-art { padding: 0; background: none; }
-    .fit-card--domains .skill-card-art.fit-art,
     .fit-card--loop .skill-card-art.fit-art { background: var(--pc-s); }
-    .fit-counter {
-      --tone: 90, 73, 214;
-      --big: clamp(4.5rem, 6.4vw, 6.25rem);
-      --big-ink: linear-gradient(135deg,
-        oklch(from rgb(var(--tone)) .97 .05 h) 0%,
-        oklch(from rgb(var(--tone)) .92 .11 calc(h + 15)) 55%,
-        oklch(from rgb(var(--tone)) .86 .16 calc(h + 30)) 100%);
+
+    /* Posters (Experience, Shipped, Domains): the number is the picture, at
+       the right; the words stand on the card at the left, without the plate */
+    .fit-poster { --poster-ink: #fff; --cap: 36%; }
+    /* the whole number, however narrow the card */
+    .fit-poster:not(.fit-poster--domains) .fit-art > .pc { inset: auto 0 0; height: auto; aspect-ratio: 440 / 280; overflow: visible; }
+    .fit-poster--years .skill-card-art.fit-art { background: var(--pc-v); }
+    /* dark: the main violet a step deeper, so white words read on it */
+    :root:not([data-theme="light"]) .fit-poster--years .skill-card-art.fit-art { background: color-mix(in oklab, var(--pc-v), var(--pc-k) 22%); }
+    .fit-poster--shipped { --cap: 33%; }
+    .fit-poster--shipped .skill-card-art.fit-art { background: var(--pc-s); }
+    .fit-poster--domains { --poster-ink: var(--pc-w); --cap: 186px; }
+    :root[data-theme="light"] .fit-poster--domains { --poster-ink: var(--pc-k); }
+    @media (min-width: 768px) {
+      .fit-mosaic > .fit-card.fit-poster > .fit-cap {
+        top: 24px;
+        left: 28px;
+        bottom: auto;
+        padding: 0;
+        max-width: var(--cap);
+        background: none;
+        box-shadow: none;
+      }
+      .fit-poster .fit-logo { display: none; }
+      .fit-mosaic > .fit-card.fit-poster .skill-card-name,
+      .fit-mosaic > .fit-card.fit-poster .skill-card-desc { color: var(--poster-ink); }
+    }
+
+    /* Domains: the 6 over the words, then six buildings up a flight of
+       steps, each under its industry's name */
+    .fit-poster--domains { --side: 236px; --riser: 12px; }
+    .fit-mosaic > .fit-card.fit-poster--domains > .fit-cap { top: auto; bottom: 24px; }
+    .fit-poster--domains .skill-card-art.fit-art { padding: 0 0 0 var(--side); }
+    .fit-art > .pc[data-pc="fit-six"] { inset: 24px auto auto 28px; width: 88px; height: 120px; }
+    .fit-domains {
       display: grid;
-      grid-template-columns: auto auto;
-      justify-content: start;
-      line-height: 1;
-      filter: drop-shadow(0 4px 10px rgba(10, 9, 18, .35));
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      align-self: stretch;
+      width: 100%;
     }
-    .fit-roll { height: var(--big); overflow: hidden; }
-    .fit-roll > span { display: flex; flex-direction: column; animation: fit-roll 2s cubic-bezier(.16, 1, .3, 1) .3s both; }
-    .fit-roll b,
-    .fit-counter em {
-      font-family: var(--font-heading);
-      font-weight: 800;
-      font-style: normal;
-      letter-spacing: -.04em;
-      background: var(--big-ink);
-      -webkit-background-clip: text;
-      background-clip: text;
-      -webkit-text-fill-color: transparent;
-      color: transparent;
-    }
-    .fit-roll b { height: var(--big); font-size: var(--big); line-height: var(--big); text-align: center; }
-    .fit-counter em { grid-area: 1 / 2; align-self: start; font-size: calc(var(--big) * .55); line-height: 1; }
-    /* the unit (yr) at the number's bottom right, under the + */
-    .fit-unit {
-      grid-area: 1 / 2;
-      align-self: end;
-      margin: 0 0 .12em .04em;
-      font-family: var(--font-heading);
-      font-size: calc(var(--big) * .3);
-      font-weight: 700;
-      font-style: normal;
-      letter-spacing: .02em;
-      color: rgba(255, 255, 255, .85);
-    }
-    @keyframes fit-roll { from { translate: 0 0; } to { translate: 0 var(--roll); } }
-
-    /* Shipped: Overview's fanned deck (CardSwap with DECK_FAN), leaning as it
-       does there; the panel crops the front card's foot and the drop */
-    .fit-swap {
-      position: relative;
-      flex: none;
-      width: 210px;
-      height: 140px;
-      margin: 28px 16px 0 0;
-      rotate: -8deg;
-    }
-    .fit-swap .cardswap-container { inset: 0; transform: none; }
-    .cardswap-card.fit-swap-card {
-      overflow: hidden;
-      border: 0;
-      border-radius: 14px;
-      box-shadow: 0 0 0 1px rgba(20, 16, 50, .14), var(--card-shadow-md);
-    }
-    .fit-swap-card img { display: block; width: 100%; height: 100%; object-fit: cover; }
-
-    /* Service Domains: the six industry covers, three to a row, each with
-       its industry capsule (as on Overview's covers), lit one after another */
-    .fit-domains { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; width: 100%; }
-    .fit-domain {
-      position: relative;
-      aspect-ratio: 4 / 3;
-      border-radius: 8px;
-      overflow: hidden;
-      box-shadow: 0 0 0 1px rgba(169, 155, 255, .22);
-      animation: fit-domain 9s ease-in-out calc((var(--k) - 6) * 1.5s) infinite both;
-    }
-    .fit-domain img { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .fit-domain { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 8px; min-width: 0; border-bottom: calc(16px + var(--n) * var(--riser)) solid var(--pc-v); }
+    .fit-domain:nth-child(even) { border-color: var(--pc-n); }
+    .fit-domain > .pc { flex: none; width: 104%; height: auto; }
     .fit-domain i {
-      position: absolute;
-      top: 6px;
-      left: 6px;
-      padding: 2px 8px;
+      padding: 3px 10px;
       border-radius: 9999px;
-      background: color-mix(in oklab, var(--label-bg, rgb(10, 9, 18)) 90%, transparent);
-      color: #fff;
-      font-size: 10.5px;
+      background: var(--pc-w);
+      color: var(--pc-k);
+      font-size: 12px;
       font-style: normal;
       font-weight: 600;
-      line-height: 1.3;
+      line-height: 1.35;
       white-space: nowrap;
-    }
-    @keyframes fit-domain {
-      0%, 14% { opacity: 1; box-shadow: 0 0 0 2px #a99bff; }
-      22%, 92% { opacity: .42; box-shadow: 0 0 0 1px rgba(169, 155, 255, .22); }
-      100% { opacity: 1; box-shadow: 0 0 0 2px #a99bff; }
     }
 
     /* LogoLoop: two rows of the stack, running opposite ways */
     .fit-loop {
       display: grid;
       gap: 12px;
-      width: calc(100% + 36px);
-      margin-inline: -18px;
+      width: 100%;
       overflow: hidden;
       -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
       mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
@@ -8449,39 +8431,57 @@
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      padding: 8px 14px 8px 11px;
+      padding: 11px 18px 11px 15px;
       border-radius: 9999px;
       background: var(--pc-n);
-      font-size: 13px;
+      font-size: 16px;
       font-weight: 600;
       white-space: nowrap;
     }
-    .fit-loop b img { width: 16px; height: 16px; flex-shrink: 0; object-fit: contain; }
+    .fit-loop b img { width: 19px; height: 19px; flex-shrink: 0; object-fit: contain; }
     .fit-loop-track--back b img { opacity: .85; }
     @keyframes fit-loop { to { translate: -50% 0; } }
 
-    /* the hand-over tile closing the right column: a link to Contact */
-    .fit-next {
-      text-decoration: none;
-      color: inherit;
-    }
-    .fit-next-row {
-      display: flex;
+    /* the hand-over tile under the right card: a link to Contact, in the
+       logo's gradient so it reads as the one thing to do here */
+    .fit-mosaic > .fit-next {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-content: center;
       align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
+      gap: 8px 16px;
+      margin-top: 0;
+      /* right: the page's floating buttons pass over this corner */
+      padding: 20px 72px 20px 28px;
+      color: #fff;
+      text-decoration: none;
     }
-    .fit-next-text { font-size: 15px; color: var(--text); }
+    /* both themes: the plain tile's light rule would win otherwise */
+    .fit-mosaic > .fit-next,
+    :root[data-theme="light"] .fit-mosaic > .fit-next {
+      border: 0;
+      background: linear-gradient(160deg, var(--ai-spectrum-bright), var(--ai-spectrum) 55%, #0284C7);
+    }
+    .fit-next .skills-tag-tile-label { grid-column: 1 / -1; color: rgba(255, 255, 255, .8); }
+    @media (min-width: 768px) {
+      .fit-mosaic > .fit-next { border-radius: var(--card-r); corner-shape: squircle; }
+    }
+    .fit-next-text {
+      font-family: var(--font-heading);
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.4;
+      text-wrap: balance;
+      color: #fff;
+    }
     .fit-next-btn {
       display: inline-flex;
       align-items: center;
       gap: 8px;
       padding: 10px 18px;
       border-radius: 9999px;
-      background: linear-gradient(120deg, #6C63FF, #8b7dff);
-      box-shadow: 0 10px 24px -10px rgba(108, 99, 255, .9);
-      color: #fff;
+      background: #fff;
+      color: var(--ai-spectrum);
       font-size: 14px;
       font-weight: 600;
       transition: translate .3s cubic-bezier(.2, .8, .2, 1);
@@ -8489,10 +8489,60 @@
     .fit-next:hover .fit-next-btn { translate: 4px 0; }
     .fit-next:focus-visible { outline: 2px solid #6C63FF; outline-offset: 3px; }
 
+    /* narrow desktops: six columns still hold the longest name (Manufacturing) */
+    @media (min-width: 1025px) and (max-width: 1280px) {
+      .fit-poster--domains { --side: 190px; --cap: 150px; }
+      .fit-poster--shipped { --cap: 62%; }
+      .fit-domain i { padding: 2px 4px; font-size: 10px; }
+      .fit-art > .pc[data-pc="fit-six"] { width: 70px; height: 95px; }
+      /* the tile's button under its words */
+      .fit-mosaic > .fit-next { grid-template-columns: minmax(0, 1fr); gap: 4px; padding-block: 10px; }
+      .fit-next-text { font-size: 16px; text-wrap: wrap; }
+      .fit-next-btn { justify-self: start; margin-top: 4px; padding: 7px 16px; }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       .fit-card *,
       .fit-card *::after { animation: none !important; }
       .fit-next:hover .fit-next-btn { translate: none; }
+      .fit-cards.is-active .fit-mosaic > * { animation: none; }
+    }
+
+    @media (max-width: 1024px) {
+      .fit-mosaic { grid-template-rows: none; grid-auto-rows: 260px; }
+      .fit-poster--domains { --side: 200px; --cap: 158px; }
+      .fit-domain i { padding: 2px 7px; font-size: 11px; }
+      /* two, the wide one across, then the last beside the tile; a step
+         between the two of a row */
+      .fit-mosaic > .fit-card:nth-child(2) { margin-top: 0; }
+      .fit-mosaic > .fit-card:is(:nth-child(1), :nth-child(4)) { margin-top: var(--step); }
+      .fit-mosaic > .fit-card:nth-child(n) { grid-column: span 6; grid-row: auto; }
+      .fit-mosaic > .fit-card:nth-child(3) { grid-column: 1 / -1; }
+      .fit-mosaic > .fit-next:nth-child(n) { grid-column: span 6; grid-row: auto; grid-template-columns: minmax(0, 1fr); padding-right: 28px; }
+      /* under the words, clear of the floating buttons */
+      .fit-next-btn { justify-self: start; margin-top: 8px; }
+    }
+    /* phones: one a row, the caption under the scene */
+    @media (max-width: 767px) {
+      .fit-mosaic { grid-auto-rows: auto; }
+      .fit-mosaic > .fit-card:nth-child(n) { margin-top: 0; }
+      .fit-mosaic > .fit-card:nth-child(n) { grid-column: 1 / -1; display: flex; flex-direction: column; }
+      .fit-card > .skill-card-art.fit-art { position: relative; inset: auto; height: 176px; padding: 14px; justify-content: center; }
+      .fit-card > .fit-cap { position: static; width: auto; max-width: none; padding: 12px 14px; border-radius: 0; box-shadow: none; }
+      .fit-mosaic > .fit-next:nth-child(n) { grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr) auto; }
+      .fit-next-btn { margin-top: 0; }
+      /* the number in the middle: its drawing keeps it at the right */
+      .fit-poster:not(.fit-poster--domains) .fit-art > .pc { inset: 0 auto auto calc(50% - 184px); width: 277px; }
+      .fit-poster--shipped .fit-art > .pc[data-pc] { left: calc(50% - 196px); }
+      /* the street in two rows of three, the words carry the 6 */
+      .fit-poster--domains > .skill-card-art.fit-art { height: 330px; padding: 0; }
+      .fit-art > .pc[data-pc="fit-six"] { display: none; }
+      .fit-domains { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 1fr; background: none; }
+      .fit-domain { border-bottom-width: calc(10px + var(--n3) * 8px); }
+      .fit-domain > .pc { width: 78px; }
+      .fit-next-text { font-size: 18px; }
+      .fit-loop b { padding: 10px 16px 10px 13px; font-size: 14px; }
+      .fit-loop b img { width: 16px; height: 16px; }
     }
 
     .line-banner {
@@ -8821,7 +8871,7 @@
     }
 
     .cta-strip {
-      background: linear-gradient(135deg, rgba(108, 99, 255, 0.12), rgba(255, 101, 132, 0.06));
+      background: linear-gradient(135deg, rgba(108, 99, 255, 0.12), rgba(var(--ai-cyan-rgb), 0.06));
       backdrop-filter: var(--glass-blur);
       border: 1px solid rgba(108, 99, 255, 0.25);
       border-radius: 48px;
@@ -9787,7 +9837,7 @@
     }
 
     .lang-btn.active {
-      background: var(--grad);
+      background: var(--grad-fill);
       color: #fff;
       border-color: rgba(255, 255, 255, 0.3);
     }
@@ -9909,6 +9959,14 @@
       visibility: hidden;
       transition: opacity 0.3s ease, visibility 0.3s ease, transform 0.3s ease;
     }
+
+    /* plain and opaque: the gradient is the chat button's, right below */
+    #back-to-top,
+    #back-to-top:hover {
+      background: var(--bg-card);
+      color: var(--text);
+    }
+    :root[data-theme="light"] #back-to-top { box-shadow: var(--neu-raised-sm); }
 
     #back-to-top.visible {
       opacity: 1;
@@ -10713,15 +10771,14 @@
       mask: linear-gradient(90deg, transparent, white 5%, white 95%, transparent);
     }
 
-    /* My Skills: copy on the left, the four tool cards on the right in two
-       columns — the left column sits lower so the cards step (see
-       SkillShowcase.tsx). Cards are solid accent purple in both themes. */
+    /* My Skills (SkillShowcase.tsx) and For You share the heading's pieces.
+       For You: one heading row, its tabs at the right, the pictures under
+       it. My Skills (.skills-split) puts copy and cards side by side. */
     .skills-showcase {
       margin-top: 120px;
       display: grid;
-      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-      gap: 64px;
-      align-items: start;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 32px;
     }
 
     /* title → sub 8px, sub → tabs the tab gap (as Design Process / Tech
@@ -10730,37 +10787,41 @@
       margin-bottom: 8px;
     }
 
-    /* the gap sits under the sub, not over the tabs: the tabs' grid row
-       (and the cards beside it) then starts at the tabs' own top */
     .tech-sub.skills-head-sub {
       margin-bottom: var(--tab-gap-above);
     }
 
-    /* Desktop: the intro's pieces join the showcase's grid: label, title,
-       sub in rows 1–3; the cards' top level with the title's, and the tabs,
-       line and tags block centred on the cards (same rows, align-self). */
     @media (min-width: 1025px) {
-      .skills-showcase {
-        row-gap: 0;
-        grid-template-rows: auto auto auto 1fr;
+      .fit-showcase > .skills-intro {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 440px;
+        column-gap: 64px;
       }
-      .skills-intro {
-        display: contents;
-      }
-      .skills-intro > * {
-        grid-column: 1;
-      }
-      .skills-intro > .section-label { grid-row: 1; }
-      .skills-intro > .skills-h2 { grid-row: 2; }
-      .skills-intro > .skills-head-sub { grid-row: 3; }
-      .skills-intro > .skills-chooser {
-        grid-row: 2 / 5;
-        align-self: center;
-      }
-      .skills-tools {
+      .skills-intro > * { grid-column: 1; }
+      .fit-showcase > .skills-intro > .skills-head-sub { margin-bottom: 0; }
+      .fit-showcase > .skills-intro > .skills-chooser {
         grid-column: 2;
-        grid-row: 2 / 5;
+        grid-row: 1 / 4;
+        align-self: end;
+        text-align: right;
       }
+      .fit-showcase .process-tabs.skills-tabs { margin-left: auto; }
+
+      /* My Skills: the intro's pieces join the grid: label, title, sub in
+         rows 1–3; the cards' top level with the title's, the tabs and their
+         line centred on the cards */
+      .skills-split {
+        grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+        grid-template-rows: auto auto auto 1fr;
+        gap: 0 64px;
+        align-items: start;
+      }
+      .skills-split > .skills-intro { display: contents; }
+      .skills-split > .skills-intro > .section-label { grid-row: 1; }
+      .skills-split > .skills-intro > .skills-h2 { grid-row: 2; }
+      .skills-split > .skills-intro > .skills-head-sub { grid-row: 3; }
+      .skills-split > .skills-intro > .skills-chooser { grid-row: 2 / 5; align-self: center; }
+      .skills-split > .skills-tools { grid-column: 2; grid-row: 2 / 5; }
     }
 
     .skills-sub {
@@ -10785,16 +10846,15 @@
       translate: 0 0;
     }
 
-    /* each tab's tags: a tile closing its right column, as tall as its
-       pills */
+    /* what the work covers: a strip under the tools, as tall as its pills */
     .skills-tag-tile {
       position: relative;
       display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 16px;
+      align-items: center;
+      gap: 24px;
       box-sizing: border-box;
-      padding: 20px;
+      margin-top: 14px;
+      padding: 16px 24px;
       border-radius: 20px;
       border: 1px solid rgba(255, 255, 255, .1);
       background:
@@ -10802,7 +10862,6 @@
         var(--noise-grain),
         #0d0a1c;
       outline: 1px solid transparent;
-      order: 99;
     }
     .skills-tag-tile:hover { animation: card-radar 3s ease-out infinite; }
     :root[data-theme="light"] .skills-tag-tile {
@@ -10820,10 +10879,11 @@
     }
 
     /* the tags run as a marquee: two copies side by side, the track moving
-       one copy's width, edges faded; it rests on hover and off-screen tabs */
+       one copy's width, edges faded; it rests on hover */
     .skills-tag-marquee {
+      flex: 1;
+      min-width: 0;
       overflow: hidden;
-      margin-inline: -20px;
       -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
       mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
     }
@@ -10845,17 +10905,7 @@
       gap: 8px;
     }
 
-    .skills-tag-list.is-active .skill-pill {
-      animation: skill-tag-in .4s cubic-bezier(.2, .9, .25, 1.15) both;
-      animation-delay: calc(var(--i, 0) * 35ms);
-    }
-
-    @keyframes skill-tag-in {
-      from { opacity: 0; translate: 0 8px; }
-    }
-
-    /* the tool tabs are the FAQ's pill tabs, left in the copy column: three
-       short labels, so the pill hugs them; phones share the full row */
+    /* the tabs are the FAQ's pill tabs; phones share the full row */
     .process-tabs.skills-tabs {
       justify-content: flex-start;
       justify-self: start;
@@ -10886,8 +10936,7 @@
       grid-template-columns: minmax(0, 1fr);
     }
 
-    /* every tab's cards start at the top, level with the copy's top
-       (.skills-showcase align-items: start) */
+    /* every tab's pictures start at the top */
     .skills-panels > .skills-panel {
       min-width: 0;
       grid-area: 1 / 1;
@@ -10899,13 +10948,6 @@
       visibility: visible;
     }
 
-    .skills-cards.is-active :is(.skill-card, .skills-tag-tile) {
-      /* backwards, not both: a finished animation that still fills holds
-         translate, and the hover lift then jumps instead of easing */
-      animation: skill-card-in .55s cubic-bezier(.2, .9, .25, 1.15) backwards;
-      animation-delay: calc(var(--i, 0) * 70ms);
-    }
-
     @keyframes skill-card-in {
       from { opacity: 0; translate: 0 18px; scale: .97; }
     }
@@ -10914,76 +10956,91 @@
       min-width: 0;
     }
 
+    /* a picture card: the drawing fills it, its words sit on a plate */
+    .skill-card {
+      position: relative;
+      overflow: hidden;
+      border-radius: 20px;
+      background: #5a49d6;
+      color: #fff;
+      box-shadow: 0 18px 40px -18px rgba(60, 40, 180, .55);
+    }
+    :root[data-theme="light"] .skill-card { box-shadow: var(--neu-raised); }
+
+    /* a point's words, on a plate over its picture */
+    .fit-cap {
+      position: absolute;
+      left: 14px;
+      bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-sizing: border-box;
+      width: max-content;
+      max-width: calc(100% - 28px);
+      padding: 8px 18px 8px 8px;
+      border-radius: 18px;
+      background: #17122f;
+      color: #fff;
+      box-shadow: 0 8px 24px -10px rgba(30, 24, 80, .5);
+    }
+    :root[data-theme="light"] .fit-cap { background: #fff; color: var(--text); }
+
+    /* My Skills: two stepped columns of cards, the left one lower */
     .skills-cards {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 20px;
       align-items: start;
     }
-
-    .skills-col {
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
+    .skills-col { display: flex; flex-direction: column; gap: 20px; }
+    .skills-col--low { padding-top: 56px; }
+    .skills-cards.is-active :is(.skill-card, .skills-tag-tile) {
+      /* backwards, not both: a finished animation that still fills holds
+         translate, and the hover lift then jumps instead of easing */
+      animation: skill-card-in .55s cubic-bezier(.2, .9, .25, 1.15) backwards;
+      animation-delay: calc(var(--i, 0) * 70ms);
     }
 
-    .skills-col--low {
-      padding-top: 56px;
-    }
-
-    .skill-card {
-      --skill-card-bg: #5a49d6;
-      position: relative;
+    /* the picture on top, to the card's edges, the words under it */
+    .skills-cards .skill-card {
       display: flex;
-      flex-direction: column;
-      gap: 16px;
-      padding: 18px;
-      border-radius: 20px;
-      background: var(--skill-card-bg) var(--noise-grain);
-      background-size: 180px 180px;
-      color: #fff;
-      box-shadow: 0 18px 40px -18px rgba(60, 40, 180, .55);
+      flex-direction: column-reverse;
       transition: translate .35s cubic-bezier(.2, .8, .2, 1), box-shadow .35s;
     }
-
-    .skill-card:hover {
-      translate: 0 -4px;
-      box-shadow: 0 24px 48px -18px rgba(60, 40, 180, .7);
+    .skills-cards .skill-card:hover { translate: 0 -4px; box-shadow: 0 24px 48px -18px rgba(60, 40, 180, .7); }
+    :root[data-theme="light"] .skills-cards .skill-card:hover { box-shadow: var(--neu-raised-hover); }
+    .skills-cards .skill-card-art {
+      position: relative;
+      inset: auto;
+      aspect-ratio: 3 / 2;
     }
-
-    /* light theme: the neumorphic pair of every other card there, not the
-       purple glow */
-    :root[data-theme="light"] .skill-card { box-shadow: var(--neu-raised); }
-    :root[data-theme="light"] .skill-card:hover { box-shadow: var(--neu-raised-hover); }
-
-    /* the lifted card still answers where it rested (the strip it left, its
-       bottom corners), or a pointer on that edge flips the hover on and off */
-    .skill-card:hover::after {
-      content: "";
-      position: absolute;
-      inset: 50% 0 -4px;
-      z-index: -1;
+    .skills-cards .skill-card-art > .pc { position: absolute; inset: 0; }
+    .skill-card-cap { display: flex; align-items: flex-start; gap: 14px; padding: 20px 22px 24px; }
+    .skills-cards .skill-card-desc { color: rgba(255, 255, 255, .84); }
+    /* a wide card: words left, picture filling the right side */
+    .skills-cards .skill-card--wide { flex-direction: row; min-height: 208px; }
+    .skill-card--wide .skill-card-cap { flex: 1 1 0; min-width: 0; flex-direction: column; justify-content: space-between; }
+    .skill-card--wide .skill-card-art { flex: 0 0 52%; aspect-ratio: auto; }
+    /* the strip of tags closes the right column as a tile */
+    .skills-cards .skills-tag-tile {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 16px;
+      margin-top: 0;
+      padding: 20px;
     }
-
-    .skill-card--wide {
-      flex-direction: row;
-      align-items: center;
-    }
-
-    .skill-card--wide .skill-card-text {
-      flex: 1 1 0;
-      min-width: 0;
-    }
+    .skills-cards .skills-tag-marquee { margin-inline: -20px; }
 
     .skill-card-logo {
-      width: 36px;
-      height: 36px;
+      flex: none;
+      width: 40px;
+      height: 40px;
       border-radius: 10px;
-      background: #fff;
+      background: #f1effc;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      margin-bottom: 10px;
     }
 
     .skill-card-logo img {
@@ -10993,22 +11050,25 @@
     }
 
     .skill-card-name {
-      margin: 0 0 6px;
+      margin: 0 0 4px;
       font-size: 20px;
       font-weight: 700;
       line-height: 1.2;
-      color: #fff;
+      color: inherit;
     }
 
     .skill-card-desc {
       margin: 0;
+      text-wrap: pretty;
       font-size: 13px;
       line-height: 1.6;
-      color: rgba(255, 255, 255, .78);
+      color: var(--text-70);
     }
 
     .skill-card-art {
-      border-radius: 12px;
+      position: absolute;
+      inset: 0;
+      /* the deck's dropping card must not cross into the caption */
       overflow: hidden;
       line-height: 0;
     }
@@ -11019,50 +11079,35 @@
       height: 100%;
     }
 
-    .skill-card--wide .skill-card-art {
-      flex: 0 0 46%;
-      aspect-ratio: 5 / 3;
-    }
-
-    /* shorter than the drawings' 5:4 (they slice to fill, the middle kept) */
-    .skill-card--tall .skill-card-art {
-      aspect-ratio: 3 / 2;
-    }
-
     @media (prefers-reduced-motion: reduce) {
-      .skill-card { transition: none; }
-      .skills-cards.is-active :is(.skill-card, .skills-tag-tile) { animation: none; }
       .skills-sub-line { transition: none; translate: none; }
-      .skills-tag-list.is-active .skill-pill { animation: none; }
       .skills-tag-tile:hover { animation: none; }
+      .skills-cards.is-active :is(.skill-card, .skills-tag-tile) { animation: none; }
+      .skills-cards .skill-card { transition: none; }
+      .skills-cards .skill-card:hover { translate: none; }
       .skills-tag-marquee { margin-inline: 0; -webkit-mask-image: none; mask-image: none; }
       .skills-tag-track { animation: none; width: auto; }
       .skills-tag-list { flex-wrap: wrap; padding: 0; }
       .skills-tag-list--copy { display: none; }
-      .skill-card:hover { translate: none; }
     }
 
     @media (max-width: 1024px) {
-      .skills-showcase {
-        grid-template-columns: minmax(0, 1fr);
-        gap: 40px;
-        margin-top: 96px;
-      }
+      .skills-showcase { margin-top: 96px; }
+    }
+
+    /* phones: one column, the tab's cards row by row (phoneOrder), every
+       card stretched to it */
+    @media (max-width: 767px) {
+      .skills-cards { display: flex; flex-direction: column; align-items: stretch; gap: 14px; }
+      .skills-col { display: contents; }
+      .skills-cards :is(.skill-card, .skills-tag-tile) { order: var(--order, 0); min-width: 0; }
+      .skills-cards .skills-tag-tile { order: 99; }
+      .skills-cards .skill-card--wide { min-height: 176px; }
+      .skills-tag-tile { flex-direction: column; align-items: stretch; gap: 12px; padding: 16px 20px; }
     }
 
     @media (max-width: 640px) {
       .skills-showcase { margin-top: 72px; }
-      .skills-cards { grid-template-columns: minmax(0, 1fr); gap: 14px; }
-      .skills-col { gap: 14px; }
-      .skills-col--low { padding-top: 0; }
-      /* phones: one column, the tab's cards row by row (phoneOrder). Every
-         card stretches to the column: the grid's align-items: start would
-         size each one to its content instead, so cards came out at uneven
-         widths and a marquee tile grew to its whole track. */
-      .skills-cards { display: flex; flex-direction: column; align-items: stretch; }
-      .skills-col { display: contents; }
-      .skill-card,
-      .skills-tag-tile { order: var(--order, 0); min-width: 0; }
     }
 
     /* Phones: every tab row centred (My Skills, My Design Process; Tech
@@ -12605,7 +12650,7 @@
 
     #chat-header {
       padding: 14px 16px;
-      background: linear-gradient(135deg, rgba(108,99,255,0.2), rgba(255,101,132,0.1));
+      background: linear-gradient(135deg, rgba(108,99,255,0.2), rgba(var(--ai-cyan-rgb), 0.1));
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
@@ -12613,7 +12658,7 @@
     }
     #chat-header-avatar {
       width: 32px; height: 32px; border-radius: 50%;
-      background: var(--grad);
+      background: var(--grad-fill);
       display: flex; align-items: center; justify-content: center;
       font-size: 14px; flex-shrink: 0;
       overflow: hidden;
@@ -12651,7 +12696,7 @@
       border-bottom-left-radius: 4px;
     }
     .chat-msg.user {
-      background: var(--grad);
+      background: var(--grad-fill);
       color: #fff;
       align-self: flex-end;
       border-bottom-right-radius: 4px;
@@ -12721,7 +12766,7 @@
     #chat-send {
       width: 44px; height: 44px;
       border-radius: 8px;
-      background: var(--grad);
+      background: var(--grad-fill);
       border: none;
       cursor: pointer;
       display: flex; align-items: center; justify-content: center;
@@ -13143,9 +13188,9 @@
     }
     /* faint tint mixed into the card's fill: opaque, not see-through */
     :root[data-theme="light"] .tech-level-badge.html-item {
-      background: color-mix(in oklab, rgb(59, 130, 246) 18%, var(--neu-bg)) !important;
+      background: color-mix(in oklab, rgb(2, 132, 199) 18%, var(--neu-bg)) !important;
       border: 1px solid transparent !important;
-      color: #2563EB !important;
+      color: #075985 !important;
     }
     :root[data-theme="light"] .tech-level-badge.js-item {
       background: color-mix(in oklab, rgb(249, 115, 22) 18%, var(--neu-bg)) !important;
@@ -14089,7 +14134,7 @@
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
     }
     :root[data-theme="light"] .btn-glass.btn-grad:active {
-      box-shadow: 0 2px 6px rgba(255, 101, 132, 0.18), inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+      box-shadow: 0 2px 6px rgba(108, 99, 255, 0.18), inset 0 0 0 1px rgba(255, 255, 255, 0.1);
     }
 
     /* ── Design Process, desktop: no container — the cards line up with the

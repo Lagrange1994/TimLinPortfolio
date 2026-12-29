@@ -4,9 +4,7 @@ import { resolve } from 'node:path';
 
 // My Skills and For You share .skills-panels. Below 1024px its implicit auto
 // column grew to the widest content (a marquee track, a wide card's art) and
-// pushed every card past the screen edge; on phones the one-column flex kept
-// the grid's align-items: start, so cards came out at uneven widths and the
-// marquee tile grew to its whole track.
+// pushed every card past the screen edge.
 const css = readFileSync(resolve(__dirname, '../src/styles/portfolio.css'), 'utf8');
 
 describe('skills panels stay inside the screen', () => {
@@ -16,8 +14,8 @@ describe('skills panels stay inside the screen', () => {
   });
 
   it('stretches every phone card to the column', () => {
-    const phone = css.match(/@media \(max-width: 640px\) \{\s*\.skills-showcase \{ margin-top: 72px; \}[\s\S]*?\n {4}\}/)![0];
-    expect(phone).toContain('.skills-cards { display: flex; flex-direction: column; align-items: stretch; }');
-    expect(phone).toMatch(/\.skill-card,\s*\.skills-tag-tile \{ order: var\(--order, 0\); min-width: 0; \}/);
+    const phone = css.match(/@media \(max-width: 767px\) \{\s*\.skills-cards \{[\s\S]*?\n {4}\}/)![0];
+    expect(phone).toMatch(/\.skills-cards \{ display: flex; flex-direction: column; align-items: stretch;/);
+    expect(phone).toMatch(/order: var\(--order, 0\); min-width: 0; \}/);
   });
 });

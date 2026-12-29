@@ -38,15 +38,15 @@ describe('tab type spec', () => {
     expect(css).toContain('--tab-gap-above: 24px;');
     expect(css).toContain('--tab-gap-below: 24px;');
     // My Skills: title → sub (8px, like the other headings), then tabs → line
-    // → tags between two flexible rows, beside the cards
     expect(rule('.skills-h2')).toMatch(/margin-bottom: 8px;/);
     expect(rule('.tech-sub.skills-head-sub')).toMatch(/margin-bottom: var\(--tab-gap-above\);/);
     expect(rule('.process-tabs.skills-tabs')).toMatch(/margin: 0 0 var\(--tab-gap-below\);/);
-    expect(css).toMatch(/\.skills-intro \{\s*display: contents;/);
-    // the cards' top level with the title's, the tabs block centred on them
-    expect(css).toContain('grid-template-rows: auto auto auto 1fr;');
-    expect(css).toMatch(/\.skills-intro > \.skills-chooser \{\s*grid-row: 2 \/ 5;\s*align-self: center;/);
-    expect(css).toMatch(/\.skills-tools \{\s*grid-column: 2;\s*grid-row: 2 \/ 5;/);
+    // My Skills: the cards' top level with the title's, the tabs centred on them
+    expect(css).toMatch(/\.skills-split > \.skills-intro > \.skills-chooser \{ grid-row: 2 \/ 5; align-self: center; \}/);
+    expect(css).toMatch(/\.skills-split > \.skills-tools \{ grid-column: 2; grid-row: 2 \/ 5; \}/);
+    // For You: the heading left, the tabs right on its last lines, the pictures under
+    expect(css).toMatch(/\.fit-showcase > \.skills-intro \{\s*display: grid;\s*grid-template-columns: minmax\(0, 1fr\) 440px;/);
+    expect(css).toMatch(/\.fit-showcase > \.skills-intro > \.skills-chooser \{\s*grid-column: 2;\s*grid-row: 1 \/ 4;\s*align-self: end;/);
     // Design Process: the gap sits above the column, the head centred on it
     expect(rule('.process-dual')).toMatch(/margin-top: var\(--tab-gap-above\);/);
     expect(rule('.process-tabs.process-mode-tabs')).toMatch(/margin: 0 0 var\(--tab-gap-below\);/);

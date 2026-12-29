@@ -160,7 +160,7 @@ describe('About content', () => {
     // fill/border and its gradient glass button
     expect(wall).toContain('className="bento-card card-spotlight sc-card about-cta-card rise-card"');
     expect(wall).toContain(`className="about-more btn-glass btn-grad about-cta-btn" onClick={() => scrollToSectionAligned('contact')}`);
-    expect(css).toMatch(/\.bento-card\.about-cta-card \{\s*background: linear-gradient\(135deg, rgba\(108, 99, 255, 0\.12\), rgba\(255, 101, 132, 0\.06\)\);\s*border-color: rgba\(108, 99, 255, 0\.25\);/);
+    expect(css).toMatch(/\.bento-card\.about-cta-card \{\s*background: linear-gradient\(135deg, rgba\(108, 99, 255, 0\.12\), rgba\(var\(--ai-cyan-rgb\), 0\.06\)\);\s*border-color: rgba\(108, 99, 255, 0\.25\);/);
     // the workflow action is a secondary button: the GitHub / Email glass pill
     expect(css).toMatch(/\.about-action \{[^}]*height: 46px;[^}]*background: var\(--noise-grain\) 0 0 \/ 180px 180px repeat, var\(--glass-bg-premium\);[^}]*color: var\(--text\);/);
     expect(css).toContain(':root[data-theme="light"] .about-action { color: oklch(from rgb(108, 99, 255) .5 .2 h); }');

@@ -21,7 +21,7 @@ export default function BackToTop() {
   }, []);
 
   return (
-    <button ref={ref} id="back-to-top" className="btn-glass btn-grad" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
+    <button ref={ref} id="back-to-top" className="btn-glass" aria-label="Back to top" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
       <i className="fas fa-arrow-up"></i>
     </button>
   );

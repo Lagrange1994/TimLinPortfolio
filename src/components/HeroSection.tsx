@@ -776,7 +776,7 @@ export default function HeroSection() {
           </p>
           <div className="hero-btns hero-btns-seq">
             <button
-              className="btn-glass btn-grad btn-lg"
+              className="btn-glass btn-grad btn-grad--warm btn-lg"
               style={{ borderRadius: '9999px' }}
               data-scroll-to="portfolio"
               onClick={() => scrollToSectionAligned('portfolio')}

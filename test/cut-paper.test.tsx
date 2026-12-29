@@ -46,9 +46,9 @@ afterEach(() => {
 
 describe('cut-paper drawings', () => {
   it('cover every place that shows one', () => {
-    expect(ids).toHaveLength(30);
+    expect(ids).toHaveLength(39);
     const count = (p: string) => ids.filter(i => i.startsWith(p)).length;
-    expect([count('principle-'), count('intro-'), count('skill-'), count('fit-')]).toEqual([3, 6, 9, 12]);
+    expect([count('principle-'), count('intro-'), count('skill-'), count('fit-'), count('domain-')]).toEqual([3, 6, 9, 15, 6]);
     // the drawings with people in them stay as they were
     for (const f of ['process/Align_l_w', 'process/Delivery_w', 'tech/html', 'tech/react_l']) expect(existsSync(resolve(__dirname, `../public/img/${f}.webp`))).toBe(true);
     for (const f of ['SkillsSection', 'OverviewSection', 'TechDemos']) expect(readFileSync(resolve(__dirname, `../src/components/${f}.tsx`), 'utf8')).not.toContain('CutPaper');

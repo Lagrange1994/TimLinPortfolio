@@ -709,7 +709,7 @@ function TechStackSection() {
           single
           variant="tech"
           tabs={[
-            { label: 'HTML / CSS', icon: 'fab fa-html5', color: '#60a5fa', color2: '#3b82f6' },
+            { label: 'HTML / CSS', icon: 'fab fa-html5', color: '#00D4FF', color2: '#0284C7' },
             { label: 'JavaScript', icon: 'fab fa-js', color: '#fb923c', color2: '#f97316' },
             { label: 'React / Vue', icon: 'fab fa-react', color: '#8b7bff', color2: '#6C63FF' },
           ]}

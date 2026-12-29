@@ -169,7 +169,7 @@ describe('Tech Stack satellites', () => {
 
   it('each card shows its own working tools', () => {
     const text = (k: 'html' | 'js' | 'react') => render(<TechSats k={k} />).container.textContent;
-    expect(text('html')).toContain('#2563EB');
+    expect(text('html')).toContain('#0284C7');
     expect(text('html')).toContain('Padding');
     expect(text('js')).toContain('ease-out');
     expect(text('js')).toContain('reveal.js');

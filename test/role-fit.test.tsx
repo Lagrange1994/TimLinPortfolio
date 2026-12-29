@@ -2,12 +2,10 @@ import { describe, it, expect, afterEach } from 'vitest';
 import { readFileSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { render, cleanup, fireEvent } from '@testing-library/react';
-import { DECK_TILTS } from '../src/utils/deckFan';
-import RoleFit, { FIT_ROLES, FIT_WORKS, LOOP_STACK, FIT_COLUMNS, FIT_PHONE_ORDER, findRole, nextRoleIndex } from '../src/components/RoleFit';
+import RoleFit, { DOMAIN_ART, FIT_ROLES, LOOP_STACK, findRole, nextRoleIndex } from '../src/components/RoleFit';
 import { CUT_PAPER } from '../src/components/cutPaperArt';
 import { LangProvider } from '../src/context/LangContext';
 import { translations } from '../src/i18n/translations';
-import { DOMAIN_COVERS } from '../src/data/domainCovers';
 
 const root = resolve(__dirname, '..');
 const cjk = /[一-鿿]/;
@@ -18,22 +16,29 @@ const mount = () => render(<LangProvider><RoleFit /></LangProvider>);
 const shown = (el: Element) => el.querySelector('.fit-cards.is-active')!;
 const descs = (el: Element) => [...shown(el).querySelectorAll('.fit-card .skill-card-desc')].map(n => n.textContent);
 
-describe('For You: proof by role, in My Skills\' layout', () => {
+describe('For You: proof by role, a mosaic of four points', () => {
   afterEach(cleanup);
 
-  it('is My Skills\' showcase: copy and tabs left, two stepped card columns right', () => {
+  it('has the heading and tabs on top, then one mosaic that ends in the hand-over tile', () => {
     const { container } = mount();
     const show = container.querySelector('.skills-showcase.fit-showcase')!;
     expect(show.querySelector('.skills-intro .skills-chooser [role=tablist]')).not.toBeNull();
-    const cols = show.querySelectorAll('.skills-tools .skills-cards.is-active > .skills-col');
-    expect([...cols].map(c => c.className)).toEqual(['skills-col skills-col--low', 'skills-col skills-col--high']);
-    // left: wide then tall; right: tall, wide, then the hand-over tile
-    const shapes = (c: Element) => [...c.children].map(x => x.classList.contains('skill-card--wide') ? 'wide' : x.classList.contains('skill-card--tall') ? 'tall' : x.className);
-    expect(shapes(cols[0])).toEqual(['wide', 'tall']);
-    expect(shapes(cols[1])).toEqual(['tall', 'wide', 'skills-tag-tile fit-next']);
-    expect(FIT_COLUMNS).toEqual([[0, 1], [2, 3]]);
-    expect(FIT_PHONE_ORDER).toEqual([0, 2, 1, 3]);
-    expect((shown(container).querySelectorAll<HTMLElement>('.fit-card')[2]).style.getPropertyValue('--order')).toBe('1');
+    expect([...shown(show).children].map(c => c.className)).toEqual(['fit-mosaic']);
+    expect(shown(show).querySelector('.fit-mosaic')!.lastElementChild!.className).toBe('skills-tag-tile fit-next');
+    const cards = [...shown(show).querySelectorAll<HTMLElement>('.fit-mosaic > .fit-card')];
+    expect(cards.map(c => c.querySelector('.skill-card-name')!.textContent)).toEqual(FIT_ROLES[0].cards.map(c => c.name));
+    expect(cards.map(c => c.style.getPropertyValue('--i'))).toEqual(['0', '1', '2', '3']);
+    // two over a wide one; the fourth at the right with the tile under it
+    expect(css).toMatch(/\.fit-mosaic > \.fit-card \{ grid-column: span 4;/);
+    expect(css).toContain('.fit-mosaic > .fit-card:nth-child(3) { grid-column: 1 / 9; grid-row: 2 / 5; }');
+    expect(css).toContain('.fit-mosaic > .fit-card:nth-child(4) { grid-column: 9 / -1; grid-row: 1 / 3; }');
+    expect(css).toContain('.fit-mosaic > .fit-next { grid-column: 9 / -1; grid-row: 3; }');
+    // low at the left, high at the right: tops step up, and so does the right column's foot
+    expect(css).toContain('.fit-mosaic > .fit-card:nth-child(1) { margin-top: calc(var(--step) * 2); }');
+    expect(css).toContain('.fit-mosaic > .fit-card:nth-child(2) { margin-top: var(--step); }');
+    expect(css).toContain('grid-template-rows: 306px 82px 142px 46px;');
+    // the drawings climb too, but for the ones that already do
+    expect(css).toMatch(/\.pc:not\(\[data-pc="fit-3d"\], \[data-pc="fit-stages"\]\) \{ rotate: -5deg; \}/);
   });
 
   it('four roles of four cards; every card an icon from the subset and a scene', () => {
@@ -45,36 +50,29 @@ describe('For You: proof by role, in My Skills\' layout', () => {
       }
     }
     for (const i of ['ph-check', 'ph-arrow-right', 'ph-map-pin']) expect(icons).toContain(`.ph-bold.${i}:before`);
-    for (const src of FIT_WORKS) expect(existsSync(resolve(root, 'public', src.slice(2))), src).toBe(true);
   });
 
   it('shows cut-paper drawings, and the real thing where there is one', () => {
     const { container, getByRole } = mount();
     const papers = () => [...shown(container).querySelectorAll('.fit-card--paper .fit-art > svg.pc')].map(x => x.getAttribute('data-pc'));
     const scenes = () => [...shown(container).querySelectorAll('.fit-card')].map(c => [...c.classList].find(x => x.startsWith('fit-card--'))!.slice(10));
-    expect(scenes()).toEqual(['counter', 'swap', 'domains', 'paper']);
-    expect(papers()).toEqual(['fit-english']);
-    // Counter rolls 0..5 and stops on the last digit
-    expect([...shown(container).querySelectorAll('.fit-roll b')].map(b => b.textContent)).toEqual(['0', '1', '2', '3', '4', '5']);
-    expect(shown(container).querySelector<HTMLElement>('.fit-roll > span')!.style.getPropertyValue('--roll')).toBe(`${-500 / 6}%`);
-    // the unit sits at the number's bottom right, so the copy doesn't open with it
-    expect(shown(container).querySelector('.fit-counter > .fit-unit')!.textContent).toBe('yr');
-    expect(css).toMatch(/\.fit-unit \{\n {6}grid-area: 1 \/ 2;\n {6}align-self: end;/);
+    expect(scenes()).toEqual(['paper', 'paper', 'domains', 'paper']);
+    expect(papers()).toEqual(['fit-years', 'fit-shipped', 'fit-english']);
+    // the first three are posters: the number is the picture, the words on the card
+    const posters = [...container.querySelectorAll('.fit-poster')];
+    expect(posters.map(p => [...p.classList].at(-1))).toEqual(['fit-poster--years', 'fit-poster--shipped', 'fit-poster--domains']);
+    expect(posters.every(p => shown(container).contains(p))).toBe(true);
+    // Experience: a tear-off calendar of five pages, one a year
+    expect(CUT_PAPER['fit-years'].html.match(/width="190" height="212"/g)).toHaveLength(5);
+    // Shipped: small screens inside the 1 and the 3
+    expect(CUT_PAPER['fit-shipped'].html).toMatch(/<clipPath id="\{u\}n"><path [^>]+\/><path [^>]+\/><\/clipPath>/);
+    expect(shown(container).querySelector('.fit-poster--domains .fit-art > svg.pc')!.getAttribute('data-pc')).toBe('fit-six');
     for (const lang of ['zh', 'en'] as const) expect(FIT_ROLES[0].cards[0].text[lang]).not.toMatch(/^(年|Years)/);
-    // Shipped: Overview's fanned deck, six covers, run in the open role only
-    expect(shown(container).querySelectorAll('.fit-swap .cardswap-card.fit-swap-card img')).toHaveLength(6);
-    expect(FIT_WORKS).toHaveLength(DECK_TILTS.length);
-    expect(css).toMatch(/\.fit-swap \{[^}]*rotate: -8deg;/);
-    fireEvent.click(container.querySelectorAll('.fit-showcase [role=tab]')[1]);
-    expect(container.querySelectorAll('.cardswap-card')).toHaveLength(0);
-    fireEvent.click(container.querySelectorAll('.fit-showcase [role=tab]')[0]);
-    // Service Domains: the six covers, each with its industry, in the page's language
+    // Domains: a street of six buildings, each with its industry, in the page's language
     const domains = [...shown(container).querySelectorAll('.fit-domains > .fit-domain')];
-    expect(domains).toHaveLength(DOMAIN_COVERS.length);
     expect(domains.map(d => d.querySelector('i')!.textContent)).toEqual(translations.zh.about_domain_labels.split('|'));
-    expect(domains.map(d => d.querySelector('img')!.getAttribute('src'))).toEqual(DOMAIN_COVERS.map(d => d.img));
-    expect((domains[2] as HTMLElement).style.getPropertyValue('--k')).toBe('2');
-    expect(css).toContain('animation: fit-domain 9s ease-in-out calc((var(--k) - 6) * 1.5s) infinite both;');
+    expect(domains.map(d => d.querySelector('svg.pc')!.getAttribute('data-pc'))).toEqual([...DOMAIN_ART]);
+    expect([...DOMAIN_ART].sort()).toEqual(Object.keys(CUT_PAPER).filter(id => id.startsWith('domain-')).sort());
     fireEvent.click(getByRole('tab', { name: 'PM' }));
     expect(scenes()).toEqual(['paper', 'paper', 'paper', 'paper']);
     expect(papers()).toEqual(['fit-onsite', 'fit-process', 'fit-focus', 'fit-team']);
@@ -92,7 +90,7 @@ describe('For You: proof by role, in My Skills\' layout', () => {
     expect(scenes()).toEqual(['paper', 'paper', 'paper', 'paper']);
     expect(papers()).toEqual(['fit-quote', 'fit-stages', 'fit-review', 'fit-updates']);
     // every For You drawing is used, once
-    const used = FIT_ROLES.flatMap(r => r.cards.flatMap(c => (c.scene.kind === 'paper' ? [c.scene.id] : [])));
+    const used = FIT_ROLES.flatMap(r => r.cards.flatMap(c => (c.scene.kind === 'paper' ? [c.scene.id] : c.scene.kind === 'domains' ? ['fit-six'] : [])));
     expect([...used].sort()).toEqual(Object.keys(CUT_PAPER).filter(id => id.startsWith('fit-')).sort());
   });
 
@@ -148,6 +146,8 @@ describe('For You: proof by role, in My Skills\' layout', () => {
     expect(next.getAttribute('href')).toBe('#contact');
     expect(next.querySelector('.skills-tag-tile-label')!.textContent).toBe('Next step');
     expect(next.textContent).toContain(translations.zh.fit_next_cta);
+    // the logo's gradient, with its vivid middle stop (no grey in between)
+    expect(css).toContain('linear-gradient(160deg, var(--ai-spectrum-bright), var(--ai-spectrum) 55%, #0284C7)');
   });
 
   it('a card lights up under the mouse, not a finger', () => {
@@ -196,18 +196,14 @@ describe('For You: proof by role, in My Skills\' layout', () => {
   it('sits right before Contact; scenes fit their cards and rest under reduced motion', () => {
     const src = readFileSync(resolve(root, 'src/components/ContactSection.tsx'), 'utf8');
     expect(src).toMatch(/<RoleFit \/>\s*<\/div>\s*<div className="section-wrapper">\s*<section id="contact"/);
-    expect(css).toContain('.fit-showcase { margin-top: 0; }');
-    expect(css).toMatch(/\.skill-card--wide \.skill-card-art\.fit-art \{[^}]*aspect-ratio: auto;[^}]*align-self: stretch;/);
+    expect(css).toContain('.fit-showcase { margin-top: 0; gap: 24px; }');
     expect(css).toMatch(/\.fit-showcase \.faq-tab\.skills-tab \{ flex: 1 1 0; min-width: 0;/);
     expect(css).toMatch(/prefers-reduced-motion: reduce\) \{\s*\.fit-card \*,\s*\.fit-card \*::after \{ animation: none !important; \}/);
     // the roles not shown hold still in their shared cell
     expect(css).toMatch(/\.fit-cards:not\(\.is-active\) :not\(\.pc \*\),[^{]*\{ animation: none !important; \}/);
-    // the number card uses Overview's big stat number
-    expect(css).toMatch(/\.fit-counter \{[^}]*--big: clamp\(4\.5rem, 6\.4vw, 6\.25rem\);/);
-    expect(css).toMatch(/\.fit-roll b,\s*\.fit-counter em \{[^}]*font-family: var\(--font-heading\);[^}]*font-weight: 800;/);
-    // the top-right card sits lower than the left column's tall one
-    expect(css).toContain('.fit-cards .skills-col--high > .skill-card--tall .skill-card-art.fit-art { min-height: 120px; }');
+    // a scene is cut at its panel, not over the caption (phones)
+    expect(css).toMatch(/\n {4}\.skill-card-art \{[^}]*overflow: hidden;/);
     // the old hand-drawn scenes are gone
-    for (const old of ['.fit-fan', '.fit-chain', '.fit-bubbles', '.fit-pulse', '.fit-avatars', '.fit-specs', '.fit-quote ', '.fit-type', '.fit-radar', '.fit-stepper', '.fit-truefocus', '.fit-list', '.fit-decrypt', '.fit-cubes', '.fit-shiny', '.fit-orbit']) expect(css).not.toContain(old);
+    for (const old of ['.fit-fan', '.fit-chain', '.fit-bubbles', '.fit-pulse', '.fit-avatars', '.fit-specs', '.fit-quote ', '.fit-type', '.fit-radar', '.fit-stepper', '.fit-truefocus', '.fit-list', '.fit-decrypt', '.fit-cubes', '.fit-shiny', '.fit-orbit', '.fit-swap', 'fit-domain 9s', '.fit-counter', '.fit-roll']) expect(css).not.toContain(old);
   });
 });

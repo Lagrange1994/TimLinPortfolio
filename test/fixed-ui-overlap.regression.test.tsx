@@ -68,10 +68,18 @@ describe('fixedUiFootprint', () => {
 });
 
 describe('BackToTop', () => {
+  it('is plain, so it never looks like the gradient chat button under it', () => {
+    render(<BackToTop />);
+    const btn = document.getElementById('back-to-top')!;
+    expect(btn.className).not.toContain('btn-grad');
+    expect(btn.getAttribute('aria-label')).toBe('Back to top');
+    expect(read('src/styles/portfolio.css').replace(/\r\n/g, '\n')).toMatch(/#back-to-top,\n {4}#back-to-top:hover \{\n {6}background: var\(--bg-card\);/);
+  });
+
   it('renders the fixed button with the classes its CSS targets', () => {
     render(<BackToTop />);
     const btn = document.getElementById('back-to-top')!;
-    expect(btn.className).toBe('btn-glass btn-grad');
+    expect(btn.className).toBe('btn-glass');
   });
 
   it('shows past 400px of scroll and hides again above it', () => {

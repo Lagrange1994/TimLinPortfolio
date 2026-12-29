@@ -24,7 +24,8 @@ Review this file before any UI change. Update it when design decisions change.
 |---|---|---|---|
 | `--primary` | `#6C63FF` | `#5B4FE0` | 主強調、CTA、連結 |
 | `--secondary` | `#FF6584` | `#E8496B` | 次強調、hover |
-| `--grad` | `#6C63FF → #FF6584` | `#5B4FE0 → #E8496B` | `.btn-grad` 等 |
+| `--grad` | `#B066FF → #7C6CFF → #00D4FF` | `#8A2BE2 → #4A00E0 → #0284C7` | 大標關鍵詞（logo 色，深色版調亮） |
+| `--grad-fill` | `#8A2BE2 → #4A00E0 → #0284C7` | 同 dark | 白字底色：`.btn-grad`、聊天泡泡 |
 | `--grad-logo` | `45deg, #8A2BE2, #4A00E0, #00D4FF` | 同 dark | 名字、role line（`--grad-role` = 此值） |
 | `--grad-logo-mid` | `#4A00E0` | 同 dark | `.hero-h1` 漸層淡入前的實色 |
 | `--line` / `-dim` / `-bdr` | `#06C755` | `#059C48` | LINE 品牌綠 |
@@ -254,7 +255,7 @@ Body / UI（固定 px，依使用次數）：
 
 ### Buttons
 - `.btn-glass` — 玻璃底 `rgba(255,255,255,.05)` + `blur(10px)` + 1px 白邊 + 掃光 `::before`；`min-height: 44px`；14px / 500；hover `translateY(-2px) scale(1.02)`
-- `.btn-glass.btn-grad` — Primary CTA，底為 `--grad` + 粉紅光暈
+- `.btn-glass.btn-grad` — Primary CTA，底為 `--grad-fill` + 紫色光暈
 - Light mode 有獨立覆寫（`.btn-glass:not(.btn-grad)`）
 - 不用 inline style；padding/radius 由 class 控制
 

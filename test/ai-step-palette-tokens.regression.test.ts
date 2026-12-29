@@ -22,11 +22,11 @@ const root = path.resolve(__dirname, '..');
 const stripComments = (css: string) => css.replace(/\/\*[\s\S]*?\*\//g, m => m.replace(/[^\n]/g, ''));
 
 // Lines that legitimately carry these hues as plain values: the token
-// definitions themselves, and the logo gradient family (--grad-logo and the
+// definitions themselves, and the logo gradient family (--grad-logo, --grad and the
 // two hand-written copies of it), which predates this palette and is its
 // own token set.
 const allowed = (line: string) =>
-  /--ai-[a-z-]+-rgb:|--grad-logo|--frame-glow|linear-gradient\(45deg|linear-gradient\(135deg,\s*#8A2BE2/i.test(line);
+  /--ai-[a-z-]+-rgb:|--grad(-logo|-fill)?:|--grad-logo|--frame-glow|linear-gradient\(45deg|linear-gradient\(135deg,\s*#8A2BE2/i.test(line);
 
 describe('How I Use AI step palette is tokenized', () => {
   it('defines a -rgb and a solid token for every step hue', () => {

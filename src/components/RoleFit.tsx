@@ -2,31 +2,26 @@ import { useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
 import { motion } from 'motion/react';
 import { useLang } from '../context/LangContext';
 import { translations, type Lang } from '../i18n/translations';
-import { DOMAIN_COVERS } from '../data/domainCovers';
 import { INDICATOR_SPRING } from '../utils/tabIndicator';
 import { trackPointerSpot } from '../utils/pointerSpot';
-import { DECK_FAN } from '../utils/deckFan';
-import CardSwap, { Card as DeckCard } from './CardSwap';
 import CutPaper from './CutPaper';
 import type { CutPaperId } from './cutPaperArt';
 
-// apple.com's upgrader ("pick the Mac you have now") in My Skills' layout:
-// the copy and the role tabs on the left, the picked role's proof on the
-// right as My Skills' purple cards in two stepped columns (wide, tall | tall,
-// wide), closed by a tile that hands over to Contact. A card shows a
-// cut-paper drawing (CutPaper, the fit-* ones) or, where there is something
-// real to show, that: the years, the shipped works, the industries' covers,
-// this site's stack (Counter, CardSwap and LogoLoop from React Bits,
-// rebuilt in CSS).
+// apple.com's upgrader ("pick the Mac you have now"): the heading and the
+// role tabs on one row, then the picked role's four points as one tight
+// mosaic: two side by side over a wide one, and at the right the fourth with
+// the tile that hands over to Contact under it. A point shows a cut-paper
+// drawing (CutPaper). The Recruiter's first three are posters: the number is
+// the picture (5 years, 13 projects, 6 industries) and the words sit on the
+// card. This site's stack is a LogoLoop (React Bits, rebuilt in CSS).
 type Txt = Record<Lang, string>;
 type Scene =
-  | { kind: 'counter'; to: number; unit: string }
-  | { kind: 'swap' }
   | { kind: 'domains' }
   | { kind: 'loop'; items: { name: string; src: string }[] }
   | { kind: 'paper'; id: CutPaperId };
-export type FitCard = { name: string; icon: string; text: Txt; scene: Scene };
-// cards 0 and 3 are wide (copy beside the scene), 1 and 2 tall (scene under)
+// poster: the words stand on the card itself, without the plate
+export type FitCard = { name: string; icon: string; text: Txt; scene: Scene; poster?: 'years' | 'shipped' | 'domains' };
+// point 2 takes the wide place, 3 the tall one
 export type FitRole = { id: string; label: string; line: Txt; cards: [FitCard, FitCard, FitCard, FitCard] };
 
 // The "This site" card's stack, each with its logo (Simple Icons, as in
@@ -47,9 +42,9 @@ export const FIT_ROLES: FitRole[] = [
     label: 'Recruiter',
     line: { zh: '年資、專案量與產業經驗，一次看完。', en: 'Years, projects and industries at a glance.' },
     cards: [
-      { name: 'Experience', icon: 'ph-clock', scene: { kind: 'counter', to: 5, unit: 'yr' }, text: { zh: 'UI/UX 設計與前端開發經驗', en: 'Across UI/UX design and frontend development' } },
-      { name: 'Shipped', icon: 'ph-rocket-launch', scene: { kind: 'swap' }, text: { zh: '13 個以上上線專案，從後台系統到 3D 互動網頁', en: '13+ projects shipped, from admin systems to 3D interactive web' } },
-      { name: 'Domains', icon: 'ph-squares-four', scene: { kind: 'domains' }, text: { zh: '從公部門到製造業，橫跨不同產業的專案', en: 'Projects across industries, from the public sector to manufacturing' } },
+      { name: 'Experience', icon: 'ph-clock', poster: 'years', scene: { kind: 'paper', id: 'fit-years' }, text: { zh: 'UI/UX 設計與前端開發經驗', en: 'Across UI/UX design and frontend development' } },
+      { name: 'Shipped', icon: 'ph-rocket-launch', poster: 'shipped', scene: { kind: 'paper', id: 'fit-shipped' }, text: { zh: '13 個以上上線專案，從後台系統到 3D 互動網頁', en: '13+ projects shipped, from admin systems to 3D interactive web' } },
+      { name: 'Domains', icon: 'ph-squares-four', poster: 'domains', scene: { kind: 'domains' }, text: { zh: '從公部門到製造業，橫跨不同產業的專案', en: 'Projects across industries, from the public sector to manufacturing' } },
       { name: 'English', icon: 'ph-chat-circle-text', scene: { kind: 'paper', id: 'fit-english' }, text: { zh: '可用英文溝通、寫文件與跨團隊協作', en: 'Works, writes documentation and collaborates in English' } },
     ],
   },
@@ -88,13 +83,9 @@ export const FIT_ROLES: FitRole[] = [
   },
 ];
 
-// the shipped-works fan: six of the portfolio's covers
-export const FIT_WORKS = ['CNC', 'aviation', 'video_analyzation', 'enviroment', 'zoo', 'dam'].map(n => `./img/my_portfolio/${n}.webp`);
-
-// the two columns: left (set lower) wide then tall, right tall then wide
-export const FIT_COLUMNS = [[0, 1], [2, 3]] as const;
-// phones read the columns row by row: 0, 2, 1, 3
-export const FIT_PHONE_ORDER = [0, 2, 1, 3];
+// The Domains street: a building per industry, in the order of
+// about_domain_labels (Overview's Service Domains)
+export const DOMAIN_ART = ['domain-gov', 'domain-health', 'domain-transport', 'domain-finance', 'domain-fun', 'domain-factory'] as const satisfies readonly CutPaperId[];
 
 export const findRole = (id: string) => FIT_ROLES.find(r => r.id === id) ?? FIT_ROLES[0];
 
@@ -104,50 +95,23 @@ export function nextRoleIndex(i: number, key: string, n = FIT_ROLES.length) {
     : key === 'Home' ? 0 : key === 'End' ? n - 1 : -1;
 }
 
-const k = (i: number) => ({ '--k': i } as CSSProperties);
-
-// on: the scene's role is the one shown (a drawing or deck runs only then)
+// on: the scene's role is the one shown (a drawing plays only then)
 function FitScene({ s, lang, on }: { s: Scene; lang: Lang; on: boolean }) {
   switch (s.kind) {
-    case 'counter':
-      return (
-        <span className="fit-counter">
-          <span className="fit-roll">
-            <span style={{ '--roll': `${(-100 * s.to) / (s.to + 1)}%` } as CSSProperties}>
-              {Array.from({ length: s.to + 1 }, (_, i) => <b key={i}>{i}</b>)}
-            </span>
-          </span>
-          <em>+</em>
-          <i className="fit-unit">{s.unit}</i>
-        </span>
-      );
-    case 'swap':
-      // Overview's fanned deck; only in the open role, so a hidden one never runs
-      return (
-        <div className="fit-swap">
-          {on && (
-            <CardSwap width={210} height={140} {...DECK_FAN}>
-              {FIT_WORKS.map(src => (
-                <DeckCard key={src} customClass="fit-swap-card">
-                  <img src={src} alt="" loading="lazy" decoding="async" />
-                </DeckCard>
-              ))}
-            </CardSwap>
-          )}
-        </div>
-      );
     case 'domains': {
-      // the six Service Domains covers, each with its industry, lit in turn
       const labels = translations[lang].about_domain_labels.split('|');
       return (
-        <span className="fit-domains">
-          {DOMAIN_COVERS.map((d, i) => (
-            <span key={d.label} className="fit-domain" style={{ ...k(i), '--label-bg': d.tone } as CSSProperties}>
-              <img src={d.img} alt="" loading="lazy" decoding="async" />
-              <i>{labels[i]}</i>
-            </span>
-          ))}
-        </span>
+        <>
+          <CutPaper id="fit-six" play={on} />
+          <span className="fit-domains">
+            {DOMAIN_ART.map((id, i) => (
+              <span key={id} className="fit-domain" style={{ '--n': i, '--n3': i % 3 } as CSSProperties}>
+                <i>{labels[i]}</i>
+                <CutPaper id={id} play={on} />
+              </span>
+            ))}
+          </span>
+        </>
       );
     }
     case 'loop':
@@ -166,20 +130,21 @@ function FitScene({ s, lang, on }: { s: Scene; lang: Lang; on: boolean }) {
 }
 
 function Card({ card, index, lang, on }: { card: FitCard; index: number; lang: Lang; on: boolean }) {
-  const wide = index === 0 || index === 3;
   return (
     <article
-      className={`skill-card skill-card--${wide ? 'wide' : 'tall'} fit-card fit-card--${card.scene.kind}`}
-      style={{ '--i': index, '--order': FIT_PHONE_ORDER.indexOf(index) } as CSSProperties}
+      className={`skill-card fit-card fit-card--${card.scene.kind}${card.poster ? ` fit-poster fit-poster--${card.poster}` : ''}`}
+      style={{ '--i': index } as CSSProperties}
       onPointerMove={trackPointerSpot}
     >
-      <span className="fit-spot" aria-hidden="true" />
-      <div className="skill-card-text">
-        <span className="skill-card-logo fit-logo" aria-hidden="true"><i className={`ph-bold ${card.icon}`} /></span>
-        <h3 className="skill-card-name">{card.name}</h3>
-        <p className="skill-card-desc">{card.text[lang]}</p>
-      </div>
       <div className="skill-card-art fit-art" aria-hidden="true"><FitScene s={card.scene} lang={lang} on={on} /></div>
+      <span className="fit-spot" aria-hidden="true" />
+      <div className="fit-cap">
+        <span className="skill-card-logo fit-logo" aria-hidden="true"><i className={`ph-bold ${card.icon}`} /></span>
+        <div className="skill-card-text">
+          <h3 className="skill-card-name">{card.name}</h3>
+          <p className="skill-card-desc">{card.text[lang]}</p>
+        </div>
+      </div>
     </article>
   );
 }
@@ -234,9 +199,8 @@ export default function RoleFit() {
           </div>
         </div>
         <div className="skills-tools rise-card">
-          {/* every role's cards in one cell (My Skills' .skills-panels): the
-              area is as tall as the tallest role, so the tabs centred on it
-              hold still; a pick turns is-active on, replaying the entrance */}
+          {/* every role in one cell, so a pick
+              never shifts the page */}
           <div className="skills-panels fit-panels">
             {FIT_ROLES.map(r => {
               const on = r.id === role.id;
@@ -248,22 +212,16 @@ export default function RoleFit() {
                   aria-labelledby={`fit-tab-${r.id}`}
                   aria-hidden={!on}
                   inert={!on}
-                  className={`skills-panel skills-cards fit-cards${on ? ' is-active' : ''}`}
+                  className={`skills-panel fit-cards${on ? ' is-active' : ''}`}
                 >
-                  {FIT_COLUMNS.map((col, c) => (
-                    <div key={c} className={`skills-col skills-col--${c === 0 ? 'low' : 'high'}`}>
-                      {col.map(i => <Card key={i} card={r.cards[i]} index={i} lang={lang} on={on} />)}
-                      {c === 1 && (
-                        <a className="skills-tag-tile fit-next" href="#contact" style={{ '--i': 4, '--order': 4 } as CSSProperties}>
-                          <span className="skills-tag-tile-label">Next step</span>
-                          <span className="fit-next-row">
-                            <span className="fit-next-text">{t.fit_next}</span>
-                            <span className="fit-next-btn">{t.fit_next_cta}<i className="ph-bold ph-arrow-right" aria-hidden="true" /></span>
-                          </span>
-                        </a>
-                      )}
-                    </div>
-                  ))}
+                  <div className="fit-mosaic">
+                    {r.cards.map((c, i) => <Card key={i} card={c} index={i} lang={lang} on={on} />)}
+                    <a className="skills-tag-tile fit-next" href="#contact" style={{ '--i': 4 } as CSSProperties}>
+                      <span className="skills-tag-tile-label">Next step</span>
+                      <span className="fit-next-text">{t.fit_next}</span>
+                      <span className="fit-next-btn">{t.fit_next_cta}<i className="ph-bold ph-arrow-right" aria-hidden="true" /></span>
+                    </a>
+                  </div>
                 </div>
               );
             })}
