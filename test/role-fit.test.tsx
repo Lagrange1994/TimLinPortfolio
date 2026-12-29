@@ -1,9 +1,10 @@
-import { describe, it, expect, afterEach, vi } from 'vitest';
+import { describe, it, expect, afterEach } from 'vitest';
 import { readFileSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { render, cleanup, fireEvent, act } from '@testing-library/react';
+import { render, cleanup, fireEvent } from '@testing-library/react';
 import { DECK_TILTS } from '../src/utils/deckFan';
-import RoleFit, { FIT_ROLES, FIT_WORKS, LOOP_STACK, ORBIT_CORE, FIT_COLUMNS, FIT_PHONE_ORDER, findRole, nextRoleIndex, typedFrame, decryptFrame, reducedMotion } from '../src/components/RoleFit';
+import RoleFit, { FIT_ROLES, FIT_WORKS, LOOP_STACK, ORBIT_CORE, FIT_COLUMNS, FIT_PHONE_ORDER, findRole, nextRoleIndex } from '../src/components/RoleFit';
+import { CUT_PAPER } from '../src/components/cutPaperArt';
 import { LangProvider } from '../src/context/LangContext';
 import { translations } from '../src/i18n/translations';
 import { DOMAIN_COVERS } from '../src/data/domainCovers';
@@ -47,10 +48,12 @@ describe('For You: proof by role, in My Skills\' layout', () => {
     for (const src of FIT_WORKS) expect(existsSync(resolve(root, 'public', src.slice(2))), src).toBe(true);
   });
 
-  it('renders each role\'s React Bits scenes', () => {
+  it('shows cut-paper drawings, and the real thing where there is one', () => {
     const { container, getByRole } = mount();
+    const papers = () => [...shown(container).querySelectorAll('.fit-card--paper .fit-art > svg.pc')].map(x => x.getAttribute('data-pc'));
     const scenes = () => [...shown(container).querySelectorAll('.fit-card')].map(c => [...c.classList].find(x => x.startsWith('fit-card--'))!.slice(10));
-    expect(scenes()).toEqual(['counter', 'swap', 'domains', 'type']);
+    expect(scenes()).toEqual(['counter', 'swap', 'domains', 'paper']);
+    expect(papers()).toEqual(['fit-english']);
     // Counter rolls 0..5 and stops on the last digit
     expect([...shown(container).querySelectorAll('.fit-roll b')].map(b => b.textContent)).toEqual(['0', '1', '2', '3', '4', '5']);
     expect(shown(container).querySelector<HTMLElement>('.fit-roll > span')!.style.getPropertyValue('--roll')).toBe(`${-500 / 6}%`);
@@ -72,14 +75,9 @@ describe('For You: proof by role, in My Skills\' layout', () => {
     expect(domains.map(d => d.querySelector('img')!.getAttribute('src'))).toEqual(DOMAIN_COVERS.map(d => d.img));
     expect((domains[2] as HTMLElement).style.getPropertyValue('--k')).toBe('2');
     expect(css).toContain('animation: fit-domain 9s ease-in-out calc((var(--k) - 6) * 1.5s) infinite both;');
-    expect(shown(container).querySelector('.fit-type-tag')!.textContent).toBe('EN');
     fireEvent.click(getByRole('tab', { name: 'PM' }));
-    expect(scenes()).toEqual(['radar', 'stepper', 'focus', 'orbit']);
-    expect(shown(container).querySelectorAll('.fit-stepper li')).toHaveLength(4);
-    // TrueFocus over five icons, no words
-    expect([...shown(container).querySelectorAll('.fit-truefocus > b > i')].map(i => i.className)).toEqual(['ph-bold ph-magnifying-glass', 'ph-bold ph-map-pin', 'ph-bold ph-star', 'ph-bold ph-chat-circle-text', 'ph-bold ph-phone']);
-    expect(shown(container).querySelector('.fit-truefocus')!.textContent).toBe('');
-    expect(css).toContain('animation-delay: calc((var(--k) - 5) * 1.2s);');
+    expect(scenes()).toEqual(['paper', 'paper', 'paper', 'orbit']);
+    expect(papers()).toEqual(['fit-onsite', 'fit-process', 'fit-focus']);
     expect(shown(container).querySelectorAll('.fit-orbit-ring b')).toHaveLength(4);
     // my photo in the middle, on white; the user glyph for each teammate, no letters
     expect(ORBIT_CORE).toBe('./img/about_me.webp');
@@ -89,13 +87,12 @@ describe('For You: proof by role, in My Skills\' layout', () => {
     // a head and a shoulder line
     expect(team.map(x => [x.querySelectorAll('circle').length, x.querySelectorAll('path').length])).toEqual(Array(4).fill([1, 1]));
     expect(css).toContain('.fit-orbit-core { overflow: hidden; background: #fff;');
-    // the photo zoomed on the head, centred; the teammates on light tints
+    // the photo zoomed on the head, centred
     expect(css).toMatch(/\.fit-orbit-core img \{[^}]*transform: scale\(1\.75\);\n {6}transform-origin: 46% 4%;/);
-    expect(css).toMatch(/\.fit-orbit-ring b \{[^}]*--hue: calc\(225 \+ var\(--k\) \* 13\);[^}]*background: hsl\(var\(--hue\) 100% 89%\);/);
     expect(shown(container).querySelector('.fit-orbit')!.textContent).toBe('');
     fireEvent.click(getByRole('tab', { name: 'Engineer' }));
-    expect(scenes()).toEqual(['list', 'decrypt', 'loop', 'cubes']);
-    expect(shown(container).querySelector('.fit-list--spec b')!.textContent).toBe('1');
+    expect(scenes()).toEqual(['paper', 'paper', 'loop', 'paper']);
+    expect(papers()).toEqual(['fit-handoff', 'fit-frontend', 'fit-3d']);
     // LogoLoop: two rows, each its items twice for the seamless run
     expect([...shown(container).querySelectorAll('.fit-loop-track')].map(t => t.children.length)).toEqual([12, 12]);
     // every item carries its logo, beside the name
@@ -103,66 +100,18 @@ describe('For You: proof by role, in My Skills\' layout', () => {
     expect(pills.every(b => b.firstElementChild?.tagName === 'IMG' && b.querySelector('img')!.getAttribute('alt') === '')).toBe(true);
     expect(pills.slice(0, 6).map(b => b.textContent)).toEqual(LOOP_STACK.map(x => x.name));
     for (const x of LOOP_STACK) expect(x.src.startsWith('https://cdn.simpleicons.org/') || existsSync(resolve(root, 'public', x.src.slice(2))), x.name).toBe(true);
-    expect(shown(container).querySelectorAll('.fit-cubes i')).toHaveLength(16);
     fireEvent.click(getByRole('tab', { name: 'Client' }));
-    expect(scenes()).toEqual(['shiny', 'stepper', 'list', 'list']);
-    // a mock's words follow the page language
-    expect([...shown(container).querySelectorAll('.fit-list--check li')].map(l => l.textContent)).toEqual(['範圍', '金流', '合規']);
-    expect(shown(container).querySelector('.fit-list--check .ph-check')).not.toBeNull();
-    expect(shown(container).querySelector('.fit-list--line b')!.textContent).toBe('L');
-    expect(shown(container).querySelector('.fit-shiny-title')!.textContent).toBe('報價單');
+    expect(scenes()).toEqual(['paper', 'paper', 'paper', 'paper']);
+    expect(papers()).toEqual(['fit-quote', 'fit-stages', 'fit-review', 'fit-updates']);
+    // every For You drawing is used, once
+    const used = FIT_ROLES.flatMap(r => r.cards.flatMap(c => (c.scene.kind === 'paper' ? [c.scene.id] : [])));
+    expect([...used].sort()).toEqual(Object.keys(CUT_PAPER).filter(id => id.startsWith('fit-')).sort());
   });
 
-  it('TextType and DecryptedText run on a ticker and stop on unmount', () => {
-    vi.useFakeTimers();
-    try {
-      const { container, getByRole, unmount } = mount();
-      const bubble = () => shown(container).querySelector('.fit-type-live')!.textContent;
-      expect(bubble()).toBe('');
-      // only the shown role runs: Recruiter's TextType and its deck
-      expect(vi.getTimerCount()).toBe(2);
-      act(() => { vi.advanceTimersByTime(70 * 4); });
-      expect(bubble()).toBe('Sure');
-      fireEvent.click(getByRole('tab', { name: 'Engineer' }));
-      act(() => { vi.advanceTimersByTime(70 * 69); });
-      const line = shown(container).querySelector('.fit-decrypt code span')!;
-      expect(line.querySelector('.d')!.textContent).toBe('const ui = <Card />;');
-      expect(line.querySelector('.x')!.textContent).toBe('');
-      unmount();
-      expect(vi.getTimerCount()).toBe(0);
-    } finally {
-      vi.useRealTimers();
-    }
-  });
-
-  it('under reduced motion the texts show finished and no ticker starts', () => {
-    const mm = window.matchMedia;
-    window.matchMedia = ((q: string) => ({ matches: q.includes('reduce'), addEventListener() {}, removeEventListener() {} })) as unknown as typeof window.matchMedia;
-    vi.useFakeTimers();
-    try {
-      expect(reducedMotion()).toBe(true);
-      const { container, getByRole } = mount();
-      expect(shown(container).querySelector('.fit-type-live')!.textContent).toBe('Sure, I will write the spec in English and share it today.');
-      fireEvent.click(getByRole('tab', { name: 'Engineer' }));
-      expect(shown(container).querySelector('.fit-decrypt .x')!.textContent).toBe('');
-      expect(vi.getTimerCount()).toBe(0);
-    } finally {
-      vi.useRealTimers();
-      window.matchMedia = mm;
-    }
-  });
-
-  it('typedFrame types then holds; decryptFrame resolves line by line', () => {
-    expect(typedFrame('abc', 0)).toBe('');
-    expect(typedFrame('abc', 2)).toBe('ab');
-    expect(typedFrame('abc', 10, 30)).toBe('abc');
-    expect(typedFrame('abc', 33, 30)).toBe('');
-    const zero = () => 0;
-    expect(decryptFrame('ab cd', 0, 0, zero)).toEqual({ done: '', noise: '!! !!' });
-    expect(decryptFrame('ab cd', 26, 0, zero)).toEqual({ done: 'ab cd', noise: '' });
-    // the second line starts later than the first
-    expect(decryptFrame('ab cd', 6, 1, zero).done).toBe('');
-    expect(decryptFrame('ab cd', 100, 1, zero).done).toBe('ab cd');
+  it('a drawing fills its flat panel, and coming back to a tab does not replay it', () => {
+    expect(css).toMatch(/\.skill-card-art\.fit-art \{[^}]*background: var\(--pc-g\);/);
+    expect(css).toContain('.fit-art > .pc { position: absolute; inset: 0; }');
+    expect(css).toContain('.fit-cards:not(.is-active) :not(.pc *),');
   });
 
   it('a tab swaps the cards and the line under the tabs; the panel follows it', () => {
@@ -252,11 +201,6 @@ describe('For You: proof by role, in My Skills\' layout', () => {
     const copy = [
       translations.zh.fit_sub, translations.zh.fit_next, translations.zh.fit_next_cta,
       ...FIT_ROLES.flatMap(r => [r.line.zh, ...r.cards.map(c => c.text.zh)]),
-      ...FIT_ROLES.flatMap(r => r.cards.flatMap(c => {
-        const s = c.scene;
-        if (s.kind === 'list' || s.kind === 'shiny') return [...s.rows.map(x => x.zh), ...(s.kind === 'shiny' ? [s.title.zh] : [])];
-        return [];
-      })),
     ].join('');
     expect([...copy].filter(c => cjk.test(c) && !have.has(c))).toEqual([]);
   });
@@ -269,13 +213,13 @@ describe('For You: proof by role, in My Skills\' layout', () => {
     expect(css).toMatch(/\.fit-showcase \.faq-tab\.skills-tab \{ flex: 1 1 0; min-width: 0;/);
     expect(css).toMatch(/prefers-reduced-motion: reduce\) \{\s*\.fit-card \*,\s*\.fit-card \*::after \{ animation: none !important; \}/);
     // the roles not shown hold still in their shared cell
-    expect(css).toMatch(/\.fit-cards:not\(\.is-active\) \*,[^{]*\{ animation: none !important; \}/);
+    expect(css).toMatch(/\.fit-cards:not\(\.is-active\) :not\(\.pc \*\),[^{]*\{ animation: none !important; \}/);
     // the number card uses Overview's big stat number
     expect(css).toMatch(/\.fit-counter \{[^}]*--big: clamp\(4\.5rem, 6\.4vw, 6\.25rem\);/);
     expect(css).toMatch(/\.fit-roll b,\s*\.fit-counter em \{[^}]*font-family: var\(--font-heading\);[^}]*font-weight: 800;/);
     // the top-right card sits lower than the left column's tall one
     expect(css).toContain('.fit-cards .skills-col--high > .skill-card--tall .skill-card-art.fit-art { min-height: 120px; }');
     // the old hand-drawn scenes are gone
-    for (const old of ['.fit-fan', '.fit-chain', '.fit-bubbles', '.fit-pulse', '.fit-avatars', '.fit-specs', '.fit-quote ']) expect(css).not.toContain(old);
+    for (const old of ['.fit-fan', '.fit-chain', '.fit-bubbles', '.fit-pulse', '.fit-avatars', '.fit-specs', '.fit-quote ', '.fit-type', '.fit-radar', '.fit-stepper', '.fit-truefocus', '.fit-list', '.fit-decrypt', '.fit-cubes', '.fit-shiny']) expect(css).not.toContain(old);
   });
 });

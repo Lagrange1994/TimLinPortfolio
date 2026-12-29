@@ -33,12 +33,6 @@ describe('brand gradients keep their vivid middle stop', () => {
     expect(read('src/components/ChapterProgress.tsx')).toContain('<stop offset="50%" className="cp-ring-m" />');
   });
 
-  it('inline scene CTA bars use the three-stop brand gradient', () => {
-    for (const f of ['src/components/principleScenes.ts', 'src/components/introScenes.ts']) {
-      expect(read(f)).not.toContain('#6c63ff, #ff6584)');
-    }
-  });
-
   it('project 05 hero title passes through warm yellow, not mustard', () => {
     expect(read('src/projects/project_05.jsx')).toContain("'linear-gradient(to right, #86C232, #E3C24A, #FF9671)'");
   });
@@ -47,13 +41,6 @@ describe('brand gradients keep their vivid middle stop', () => {
 // Complementary (or near-complementary) pairs: without the extra stops the
 // sRGB midpoint is a grey-brown/grey-mauve with ~20-40% of the ends' chroma.
 describe('near-complementary illustration gradients route along the hue wheel', () => {
-  it('Lightroom photo sky goes blue → violet → rose → orange', () => {
-    const tsx = read('src/components/SkillShowcase.tsx').replace(/\r\n/g, '\n');
-    const grad = tsx.match(/<linearGradient id="skills-lr-photo"[\s\S]*?<\/linearGradient>/)?.[0] ?? '';
-    const stops = [...grad.matchAll(/stopColor="(#[0-9a-f]+)"/gi)].map(m => m[1]);
-    expect(stops).toEqual(['#2a6f97', '#8a6fc0', '#e88a9a', '#f4a261']);
-  });
-
   it('MCP avatar and trail B pass through lavender between pink and sky', () => {
     const tsx = read('src/components/FigmaMcpShowcase.tsx').replace(/\r\n/g, '\n');
     expect(tsx).toContain('linear-gradient(135deg, var(--secondary), #B58BFF 50%, #38bdf8)');

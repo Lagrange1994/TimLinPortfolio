@@ -356,17 +356,8 @@ describe('About content', () => {
     // no notch prop on the principle cards
     const card = tsx.slice(tsx.indexOf('{PRINCIPLES.map(n => {'), tsx.indexOf('</NotchCard>', tsx.indexOf('{PRINCIPLES.map(n => {')));
     expect(card).not.toContain('notch=');
-    // a scene per principle (see principle-art.test.ts for the scenes)
-    expect(card).toContain("{n === 1 ? <PrincipleArtContext modes={t.about_principle1_scenes.split('|')} reach={t.about_principle1_reach.split('|')} />");
-    expect(card).toContain(": n === 2 ? <PrincipleArtSubtract />");
-    expect(card).toContain(": <PrincipleArtRules states={t.about_principle3_states.split('|')} steps={t.about_principle3_steps.split('|')} />}");
-    for (const lang of ['zh', 'en'] as const) {
-      const t = translations[lang];
-      expect(t.about_principle1_scenes.split('|')).toHaveLength(3);
-      expect(t.about_principle1_reach.split('|')).toHaveLength(3);
-      expect(t.about_principle3_states.split('|')).toHaveLength(2);
-      expect(t.about_principle3_steps.split('|')).toHaveLength(3);
-    }
+    // a picture per principle (see principle-art.test.ts)
+    expect(card).toContain("<PrincipleArt n={n} active={tab === 'principles'} />");
     // a NotchCard without a notch: no notch class, outline or tags
     expect(notchTsx).toContain("className={`${className} about-notch-card${hasNotch ? ' has-notch' : ''}`}");
     expect(notchTsx).toContain('{hasNotch && <div ref={tags}');
@@ -419,8 +410,6 @@ describe('English layout copy', () => {
     expect(contact).toContain('<div className="line-id">{t.line_id_label} <span>@072fubpj</span></div>');
     expect(translations.zh.line_id_label).toBe('官方帳號');
     expect(translations.en.line_id_label).toBe('Official account');
-    // the reach key: short words, clear of the phone beside it
-    for (const w of translations.en.about_principle1_reach.split('|')) expect(w.length).toBeLessThanOrEqual(5);
   });
 });
 

@@ -3,8 +3,8 @@ import { motion } from 'motion/react';
 import { useLang } from '../context/LangContext';
 import { INDICATOR_SPRING } from '../utils/tabIndicator';
 import NotchCard from './NotchCard';
-import { PrincipleArtContext, PrincipleArtRules, PrincipleArtSubtract } from './PrincipleArt';
-import { IntroArtSystems, IntroArtVisuals } from './IntroArt';
+import PrincipleArt from './PrincipleArt';
+import IntroArt from './IntroArt';
 import { useSwipeDots } from '../utils/useSwipeDots';
 
 // The portfolio projects behind each intro card's claims, in the order of
@@ -187,10 +187,8 @@ export default function AboutSection() {
                   <span className="card-glass-highlight" aria-hidden="true" />
                   <div className="bento-label">{t[`${key}_title`]}</div>
                   <p className="bento-text">{t[`${key}_text`]}</p>
-                  {/* the principle as a scene, across the card's lower half */}
-                  {n === 1 ? <PrincipleArtContext modes={t.about_principle1_scenes.split('|')} reach={t.about_principle1_reach.split('|')} />
-                    : n === 2 ? <PrincipleArtSubtract />
-                    : <PrincipleArtRules states={t.about_principle3_states.split('|')} steps={t.about_principle3_steps.split('|')} />}
+                  {/* the principle as a picture, across the card's lower half */}
+                  <PrincipleArt n={n} active={tab === 'principles'} />
                 </NotchCard>
               );
             })}
@@ -210,10 +208,10 @@ export default function AboutSection() {
             notch={proofTags(t.about_tags_systems, SYSTEMS_LINKS)}
           >
             <span className="card-glass-highlight" aria-hidden="true" />
-            {/* the scene on the left, one scene per line of the copy */}
+            {/* the pictures on the left, one per line of the copy */}
             <div className="about-intro-body">
               <div className="about-intro-row">
-                <IntroArtSystems layers={t.about_intro1_layers.split('|')} />
+                <IntroArt card="systems" active={tab === 'intro'} />
                 <div className="about-intro-copy">
                   <div className="bento-label">{t.about_intro1_label}</div>
                   <p className="bento-text bento-points" dangerouslySetInnerHTML={{ __html: t.about_intro1_short }} />
@@ -231,7 +229,7 @@ export default function AboutSection() {
             <span className="card-glass-highlight" aria-hidden="true" />
             <div className="about-intro-body">
               <div className="about-intro-row">
-                <IntroArtVisuals layers={t.about_intro2_layers.split('|')} />
+                <IntroArt card="visuals" active={tab === 'intro'} />
                 <div className="about-intro-copy">
                   <div className="bento-label">{t.about_intro2_label}</div>
                   <p className="bento-text bento-points" dangerouslySetInnerHTML={{ __html: t.about_intro2_short }} />

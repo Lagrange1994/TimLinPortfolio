@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
+import { useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import { motion } from 'motion/react';
 import { useLang } from '../context/LangContext';
 import { translations, type Lang } from '../i18n/translations';
@@ -7,31 +7,25 @@ import { INDICATOR_SPRING } from '../utils/tabIndicator';
 import { trackPointerSpot } from '../utils/pointerSpot';
 import { DECK_FAN } from '../utils/deckFan';
 import CardSwap, { Card as DeckCard } from './CardSwap';
+import CutPaper from './CutPaper';
+import type { CutPaperId } from './cutPaperArt';
 
 // apple.com's upgrader ("pick the Mac you have now") in My Skills' layout:
 // the copy and the role tabs on the left, the picked role's proof on the
 // right as My Skills' purple cards in two stepped columns (wide, tall | tall,
-// wide), closed by a tile that hands over to Contact. Every card carries a
-// small live scene modelled on a React Bits component (Counter, CardSwap,
-// Service Domains' covers, TextType, Radar, Stepper, TrueFocus, OrbitImages,
-// AnimatedList, DecryptedText, LogoLoop, Cubes, ShinyText), rebuilt in CSS
-// plus two small tickers; icons come from the self-hosted subset.
+// wide), closed by a tile that hands over to Contact. A card shows a
+// cut-paper drawing (CutPaper, the fit-* ones) or, where there is something
+// real to show, that: the years, the shipped works, the industries' covers,
+// my photo, this site's stack (Counter, CardSwap, OrbitImages and LogoLoop
+// from React Bits, rebuilt in CSS).
 type Txt = Record<Lang, string>;
-export type ListMark = 'spec' | 'check' | 'line';
 type Scene =
   | { kind: 'counter'; to: number; unit: string }
   | { kind: 'swap' }
   | { kind: 'domains' }
-  | { kind: 'type'; tag: string; text: string }
-  | { kind: 'radar' }
-  | { kind: 'stepper'; steps: string[] }
-  | { kind: 'focus'; icons: string[] }
   | { kind: 'orbit'; team: number }
-  | { kind: 'list'; mark: ListMark; rows: Txt[] }
-  | { kind: 'decrypt'; lines: string[] }
   | { kind: 'loop'; items: { name: string; src: string }[] }
-  | { kind: 'cubes' }
-  | { kind: 'shiny'; title: Txt; rows: Txt[] };
+  | { kind: 'paper'; id: CutPaperId };
 export type FitCard = { name: string; icon: string; text: Txt; scene: Scene };
 // cards 0 and 3 are wide (copy beside the scene), 1 and 2 tall (scene under)
 export type FitRole = { id: string; label: string; line: Txt; cards: [FitCard, FitCard, FitCard, FitCard] };
@@ -67,7 +61,7 @@ export const FIT_ROLES: FitRole[] = [
       { name: 'Experience', icon: 'ph-clock', scene: { kind: 'counter', to: 5, unit: 'yr' }, text: { zh: 'UI/UX 設計與前端開發經驗', en: 'Across UI/UX design and frontend development' } },
       { name: 'Shipped', icon: 'ph-rocket-launch', scene: { kind: 'swap' }, text: { zh: '13 個以上上線專案，從後台系統到 3D 互動網頁', en: '13+ projects shipped, from admin systems to 3D interactive web' } },
       { name: 'Domains', icon: 'ph-squares-four', scene: { kind: 'domains' }, text: { zh: '從公部門到製造業，橫跨不同產業的專案', en: 'Projects across industries, from the public sector to manufacturing' } },
-      { name: 'English', icon: 'ph-chat-circle-text', scene: { kind: 'type', tag: 'EN', text: 'Sure, I will write the spec in English and share it today.' }, text: { zh: '可用英文溝通、寫文件與跨團隊協作', en: 'Works, writes documentation and collaborates in English' } },
+      { name: 'English', icon: 'ph-chat-circle-text', scene: { kind: 'paper', id: 'fit-english' }, text: { zh: '可用英文溝通、寫文件與跨團隊協作', en: 'Works, writes documentation and collaborates in English' } },
     ],
   },
   {
@@ -75,9 +69,9 @@ export const FIT_ROLES: FitRole[] = [
     label: 'PM',
     line: { zh: '從現場研究到資訊架構，我怎麼把需求理清楚。', en: 'From field research to information architecture: how I untangle needs.' },
     cards: [
-      { name: 'On site', icon: 'ph-map-pin', scene: { kind: 'radar' }, text: { zh: '到現場場勘，訪談第一線使用者', en: 'On site, observing and interviewing frontline users' } },
-      { name: 'Process', icon: 'ph-flow-arrow', scene: { kind: 'stepper', steps: ['Interview', 'Log', 'IA', 'Hi-fi'] }, text: { zh: '從現場訪談到高保真稿，先理清楚再畫', en: 'From on-site interviews to hi-fi, untangled before any pixels' } },
-      { name: 'Focus', icon: 'ph-cursor-click', scene: { kind: 'focus', icons: ['ph-magnifying-glass', 'ph-map-pin', 'ph-star', 'ph-chat-circle-text', 'ph-phone'] }, text: { zh: '先拿掉不是核心的功能，每個畫面只留一個主要動作', en: 'Cuts what is not core; one main action per screen' } },
+      { name: 'On site', icon: 'ph-map-pin', scene: { kind: 'paper', id: 'fit-onsite' }, text: { zh: '到現場場勘，訪談第一線使用者', en: 'On site, observing and interviewing frontline users' } },
+      { name: 'Process', icon: 'ph-flow-arrow', scene: { kind: 'paper', id: 'fit-process' }, text: { zh: '從現場訪談到高保真稿，先理清楚再畫', en: 'From on-site interviews to hi-fi, untangled before any pixels' } },
+      { name: 'Focus', icon: 'ph-cursor-click', scene: { kind: 'paper', id: 'fit-focus' }, text: { zh: '先拿掉不是核心的功能，每個畫面只留一個主要動作', en: 'Cuts what is not core; one main action per screen' } },
       { name: 'Team', icon: 'ph-users-three', scene: { kind: 'orbit', team: 4 }, text: { zh: '帶領過設計團隊，與 PM 和工程師一起協作', en: 'Has led design teams, working closely with PMs and engineers' } },
     ],
   },
@@ -86,10 +80,10 @@ export const FIT_ROLES: FitRole[] = [
     label: 'Engineer',
     line: { zh: '規格、交付與前端實作，我能直接和你對齊。', en: 'Specs, handoff and frontend work, aligned with you directly.' },
     cards: [
-      { name: 'Handoff', icon: 'ph-clipboard-text', scene: { kind: 'list', mark: 'spec', rows: ['16px', '#6C63FF', 'Auto layout', 'API'].map(x => ({ zh: x, en: x })) }, text: { zh: '定地圖與即時資料規格，交付前先對齊', en: 'Specs maps and live data, aligned before handoff' } },
-      { name: 'Frontend', icon: 'ph-browsers', scene: { kind: 'decrypt', lines: ['const ui = <Card />;', 'display: grid;', 'gsap.to(card, { y: 0 });'] }, text: { zh: '能看懂並修改 HTML / CSS 與 React / Vue', en: 'Reads and edits HTML / CSS and React / Vue' } },
+      { name: 'Handoff', icon: 'ph-clipboard-text', scene: { kind: 'paper', id: 'fit-handoff' }, text: { zh: '定地圖與即時資料規格，交付前先對齊', en: 'Specs maps and live data, aligned before handoff' } },
+      { name: 'Frontend', icon: 'ph-browsers', scene: { kind: 'paper', id: 'fit-frontend' }, text: { zh: '能看懂並修改 HTML / CSS 與 React / Vue', en: 'Reads and edits HTML / CSS and React / Vue' } },
       { name: 'This site', icon: 'ph-sparkle', scene: { kind: 'loop', items: LOOP_STACK }, text: { zh: '你正在看的這個網站，是我親手做的', en: 'The site you are looking at is my own work' } },
-      { name: '3D', icon: 'ph-cube', scene: { kind: 'cubes' }, text: { zh: 'Blender、Spline 建模，Three.js 與 GSAP 上線', en: 'Models in Blender and Spline, ships with Three.js and GSAP' } },
+      { name: '3D', icon: 'ph-cube', scene: { kind: 'paper', id: 'fit-3d' }, text: { zh: 'Blender、Spline 建模，Three.js 與 GSAP 上線', en: 'Models in Blender and Spline, ships with Three.js and GSAP' } },
     ],
   },
   {
@@ -97,10 +91,10 @@ export const FIT_ROLES: FitRole[] = [
     label: 'Client',
     line: { zh: '從報價到交付，合作的每一步都說清楚。', en: 'From quote to delivery, every step made clear.' },
     cards: [
-      { name: 'Quote', icon: 'ph-file-text', scene: { kind: 'shiny', title: { zh: '報價單', en: 'Quote' }, rows: [{ zh: '範圍', en: 'Scope' }, { zh: '時程', en: 'Timeline' }, { zh: '費用', en: 'Fee' }] }, text: { zh: '開工前先報價，範圍寫清楚', en: 'A written quote with a clear scope before work starts' } },
-      { name: 'Process', icon: 'ph-flow-arrow', scene: { kind: 'stepper', steps: ['Discovery', 'Proposal', 'Wireframe', 'Design', 'Deliver'] }, text: { zh: '5 個階段，確認方向後才進入設計', en: 'Five stages; design starts once the direction is agreed' } },
-      { name: 'Review', icon: 'ph-shield-check', scene: { kind: 'list', mark: 'check', rows: [{ zh: '範圍', en: 'Scope' }, { zh: '金流', en: 'Payments' }, { zh: '合規', en: 'Compliance' }] }, text: { zh: '高風險金流需求，報價前先做合規審查', en: 'High-risk payment work gets a compliance review before a quote' } },
-      { name: 'Updates', icon: 'ph-chat-circle-text', scene: { kind: 'list', mark: 'line', rows: [{ zh: '設計稿已更新', en: 'Designs updated' }, { zh: '第一階段完成', en: 'Stage one done' }, { zh: '明天交付', en: 'Delivery tomorrow' }] }, text: { zh: 'LINE 或 Email，重大進度主動通知', en: 'LINE or email, with major progress reported proactively' } },
+      { name: 'Quote', icon: 'ph-file-text', scene: { kind: 'paper', id: 'fit-quote' }, text: { zh: '開工前先報價，範圍寫清楚', en: 'A written quote with a clear scope before work starts' } },
+      { name: 'Process', icon: 'ph-flow-arrow', scene: { kind: 'paper', id: 'fit-stages' }, text: { zh: '5 個階段，確認方向後才進入設計', en: 'Five stages; design starts once the direction is agreed' } },
+      { name: 'Review', icon: 'ph-shield-check', scene: { kind: 'paper', id: 'fit-review' }, text: { zh: '高風險金流需求，報價前先做合規審查', en: 'High-risk payment work gets a compliance review before a quote' } },
+      { name: 'Updates', icon: 'ph-chat-circle-text', scene: { kind: 'paper', id: 'fit-updates' }, text: { zh: 'LINE 或 Email，重大進度主動通知', en: 'LINE or email, with major progress reported proactively' } },
     ],
   },
 ];
@@ -123,73 +117,7 @@ export function nextRoleIndex(i: number, key: string, n = FIT_ROLES.length) {
 
 const k = (i: number) => ({ '--k': i } as CSSProperties);
 
-// TextType: the text typed out, then held for `hold` ticks before it restarts
-export function typedFrame(text: string, tick: number, hold = 30) {
-  return text.slice(0, Math.min(tick % (text.length + hold), text.length));
-}
-
-const GLYPHS = '!<>-_/[]{}=+*^?#01';
-// DecryptedText: line i resolves left to right over `span` ticks, starting
-// `lag` ticks after the line above; what is not resolved yet is noise
-export function decryptFrame(line: string, phase: number, i: number, rand: () => number = Math.random, span = 26, lag = 6) {
-  const shown = Math.max(0, Math.min(line.length, Math.floor(((phase - i * lag) * line.length) / span)));
-  const noise = [...line.slice(shown)].map(ch => (ch === ' ' ? ' ' : GLYPHS[Math.floor(rand() * GLYPHS.length)])).join('');
-  return { done: line.slice(0, shown), noise };
-}
-
-export const reducedMotion = () =>
-  typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-
-// a tick count while mounted; null under reduced motion (the scene then
-// shows its finished state and nothing runs)
-export function useTicker(ms: number, on = true) {
-  const [tick, setTick] = useState<number | null>(() => (reducedMotion() ? null : 0));
-  useEffect(() => {
-    if (!on || reducedMotion()) return;
-    const id = window.setInterval(() => setTick(t => (t ?? 0) + 1), ms);
-    return () => window.clearInterval(id);
-  }, [ms, on]);
-  return tick;
-}
-
-function TypeScene({ tag, text, on }: { tag: string; text: string; on: boolean }) {
-  const tick = useTicker(70, on);
-  return (
-    <span className="fit-type">
-      <b className="fit-type-tag">{tag}</b>
-      {/* the whole sentence, hidden, holds the bubble at its final size so
-          typing it out never changes the card's height */}
-      <span className="fit-type-bubble">
-        <span className="fit-type-full">{text}<i className="fit-caret" /></span>
-        <span className="fit-type-live">{tick === null ? text : typedFrame(text, tick)}<i className="fit-caret" /></span>
-      </span>
-    </span>
-  );
-}
-
-function DecryptScene({ lines, on }: { lines: string[]; on: boolean }) {
-  const tick = useTicker(70, on);
-  return (
-    <span className="fit-decrypt">
-      <span className="fit-decrypt-bar"><i /><i /><i /></span>
-      <code>
-        {lines.map((l, i) => {
-          const f = tick === null ? { done: l, noise: '' } : decryptFrame(l, tick % 70, i);
-          return <span key={l}><b className="n">{i + 1}</b><b className="d">{f.done}</b><b className="x">{f.noise}</b></span>;
-        })}
-      </code>
-    </span>
-  );
-}
-
-const MARKS: Record<ListMark, (i: number) => string> = {
-  spec: i => String(i + 1),
-  check: () => '',
-  line: () => 'L',
-};
-
-// on: the scene's role is the one shown (the tickers run only then, and a
-// fresh key restarts them from the top each time it is picked)
+// on: the scene's role is the one shown (a drawing or deck runs only then)
 function FitScene({ s, lang, on }: { s: Scene; lang: Lang; on: boolean }) {
   switch (s.kind) {
     case 'counter':
@@ -233,25 +161,6 @@ function FitScene({ s, lang, on }: { s: Scene; lang: Lang; on: boolean }) {
         </span>
       );
     }
-    case 'type':
-      return <TypeScene key={String(on)} tag={s.tag} text={s.text} on={on} />;
-    case 'radar':
-      return (
-        <span className="fit-radar">
-          <i className="fit-radar-ring" /><i className="fit-radar-ring fit-radar-ring--in" />
-          <i className="fit-radar-sweep" />
-          {[0, 1, 2].map(i => <i key={i} className="fit-radar-blip" style={k(i)} />)}
-          <i className="fit-radar-pin ph-bold ph-map-pin" />
-        </span>
-      );
-    case 'stepper':
-      return (
-        <ol className="fit-stepper">
-          {s.steps.map((x, i) => <li key={x} style={k(i)}><b>{i + 1}</b><span>{x}</span></li>)}
-        </ol>
-      );
-    case 'focus':
-      return <span className="fit-truefocus">{s.icons.map((ic, i) => <b key={ic} style={k(i)}><i className={`ph-bold ${ic}`} /></b>)}</span>;
     case 'orbit':
       return (
         <span className="fit-orbit">
@@ -259,19 +168,6 @@ function FitScene({ s, lang, on }: { s: Scene; lang: Lang; on: boolean }) {
           <span className="fit-orbit-ring">{Array.from({ length: s.team }, (_, i) => <b key={i} style={k(i)}><span>{PERSON}</span></b>)}</span>
         </span>
       );
-    case 'list':
-      return (
-        <ul className={`fit-list fit-list--${s.mark}`}>
-          {s.rows.map((r, i) => (
-            <li key={r.en} style={k(i)}>
-              <b>{s.mark === 'check' ? <i className="ph-bold ph-check" /> : MARKS[s.mark](i)}</b>
-              <span>{r[lang]}</span>
-            </li>
-          ))}
-        </ul>
-      );
-    case 'decrypt':
-      return <DecryptScene key={String(on)} lines={s.lines} on={on} />;
     case 'loop':
       return (
         <span className="fit-loop">
@@ -282,15 +178,8 @@ function FitScene({ s, lang, on }: { s: Scene; lang: Lang; on: boolean }) {
           ))}
         </span>
       );
-    case 'cubes':
-      return <span className="fit-cubes">{Array.from({ length: 16 }, (_, i) => <i key={i} style={k((i >> 2) + (i & 3))} />)}</span>;
-    case 'shiny':
-      return (
-        <span className="fit-shiny">
-          <b className="fit-shiny-title">{s.title[lang]}</b>
-          {s.rows.map((r, i) => <span key={r.en} style={k(i)}>{r[lang]}<i className="ph-bold ph-check" /></span>)}
-        </span>
-      );
+    case 'paper':
+      return <CutPaper id={s.id} play={on} />;
   }
 }
 

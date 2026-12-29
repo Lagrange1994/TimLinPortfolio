@@ -143,16 +143,15 @@ describe('About swipe tracks', () => {
     expect(phone).toMatch(/\.about-panels > \.about-panel \{\s*display: flex;\s*flex-direction: column;/);
     expect(phone).toContain('.about-panels > .about-panel > .about-col.about-swipe { flex: 1 0 auto; }');
     expect(phone).toMatch(/\.about-col\.about-swipe > \* \{[^}]*align-self: stretch;/);
-    // the principle scene grows into the room under the copy, the board centred in it
+    // the principle scene grows into the room under the copy, its sides cropped
     expect(phone).toContain('.about-col--principles.about-swipe .principle-stage.pa-stage { flex: 1 0 auto; }');
-    expect(phone).toMatch(/\.about-col--principles\.about-swipe \.pa-scene \{\s*--pa-z: calc\(var\(--pa-s, 1\) \* 1\.25\);\s*left: calc\(\(100% - 582px \* var\(--pa-z\)\) \/ 2\);\s*top: calc\(\(100% - 296px \* var\(--pa-z\)\) \/ 2\);\s*transform: scale\(var\(--pa-z\)\);/);
     // desktop keeps the strips: three principles across, the intro pair side by side
     expect(css).toMatch(/\.about-col--principles \{\s*grid-template-columns: repeat\(3, minmax\(0, 1fr\)\);/);
     expect(css).toMatch(/\.about-col--intro \{\s*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);/);
   });
 
-  it('CSS: a stacked What I Do scene shrinks into the principle frame', () => {
+  it('CSS: a stacked What I Do scene keeps close to the principle frame', () => {
     const stacked = introCss.match(/@container \(max-width: 560px\) \{[\s\S]*?\n\}/)![0];
-    expect(stacked).toMatch(/\.about-intro-row > \.principle-stage\.pa-stage\.pa-stage--intro \{\s*--iw: 100cqw;\s*min-height: 0;\s*aspect-ratio: 582 \/ 296;/);
+    expect(stacked).toMatch(/\.about-intro-row > \.principle-stage\.pa-stage\.pa-stage--intro \{\s*--iw: 100cqw;\s*min-height: 0;\s*aspect-ratio: 320 \/ 198;/);
   });
 });
