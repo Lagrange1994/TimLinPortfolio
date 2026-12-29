@@ -16,14 +16,13 @@ import type { CutPaperId } from './cutPaperArt';
 // wide), closed by a tile that hands over to Contact. A card shows a
 // cut-paper drawing (CutPaper, the fit-* ones) or, where there is something
 // real to show, that: the years, the shipped works, the industries' covers,
-// my photo, this site's stack (Counter, CardSwap, OrbitImages and LogoLoop
-// from React Bits, rebuilt in CSS).
+// this site's stack (Counter, CardSwap and LogoLoop from React Bits,
+// rebuilt in CSS).
 type Txt = Record<Lang, string>;
 type Scene =
   | { kind: 'counter'; to: number; unit: string }
   | { kind: 'swap' }
   | { kind: 'domains' }
-  | { kind: 'orbit'; team: number }
   | { kind: 'loop'; items: { name: string; src: string }[] }
   | { kind: 'paper'; id: CutPaperId };
 export type FitCard = { name: string; icon: string; text: Txt; scene: Scene };
@@ -33,16 +32,6 @@ export type FitRole = { id: string; label: string; line: Txt; cards: [FitCard, F
 // The "This site" card's stack, each with its logo (Simple Icons, as in
 // Overview's web skills; the dark-brand ones in white, Spline from its own file)
 const SI = 'https://cdn.simpleicons.org/';
-// the Team card's centre: my photo (Overview's profile one, cropped to the face), the team circling it
-export const ORBIT_CORE = './img/about_me.webp';
-// a teammate: the user glyph (Phosphor's User, bold; the icon subset has no single person)
-const PERSON = (
-  <svg viewBox="0 0 256 256" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="24" strokeLinecap="round" strokeLinejoin="round">
-    <circle cx="128" cy="96" r="64" />
-    <path d="M32 216c19.37-33.47 54.55-56 96-56s76.63 22.53 96 56" />
-  </svg>
-);
-
 export const LOOP_STACK = [
   { name: 'React', src: `${SI}react/61DAFB` },
   { name: 'GSAP', src: `${SI}gsap/0AE448` },
@@ -72,7 +61,7 @@ export const FIT_ROLES: FitRole[] = [
       { name: 'On site', icon: 'ph-map-pin', scene: { kind: 'paper', id: 'fit-onsite' }, text: { zh: '到現場場勘，訪談第一線使用者', en: 'On site, observing and interviewing frontline users' } },
       { name: 'Process', icon: 'ph-flow-arrow', scene: { kind: 'paper', id: 'fit-process' }, text: { zh: '從現場訪談到高保真稿，先理清楚再畫', en: 'From on-site interviews to hi-fi, untangled before any pixels' } },
       { name: 'Focus', icon: 'ph-cursor-click', scene: { kind: 'paper', id: 'fit-focus' }, text: { zh: '先拿掉不是核心的功能，每個畫面只留一個主要動作', en: 'Cuts what is not core; one main action per screen' } },
-      { name: 'Team', icon: 'ph-users-three', scene: { kind: 'orbit', team: 4 }, text: { zh: '帶領過設計團隊，與 PM 和工程師一起協作', en: 'Has led design teams, working closely with PMs and engineers' } },
+      { name: 'Team', icon: 'ph-users-three', scene: { kind: 'paper', id: 'fit-team' }, text: { zh: '帶領過設計團隊，與 PM 和工程師一起協作', en: 'Has led design teams, working closely with PMs and engineers' } },
     ],
   },
   {
@@ -161,13 +150,6 @@ function FitScene({ s, lang, on }: { s: Scene; lang: Lang; on: boolean }) {
         </span>
       );
     }
-    case 'orbit':
-      return (
-        <span className="fit-orbit">
-          <b className="fit-orbit-core"><img src={ORBIT_CORE} alt="" width={48} height={48} loading="lazy" decoding="async" /></b>
-          <span className="fit-orbit-ring">{Array.from({ length: s.team }, (_, i) => <b key={i} style={k(i)}><span>{PERSON}</span></b>)}</span>
-        </span>
-      );
     case 'loop':
       return (
         <span className="fit-loop">

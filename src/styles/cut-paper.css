@@ -254,3 +254,18 @@
 .pc-85{animation:pc-85 2.6s var(--pc-ease) .25s both}
 @keyframes pc-86{0%{transform:scale(0)}66%{transform:scale(0);animation-timing-function:cubic-bezier(.3,1.5,.5,1)}100%{transform:none}100%{transform:none}}
 .pc-86{animation:pc-86 2.6s var(--pc-ease) .25s both;transform-origin:322px 132px}
+/* fit-team */
+@keyframes pc-87{0%{transform:translateY(-190px)}4%{transform:translateY(-190px)}26%{transform:none}100%{transform:none}}
+.pc-87{animation:pc-87 3s var(--pc-ease) .25s both}
+@keyframes pc-88{0%{transform:translateY(-190px)}34%{transform:translateY(-190px)}56%{transform:none}100%{transform:none}}
+.pc-88{animation:pc-88 3s var(--pc-ease) .25s both}
+@keyframes pc-89{0%{transform:translateY(-190px)}48%{transform:translateY(-190px)}70%{transform:none}100%{transform:none}}
+.pc-89{animation:pc-89 3s var(--pc-ease) .25s both}
+@keyframes pc-90{0%{transform:translateY(-190px)}41%{transform:translateY(-190px)}63%{transform:none}100%{transform:none}}
+.pc-90{animation:pc-90 3s var(--pc-ease) .25s both}
+@keyframes pc-91{0%{transform:translateY(-190px)}27%{transform:translateY(-190px)}49%{transform:none}100%{transform:none}}
+.pc-91{animation:pc-91 3s var(--pc-ease) .25s both}
+@keyframes pc-92{0%{transform:scale(0)}68%{transform:scale(0);animation-timing-function:cubic-bezier(.3,1.5,.5,1)}86%{transform:none}100%{transform:none}}
+.pc-92{animation:pc-92 3s var(--pc-ease) .25s both;transform-origin:173px 154px}
+@keyframes pc-93{0%{transform:scale(0)}80%{transform:scale(0);animation-timing-function:cubic-bezier(.3,1.5,.5,1)}100%{transform:none}100%{transform:none}}
+.pc-93{animation:pc-93 3s var(--pc-ease) .25s both;transform-origin:238px 165px}

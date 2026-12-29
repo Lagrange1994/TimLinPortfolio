@@ -3,7 +3,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { render, cleanup, fireEvent } from '@testing-library/react';
 import { DECK_TILTS } from '../src/utils/deckFan';
-import RoleFit, { FIT_ROLES, FIT_WORKS, LOOP_STACK, ORBIT_CORE, FIT_COLUMNS, FIT_PHONE_ORDER, findRole, nextRoleIndex } from '../src/components/RoleFit';
+import RoleFit, { FIT_ROLES, FIT_WORKS, LOOP_STACK, FIT_COLUMNS, FIT_PHONE_ORDER, findRole, nextRoleIndex } from '../src/components/RoleFit';
 import { CUT_PAPER } from '../src/components/cutPaperArt';
 import { LangProvider } from '../src/context/LangContext';
 import { translations } from '../src/i18n/translations';
@@ -76,20 +76,8 @@ describe('For You: proof by role, in My Skills\' layout', () => {
     expect((domains[2] as HTMLElement).style.getPropertyValue('--k')).toBe('2');
     expect(css).toContain('animation: fit-domain 9s ease-in-out calc((var(--k) - 6) * 1.5s) infinite both;');
     fireEvent.click(getByRole('tab', { name: 'PM' }));
-    expect(scenes()).toEqual(['paper', 'paper', 'paper', 'orbit']);
-    expect(papers()).toEqual(['fit-onsite', 'fit-process', 'fit-focus']);
-    expect(shown(container).querySelectorAll('.fit-orbit-ring b')).toHaveLength(4);
-    // my photo in the middle, on white; the user glyph for each teammate, no letters
-    expect(ORBIT_CORE).toBe('./img/about_me.webp');
-    expect(shown(container).querySelector('.fit-orbit-core > img')!.getAttribute('src')).toBe(ORBIT_CORE);
-    expect(existsSync(resolve(root, 'public', ORBIT_CORE.slice(2)))).toBe(true);
-    const team = [...shown(container).querySelectorAll('.fit-orbit-ring b > span > svg')];
-    // a head and a shoulder line
-    expect(team.map(x => [x.querySelectorAll('circle').length, x.querySelectorAll('path').length])).toEqual(Array(4).fill([1, 1]));
-    expect(css).toContain('.fit-orbit-core { overflow: hidden; background: #fff;');
-    // the photo zoomed on the head, centred
-    expect(css).toMatch(/\.fit-orbit-core img \{[^}]*transform: scale\(1\.75\);\n {6}transform-origin: 46% 4%;/);
-    expect(shown(container).querySelector('.fit-orbit')!.textContent).toBe('');
+    expect(scenes()).toEqual(['paper', 'paper', 'paper', 'paper']);
+    expect(papers()).toEqual(['fit-onsite', 'fit-process', 'fit-focus', 'fit-team']);
     fireEvent.click(getByRole('tab', { name: 'Engineer' }));
     expect(scenes()).toEqual(['paper', 'paper', 'loop', 'paper']);
     expect(papers()).toEqual(['fit-handoff', 'fit-frontend', 'fit-3d']);
@@ -220,6 +208,6 @@ describe('For You: proof by role, in My Skills\' layout', () => {
     // the top-right card sits lower than the left column's tall one
     expect(css).toContain('.fit-cards .skills-col--high > .skill-card--tall .skill-card-art.fit-art { min-height: 120px; }');
     // the old hand-drawn scenes are gone
-    for (const old of ['.fit-fan', '.fit-chain', '.fit-bubbles', '.fit-pulse', '.fit-avatars', '.fit-specs', '.fit-quote ', '.fit-type', '.fit-radar', '.fit-stepper', '.fit-truefocus', '.fit-list', '.fit-decrypt', '.fit-cubes', '.fit-shiny']) expect(css).not.toContain(old);
+    for (const old of ['.fit-fan', '.fit-chain', '.fit-bubbles', '.fit-pulse', '.fit-avatars', '.fit-specs', '.fit-quote ', '.fit-type', '.fit-radar', '.fit-stepper', '.fit-truefocus', '.fit-list', '.fit-decrypt', '.fit-cubes', '.fit-shiny', '.fit-orbit']) expect(css).not.toContain(old);
   });
 });
