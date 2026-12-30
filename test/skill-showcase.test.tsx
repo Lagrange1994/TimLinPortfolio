@@ -161,7 +161,7 @@ describe('My Skills showcase', () => {
       expect(new Set(tb.tags.map(s => s.label)).size).toBe(tb.tags.length);
       for (const s of tb.tags) {
         expect(cjk.test(s.label)).toBe(false);
-        expect(icons, s.icon).toContain(`.ph-bold.${s.icon}:before`);
+        expect(icons, s.icon).toContain(`.ph-fill.${s.icon}:before`);
       }
     }
   });

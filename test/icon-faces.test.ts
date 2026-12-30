@@ -15,7 +15,7 @@ const css = fs.readFileSync(path.join(root, 'src/styles/icon-faces.css'), 'utf8'
 describe('self-hosted homepage icon fonts', () => {
   it('has a glyph rule for every icon class the homepage uses (re-run node scripts/subset-icons.mjs)', () => {
     const { fa, ph } = usedIconClasses(root) as { fa: Set<string>; ph: Set<string> };
-    expect(fa.size).toBeGreaterThan(10);
+    expect(fa.size).toBeGreaterThan(5); // brand logos and the button arrows
     expect(ph.size).toBeGreaterThan(10);
     const missing = [
       ...[...fa].filter(n => !new RegExp(`\\.${n}::?before\\b`).test(css)),

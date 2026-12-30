@@ -12,6 +12,7 @@ import { useClassifyZoom } from '../utils/useClassifyZoom';
 import ClassifyMini from './ClassifyMini';
 import PlayPauseButton from './PlayPauseButton';
 import AiAppStage from './AiAppStage';
+import RaisedPiece from './RaisedPiece';
 import { attachAiViewerEntrance } from '../utils/aiViewerEntrance';
 import { attachStageNotch } from '../utils/aiStageNotch';
 import { swipeStep } from '../utils/swipeStep';
@@ -44,18 +45,18 @@ const AI_CHIP_CATEGORIES = [
 // Positions/sizes are hand-placed to spread across the left ~32% band without
 // clumping; purely illustrative, so aria-hidden in the JSX.
 const AI_SOURCE_CLOUD = [
-  { text: 'User Interviews', icon: 'fa-solid fa-comments', top: '10%', left: '2%', size: 13, opacity: 0.64, rotate: -4 },
-  { text: 'Support Tickets', icon: 'fa-solid fa-headset', top: '24%', left: '9%', size: 11, opacity: 0.52, rotate: 3 },
-  { text: 'Analytics Events', icon: 'fa-solid fa-chart-line', top: '6%', left: '11%', size: 12, opacity: 0.58, rotate: -2 },
+  { text: 'User Interviews', icon: 'ph-fill ph-chats-circle', top: '10%', left: '2%', size: 13, opacity: 0.64, rotate: -4 },
+  { text: 'Support Tickets', icon: 'ph-fill ph-headset', top: '24%', left: '9%', size: 11, opacity: 0.52, rotate: 3 },
+  { text: 'Analytics Events', icon: 'ph-fill ph-chart-line-up', top: '6%', left: '11%', size: 12, opacity: 0.58, rotate: -2 },
   { text: 'Figma Comments', icon: 'fa-brands fa-figma', top: '38%', left: '1.5%', size: 14, opacity: 0.7, rotate: 2 },
   { text: 'Slack Threads', icon: 'fa-brands fa-slack', top: '50%', left: '10%', size: 11, opacity: 0.5, rotate: -3 },
   { text: 'GitHub Issues', icon: 'fa-brands fa-github', top: '62%', left: '3%', size: 13, opacity: 0.62, rotate: 4 },
-  { text: 'Design Specs', icon: 'fa-solid fa-swatchbook', top: '74%', left: '11%', size: 15, opacity: 0.72, rotate: -2 },
-  { text: 'Roadmap Docs', icon: 'fa-solid fa-route', top: '86%', left: '3%', size: 11, opacity: 0.52, rotate: 3 },
-  { text: 'A/B Test Results', icon: 'fa-solid fa-flask', top: '90%', left: '12%', size: 10.5, opacity: 0.48, rotate: -5 },
-  { text: 'Survey Responses', icon: 'fa-solid fa-clipboard-list', top: '18%', left: '5%', size: 11, opacity: 0.5, rotate: 5 },
-  { text: 'Meeting Notes', icon: 'fa-solid fa-users', top: '46%', left: '3%', size: 12, opacity: 0.56, rotate: -3 },
-  { text: 'Competitor Audits', icon: 'fa-solid fa-magnifying-glass-chart', top: '68%', left: '10%', size: 10.5, opacity: 0.48, rotate: 2 },
+  { text: 'Design Specs', icon: 'ph-fill ph-swatches', top: '74%', left: '11%', size: 15, opacity: 0.72, rotate: -2 },
+  { text: 'Roadmap Docs', icon: 'ph-fill ph-path', top: '86%', left: '3%', size: 11, opacity: 0.52, rotate: 3 },
+  { text: 'A/B Test Results', icon: 'ph-fill ph-flask', top: '90%', left: '12%', size: 10.5, opacity: 0.48, rotate: -5 },
+  { text: 'Survey Responses', icon: 'ph-fill ph-clipboard-text', top: '18%', left: '5%', size: 11, opacity: 0.5, rotate: 5 },
+  { text: 'Meeting Notes', icon: 'ph-fill ph-users-three', top: '46%', left: '3%', size: 12, opacity: 0.56, rotate: -3 },
+  { text: 'Competitor Audits', icon: 'ph-fill ph-magnifying-glass', top: '68%', left: '10%', size: 10.5, opacity: 0.48, rotate: 2 },
 ];
 
 const SMOOTH_TAU = 0.18;
@@ -86,87 +87,55 @@ const AI_VIEWER_STAGE = true;
 function makeAiCards(t: Record<string, string>) {
   return [
     {
-      id: 'sources',
+      id: 'sources' as const,
       step: '01',
       variant: 'ai-cyan',
       badge: null as string | null,
-      icon: (
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-          <circle cx="6" cy="6" r="2.2" /><circle cx="18" cy="6" r="2.2" /><circle cx="6" cy="18" r="2.2" /><circle cx="18" cy="18" r="2.2" />
-          <path d="M8.2 6h7.6M6 8.2v7.6M18 8.2v7.6M8.2 18h7.6" />
-        </svg>
-      ),
       title: 'Request Sources',
       summary: t.ai_sources_sum,
       tags: ['LINE', 'Form', 'Make'],
     },
     {
-      id: 'intake',
+      id: 'intake' as const,
       step: '02',
       variant: 'ai-purple',
       badge: null as string | null,
-      icon: (
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-          <rect x="4" y="4" width="16" height="16" rx="2.5" /><path d="M8 9h8M8 13h8M8 17h5" />
-        </svg>
-      ),
       title: 'Intake',
       summary: t.ai_intake_sum,
       tags: ['Make', 'Webhooks', 'Fields'],
     },
     {
-      id: 'ai',
+      id: 'ai' as const,
       step: '03',
       variant: 'ai-focal',
       badge: 'CLAUDE · DRAFT',
-      icon: (
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M12 3 13.6 8.4 19 10l-5.4 1.6L12 17l-1.6-5.4L5 10l5.4-1.6L12 3z" />
-          <path d="M19 17l.7 2.3L22 20l-2.3.7L19 23l-.7-2.3L16 20l2.3-.7z" />
-        </svg>
-      ),
       title: 'AI Brief',
       summary: t.ai_ai_sum,
       tags: ['Claude', 'Classify', 'Summarize', 'Gap-find'],
     },
     {
-      id: 'tracking',
+      id: 'tracking' as const,
       step: '04',
       variant: 'ai-violet',
       badge: null as string | null,
-      icon: (
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-          <rect x="3.5" y="4.5" width="17" height="15" rx="1.8" /><path d="M3.5 9.5h17M9 4.5v15M14.5 4.5v15" />
-        </svg>
-      ),
       title: 'Tracking',
       summary: t.ai_tracking_sum,
       tags: ['Sheets', 'Record ID', 'History'],
     },
     {
-      id: 'human',
+      id: 'human' as const,
       step: '05',
       variant: 'ai-human',
       badge: null as string | null,
-      icon: (
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-          <circle cx="12" cy="8" r="3.5" /><path d="M5 20c1.2-3.6 4-5.5 7-5.5s5.8 1.9 7 5.5" />
-        </svg>
-      ),
       title: 'Human Review',
       summary: t.ai_human_sum,
       tags: ['Priority', 'Strategy', 'Risk', 'Next step'],
     },
     {
-      id: 'workflow',
+      id: 'workflow' as const,
       step: '06',
       variant: 'ai-spectrum',
       badge: null as string | null,
-      icon: (
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M4 12h4l2-6 4 12 2-6h4" />
-        </svg>
-      ),
       title: 'Design Workflow',
       summary: t.ai_workflow_sum,
       tags: null as string[] | null,
@@ -1170,17 +1139,15 @@ export function AiIntakeSection() {
                   <span className="ai-pill-node" aria-hidden="true" />
                   {/* Hover treatment = the About Me / Contact Me cards'
                       (.card-spotlight + .sc-card + card-radar): tinted cursor
-                      spotlight (open card only), cursor wash, cursor edge
-                      ring, big-blur hover shadow, radar pulse, 4px lift, plus
-                      the glass top-line highlight. The layers sit inside the
+                      spotlight (open card only), cursor wash, big-blur hover
+                      shadow, radar pulse, 4px lift; no edge line, so no
+                      cursor ring or top highlight. The layers sit inside the
                       background because that — not the <li>, which keeps the
                       closed pill's width — is the card's real size. */}
                   <span className="ai-pill-bg" aria-hidden="true">
                     <span className="card-hover-shadow" />
                     <span className="spotlight-layer" />
                     <span className="sc-overlay" />
-                    <span className="sc-ring" />
-                    <span className="card-glass-highlight" />
                   </span>
                   <button
                     type="button"
@@ -1191,14 +1158,14 @@ export function AiIntakeSection() {
                   >
                     <span className="ai-pill-plus" aria-hidden="true" />
                     {/* Compact: the step whose content is showing swaps its + for its icon. */}
-                    <span className="ai-pill-icon" aria-hidden="true">{card.icon}</span>
+                    <span className="ai-pill-icon" aria-hidden="true"><RaisedPiece id={card.id} /></span>
                     <span className="ai-pill-step">{card.step}</span>
                     <span className="ai-pill-label">{card.title}</span>
                   </button>
                   <div className="ai-pill-inner" aria-hidden={!isOpen}>
                     {card.badge && <span className="ai-focal-badge">{card.badge}</span>}
                     <div className="ai-pill-head">
-                      <div className="ai-glyph">{card.icon}</div>
+                      <div className="ai-glyph"><RaisedPiece id={card.id} /></div>
                       <div className="ai-pill-head-text">
                         <span className="ai-pill-step">{card.step}</span>
                         <h3>{card.title}</h3>

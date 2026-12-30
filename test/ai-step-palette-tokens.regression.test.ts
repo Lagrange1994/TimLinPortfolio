@@ -37,21 +37,22 @@ describe('How I Use AI step palette is tokenized', () => {
     }
   });
 
-  // The viewer's pills take their accent from the rail's own light-blue →
-  // purple ramp, in step order, not from the per-card palette above.
+  // The viewer's glow and app window take their accent from the light-blue →
+  // purple ramp, in step order; the step panel is the illustrations' violet.
   it('maps the six viewer steps onto the rail ramp in order', () => {
     const css = fs.readFileSync(path.join(root, 'src/styles/portfolio.css'), 'utf8');
     for (let i = 1; i <= 6; i++) expect(css).toMatch(new RegExp(`--ai-step-${i}:\\s*[^;]+;`));
     expect(css).toMatch(/--ai-step-1:\s*var\(--ai-cyan\);/);
     expect(css).toMatch(/--ai-step-6:\s*var\(--ai-spectrum-bright\);/);
     ['ai-cyan', 'ai-purple', 'ai-focal', 'ai-violet', 'ai-human', 'ai-spectrum'].forEach((v, i) => {
-      expect(css).toContain(`.ai-pill.${v}, .ai-viewer[data-accent="${v}"] { --ai-accent: var(--ai-step-${i + 1}); }`);
+      expect(css).toContain(`    .ai-viewer[data-accent="${v}"] { --ai-accent: var(--ai-step-${i + 1}); }`);
     });
-    // The card icon follows the ramp too, in both themes.
+    expect(css).not.toMatch(/\.ai-pill\.ai-\w+/);
     const flat = css.replace(/\r\n/g, '\n');
-    expect(flat).toMatch(/\n {4}\.ai-viewer \.ai-pill \.ai-glyph \{[^}]*color: var\(--ai-accent\);/);
-    expect(flat).toMatch(/:root\[data-theme="light"\] \.ai-viewer \.ai-pill \.ai-glyph \{[^}]*color: color-mix\(in oklab, var\(--ai-accent\)/);
-    // …and so does the "Claude · Draft" badge, not the old pink gradient.
+    expect(flat).toMatch(/\n {4}\.ai-viewer-rail \{\s*--ai-accent: var\(--pc-v\);/);
+    // the current step's dot is the coral one
+    expect(flat).toMatch(/\.ai-pill\.is-open \.ai-pill-node \{[^}]*var\(--gp-c1\)/);
+    // The "Claude · Draft" badge takes the accent, not the old pink gradient.
     // (the compact summary's badge shares these rules: `,\n    .ai-compact-summary …`)
     expect(flat).toMatch(/\n {4}\.ai-viewer \.ai-pill \.ai-focal-badge[^{]*\{[^}]*background: linear-gradient\(135deg, var\(--ai-accent\)/);
     expect(flat).toMatch(/:root\[data-theme="light"\] \.ai-viewer \.ai-pill \.ai-focal-badge[^{]*\{[^}]*color: color-mix\(in oklab, var\(--ai-accent\)/);

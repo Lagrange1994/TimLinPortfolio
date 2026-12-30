@@ -733,22 +733,22 @@ export default function HeroSection() {
     <div id="hero-tags-clip">
       <div className="hero-tags scroller hero-scroller" data-direction="left" data-animated="true">
         <div className="scroller-inner">
-          <span className="tag-capsule"><i className="fas fa-rocket" style={{ color: '#4ade80' }}></i>Open for Opportunities</span>
-          <span className="tag-capsule"><i className="fas fa-sitemap" style={{ color: '#60a5fa' }}></i>Complex System UX</span>
-          <span className="tag-capsule"><i className="fas fa-cube" style={{ color: '#c084fc' }}></i>3D Web Experience</span>
-          <span className="tag-capsule"><i className="fas fa-robot" style={{ color: '#67e8f9' }}></i>AI-Powered Workflow</span>
-          <span className="tag-capsule"><i className="fas fa-mobile-alt" style={{ color: '#fb923c' }}></i>Mobile App UI</span>
-          <span className="tag-capsule"><i className="fas fa-landmark" style={{ color: '#4ade80' }}></i>Gov &amp; Enterprise Projects</span>
-          <span className="tag-capsule"><i className="fas fa-puzzle-piece" style={{ color: '#facc15' }}></i>Problem Solver</span>
-          <span className="tag-capsule"><i className="ph-fill ph-map-pin" style={{ color: '#f87171' }}></i>Taipei, Taiwan</span>
-          <span className="tag-capsule" aria-hidden="true"><i className="fas fa-rocket" style={{ color: '#4ade80' }}></i>Open for Opportunities</span>
-          <span className="tag-capsule" aria-hidden="true"><i className="fas fa-sitemap" style={{ color: '#60a5fa' }}></i>Complex System UX</span>
-          <span className="tag-capsule" aria-hidden="true"><i className="fas fa-cube" style={{ color: '#c084fc' }}></i>3D Web Experience</span>
-          <span className="tag-capsule" aria-hidden="true"><i className="fas fa-robot" style={{ color: '#67e8f9' }}></i>AI-Powered Workflow</span>
-          <span className="tag-capsule" aria-hidden="true"><i className="fas fa-mobile-alt" style={{ color: '#fb923c' }}></i>Mobile App UI</span>
-          <span className="tag-capsule" aria-hidden="true"><i className="fas fa-landmark" style={{ color: '#4ade80' }}></i>Gov &amp; Enterprise Projects</span>
-          <span className="tag-capsule" aria-hidden="true"><i className="fas fa-puzzle-piece" style={{ color: '#facc15' }}></i>Problem Solver</span>
-          <span className="tag-capsule" aria-hidden="true"><i className="ph-fill ph-map-pin" style={{ color: '#f87171' }}></i>Taipei, Taiwan</span>
+          <span className="tag-capsule"><i className="ph-fill ph-rocket-launch"></i>Open for Opportunities</span>
+          <span className="tag-capsule"><i className="ph-fill ph-tree-structure"></i>Complex System UX</span>
+          <span className="tag-capsule"><i className="ph-fill ph-cube"></i>3D Web Experience</span>
+          <span className="tag-capsule"><i className="ph-fill ph-robot"></i>AI-Powered Workflow</span>
+          <span className="tag-capsule"><i className="ph-fill ph-device-mobile"></i>Mobile App UI</span>
+          <span className="tag-capsule"><i className="ph-fill ph-bank"></i>Gov &amp; Enterprise Projects</span>
+          <span className="tag-capsule"><i className="ph-fill ph-puzzle-piece"></i>Problem Solver</span>
+          <span className="tag-capsule"><i className="ph-fill ph-map-pin"></i>Taipei, Taiwan</span>
+          <span className="tag-capsule" aria-hidden="true"><i className="ph-fill ph-rocket-launch"></i>Open for Opportunities</span>
+          <span className="tag-capsule" aria-hidden="true"><i className="ph-fill ph-tree-structure"></i>Complex System UX</span>
+          <span className="tag-capsule" aria-hidden="true"><i className="ph-fill ph-cube"></i>3D Web Experience</span>
+          <span className="tag-capsule" aria-hidden="true"><i className="ph-fill ph-robot"></i>AI-Powered Workflow</span>
+          <span className="tag-capsule" aria-hidden="true"><i className="ph-fill ph-device-mobile"></i>Mobile App UI</span>
+          <span className="tag-capsule" aria-hidden="true"><i className="ph-fill ph-bank"></i>Gov &amp; Enterprise Projects</span>
+          <span className="tag-capsule" aria-hidden="true"><i className="ph-fill ph-puzzle-piece"></i>Problem Solver</span>
+          <span className="tag-capsule" aria-hidden="true"><i className="ph-fill ph-map-pin"></i>Taipei, Taiwan</span>
         </div>
       </div>
     </div>

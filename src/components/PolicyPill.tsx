@@ -76,7 +76,7 @@ export default function PolicyPill({ icon, label, body }: { icon: string; label:
   return (
     <div className="policy-pill-wrap" ref={wrapRef}>
       <button type="button" className="policy-pill" ref={pillBtnRef} onClick={() => setOpen(prev => !prev)}>
-        <i className={`ph ${icon}`} aria-hidden="true" />
+        <i className={`ph-fill ${icon}`} aria-hidden="true" />
         {label}
       </button>
       {open && (

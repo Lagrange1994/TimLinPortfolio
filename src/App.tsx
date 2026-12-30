@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect } from 'react';
 import './styles/portfolio.css';
 import './styles/glass-cards.css';
+import './styles/overview-wall.css';
 import './styles/tailwind.css';
 import { LangProvider } from './context/LangContext';
 import { useRiseReveal } from './utils/useRiseReveal';

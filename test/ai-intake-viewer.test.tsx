@@ -127,17 +127,30 @@ describe('How I Use AI — desktop viewer', () => {
     expect(values()).toEqual(full);
   });
 
+  it('each step has its own raised piece, on the card and on the pill', () => {
+    const { container } = setup();
+    const pieces = [...container.querySelectorAll('.ai-pill')].map(li =>
+      [...li.querySelectorAll('.ai-glyph > .raised-piece, .ai-pill-icon > .raised-piece')].map(p => p.getAttribute('data-piece')));
+    expect(pieces).toEqual(['sources', 'intake', 'ai', 'tracking', 'human', 'workflow'].map(id => [id, id]));
+    // every copy keeps its own gradient ids, and no placeholder is left over
+    const ids = [...container.querySelectorAll('.raised-piece [id]')].map(e => e.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    container.querySelectorAll('.raised-piece').forEach(p => {
+      expect(p.innerHTML).not.toMatch(/undefined|NaN|\{u\}/);
+      for (const [, id] of p.innerHTML.matchAll(/url\(#([^)]+)\)/g)) expect(ids).toContain(id);
+    });
+  });
+
   // The glow writes on the next animation frame (one measure per frame).
   const nextFrame = () => act(() => new Promise<void>(r => requestAnimationFrame(() => r())));
 
-  it('every pill carries the Contact Me card hover layers (wash, edge ring, hover shadow)', async () => {
+  it('every pill carries the Contact Me card hover layers (wash, hover shadow), without an edge line', async () => {
     const { container } = setup();
     const pills = container.querySelectorAll('.ai-pill');
     pills.forEach(li => {
       const bg = li.querySelector('.ai-pill-bg')!;
-      expect(bg.querySelectorAll(':scope > .card-hover-shadow, :scope > .sc-overlay, :scope > .sc-ring')).toHaveLength(3);
-      // About Me card extras: tinted spotlight + glass top-line highlight
-      expect(bg.querySelectorAll(':scope > .spotlight-layer, :scope > .card-glass-highlight')).toHaveLength(2);
+      expect(bg.querySelectorAll(':scope > .card-hover-shadow, :scope > .sc-overlay, :scope > .spotlight-layer')).toHaveLength(3);
+      expect(bg.querySelector('.sc-ring, .card-glass-highlight')).toBeNull();
     });
     // a closed pill follows the mouse too, not just the open card
     const closed = container.querySelector<HTMLElement>('.ai-pill:not(.is-open)')!;

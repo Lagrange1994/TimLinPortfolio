@@ -1,3 +1,4 @@
+import RaisedPiece from './RaisedPiece';
 import { useEffect, useRef, useState } from 'react';
 import { useLang } from '../context/LangContext';
 import CardSwap, { Card } from './CardSwap';
@@ -233,7 +234,7 @@ export default function OverviewSection() {
           <div className="overview-stats">
             <div className="bento-card card-spotlight sc-card bento-stat-big bento-area-years rise-card">
               <span className="card-glass-highlight" aria-hidden="true" />
-              <div className="stat-glass-icon" aria-hidden="true"><i className="ph-bold ph-clock" /></div>
+              <div className="stat-piece" aria-hidden="true"><RaisedPiece id="years" /></div>
               <div className="bento-label">{t.about_stat_years_label}</div>
               <div className="bento-num-center">
                 <div className="stat-num-wrap" data-value="5">
@@ -246,7 +247,7 @@ export default function OverviewSection() {
 
             <div className="bento-card bento-human card-spotlight sc-card bento-stat-big bento-area-projects rise-card">
               <span className="card-glass-highlight" aria-hidden="true" />
-              <div className="stat-glass-icon" aria-hidden="true"><i className="ph-bold ph-squares-four" /></div>
+              <div className="stat-piece" aria-hidden="true"><RaisedPiece id="projects" /></div>
               <div className="bento-label">{t.about_stat_projects_label}</div>
               <div className="bento-num-center">
                 <div className="stat-num-wrap" data-value="13">
@@ -313,7 +314,7 @@ export default function OverviewSection() {
             <div className="bento-text bento-points about-cta-points">
               <span className="bento-point-rows" dangerouslySetInnerHTML={{ __html: t.about_cta_text }} />
               <span className="bento-point">
-                <span className="bento-point-label"><i className="ph-bold ph-clock" aria-hidden="true" />{t.about_reply_label}</span>
+                <span className="bento-point-label"><i className="ph-fill ph-clock" aria-hidden="true" />{t.about_reply_label}</span>
                 <span>{t.about_reply}</span>
               </span>
             </div>

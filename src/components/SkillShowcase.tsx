@@ -214,7 +214,7 @@ export default function SkillShowcase() {
                                 >
                                   {tb.tags.map((s, k) => (
                                     <li key={s.label} className="skill-pill" style={{ '--i': k } as CSSProperties}>
-                                      <i className={`ph-bold ${s.icon}`} aria-hidden="true" />{s.label}
+                                      <i className={`ph-fill ${s.icon}`} aria-hidden="true" />{s.label}
                                     </li>
                                   ))}
                                 </ul>

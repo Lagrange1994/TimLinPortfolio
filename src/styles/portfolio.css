@@ -2833,6 +2833,10 @@
       }
     }
 
+    /* Every small tag's icon: one family (Phosphor, filled), one violet. */
+    :root { --tag-icon: var(--pc-v); }
+    :root:not([data-theme="light"]) { --tag-icon: var(--gp-l1); }
+
     /* Tag capsule — same size as .skill-pill */
     .tag-capsule {
       display: inline-flex;
@@ -2876,7 +2880,8 @@
     }
 
     .tag-capsule i {
-      font-size: 14px;
+      font-size: 16px;
+      color: var(--tag-icon);
       flex-shrink: 0;
     }
 
@@ -4240,51 +4245,30 @@
     /* Years / Projects: a big frosted-glass icon tile in the bottom-right
        corner, pushed past the card's right and bottom edges so the card
        crops it, tilted and gently floating, behind the text. */
-    .stat-glass-icon {
+    .stat-piece {
       position: absolute;
-      right: -24px;
-      bottom: -24px;
+      right: -12px;
+      bottom: -14px;
       z-index: 1;
-      width: 120px;
-      height: 120px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 32px;
-      background: linear-gradient(135deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.08));
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 10px 24px rgba(10, 9, 18, 0.18);
       transform: rotate(var(--wall-tilt));
-      animation: stat-glass-float 6s ease-in-out infinite;
+      animation: stat-piece-float 6s ease-in-out infinite;
       pointer-events: none;
     }
 
-    .stat-glass-icon i {
-      font-size: 58px;
-      color: rgba(255, 255, 255, 0.9);
-    }
+    .stat-piece .raised-piece { width: 96px; height: 96px; }
 
-    @keyframes stat-glass-float {
+    @keyframes stat-piece-float {
       0%, 100% { transform: rotate(var(--wall-tilt)) translateY(0); }
       50% { transform: rotate(var(--wall-tilt)) translateY(-6px); }
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .stat-glass-icon { animation: none; }
+      .stat-piece { animation: none; }
     }
 
     @media (max-width: 767px) {
-      .stat-glass-icon {
-        right: -16px;
-        bottom: -16px;
-        width: 84px;
-        height: 84px;
-        border-radius: 22px;
-      }
-
-      .stat-glass-icon i { font-size: 40px; }
+      .stat-piece { right: -8px; bottom: -10px; }
+      .stat-piece .raised-piece { width: 60px; height: 60px; }
     }
 
     /* About's AI workflow card: the button sits in the bottom-right notch
@@ -4739,7 +4723,7 @@
       white-space: nowrap;
     }
 
-    .bento-point-label i { font-size: 13px; }
+    .bento-point-label i { font-size: 14px; color: var(--tag-icon); }
 
     /* a tool named in the copy carries its own logo, inline, so the card
        needs no floating icon art beside the text */
@@ -4993,19 +4977,6 @@
 
     :root[data-theme="light"] .bento-stat-big .bento-caption {
       color: var(--text-70);
-    }
-
-    /* light mode: the icon tile stays the same size but steps back, so it
-       no longer competes with the label it overlaps */
-    :root[data-theme="light"] .stat-glass-icon {
-      background: linear-gradient(135deg, rgba(var(--tone), .14), rgba(var(--tone), .05));
-      border-color: rgba(var(--tone), .22);
-      box-shadow: none;
-      opacity: .4;
-    }
-
-    :root[data-theme="light"] .stat-glass-icon i {
-      color: var(--tone-ink);
     }
 
     .bento-accent {
@@ -5474,8 +5445,8 @@
     }
 
     .policy-pill i {
-      font-size: 14px;
-      color: var(--primary);
+      font-size: 16px;
+      color: var(--tag-icon);
     }
 
     .policy-pill:hover {
@@ -8793,24 +8764,13 @@
       border-bottom: none;
     }
 
-    .icon-circle {
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      background: rgba(108, 99, 255, 0.18);
-      display: flex;
-      align-items: center;
-      justify-content: center;
+    /* the same flat icon as Follow Me's rows, a little larger for two lines */
+    .crow > i {
+      width: 20px;
       flex-shrink: 0;
-    }
-
-    .icon-circle i {
-      color: var(--primary);
-      font-size: 17px;
-    }
-
-    .icon-circle.line-ic {
-      background: rgba(6, 199, 85, 0.15);
+      color: var(--tag-icon);
+      font-size: 20px;
+      text-align: center;
     }
 
     .rl {
@@ -8873,10 +8833,12 @@
     /* SVGs carry currentColor instead of a hardcoded fill/stroke so this
        can theme them — without it they stayed translucent white and went
        nearly invisible on the light card background. */
-    .slink svg {
-      color: rgba(255, 255, 255, 0.5);
+    .slink :is(svg, i) {
+      color: var(--tag-icon);
       flex-shrink: 0;
     }
+
+    .slink i { font-size: 17px; margin-inline: -1px; }
 
     .sn {
       font-size: 12px;
@@ -9326,7 +9288,7 @@
        this rule's higher specificity (3 :not() clauses vs. that rule's 1
        descendant class) overrides their own position/z-index and breaks
        the layering both rely on. */
-    .bento-card.card-spotlight > *:not(.card-glass-highlight):not(.sc-overlay):not(.domains-scrim):not(.domain-swap-stage):not(.stat-glass-icon):not(.notch-outline) {
+    .bento-card.card-spotlight > *:not(.card-glass-highlight):not(.sc-overlay):not(.domains-scrim):not(.domain-swap-stage):not(.stat-piece):not(.notch-outline) {
       position: relative;
       z-index: 2;
     }
@@ -10944,7 +10906,7 @@
     }
 
     .skills-tag-list .skill-pill i {
-      color: var(--primary);
+      color: var(--tag-icon);
     }
 
     /* all panels share one cell: the area keeps the tallest tab's height.
@@ -12046,6 +12008,9 @@
     .ai-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}
     .ai-tag{font-family:var(--font-code);font-size:10.5px;padding:3px 10px;border-radius:999px;color:#9A93B0;background:var(--glass-bg);border:1px solid rgba(255,255,255,.1);letter-spacing:.02em}
     :root[data-theme="light"] .ai-tag{color:var(--text-70);border-color:var(--glass-border)}
+    /* the step panel's: filled chips, no outline */
+    .ai-viewer .ai-tag{font-family:var(--font);font-size:12px;font-weight:700;line-height:1.5;border:0;color:var(--text);background:rgba(255,255,255,.16)}
+    :root[data-theme="light"] .ai-viewer .ai-tag{color:var(--gp-k);background:var(--pc-h)}
     /* HBadge (SkillsSection.tsx BADGE_COLORS) — every variant is a literal
        Tailwind utility string (bg-*-400/15, text-*-300, or plain white/N for
        neutral) tuned to sit on a dark card; none of it reads CSS vars, so
@@ -13220,10 +13185,6 @@
       color: #4C46B6 !important;
     }
 
-    :root[data-theme="light"] .slink svg {
-      color: var(--text-50);
-    }
-
     :root[data-theme="light"] .process-swipe-dot {
       background: rgba(23, 15, 45, 0.16);
     }
@@ -13489,28 +13450,31 @@
       filter: drop-shadow(8px 8px 9px var(--neu-shadow-dark)) drop-shadow(-8px -8px 9px var(--neu-shadow-light));
     }
 
-    /* Per-step accent, shared by the pill (node, open tint) and the card glow:
-       the --ai-step-N ramp, light blue (01) to purple (06) like the rail. */
-    .ai-pill.ai-cyan, .ai-viewer[data-accent="ai-cyan"] { --ai-accent: var(--ai-step-1); }
-    .ai-pill.ai-purple, .ai-viewer[data-accent="ai-purple"] { --ai-accent: var(--ai-step-2); }
-    .ai-pill.ai-focal, .ai-viewer[data-accent="ai-focal"] { --ai-accent: var(--ai-step-3); }
-    .ai-pill.ai-violet, .ai-viewer[data-accent="ai-violet"] { --ai-accent: var(--ai-step-4); }
-    .ai-pill.ai-human, .ai-viewer[data-accent="ai-human"] { --ai-accent: var(--ai-step-5); }
-    .ai-pill.ai-spectrum, .ai-viewer[data-accent="ai-spectrum"] { --ai-accent: var(--ai-step-6); }
-    /* The card's icon follows the same ramp (beats the legacy .ai-<variant>
-       .ai-glyph colours, which the old cards keep). Light mode darkens it a
-       touch so the light-blue end still reads on --neu-bg. */
-    .ai-viewer .ai-pill .ai-glyph {
-      background: color-mix(in oklab, var(--ai-accent) 16%, transparent);
-      border-color: color-mix(in oklab, var(--ai-accent) 42%, transparent);
-      color: var(--ai-accent);
+    /* Per-step accent of the viewer (its glow and the app window): the
+       --ai-step-N ramp, light blue (01) to purple (06). The step panel
+       itself is the illustrations' violet all the way down. */
+    .ai-viewer[data-accent="ai-cyan"] { --ai-accent: var(--ai-step-1); }
+    .ai-viewer[data-accent="ai-purple"] { --ai-accent: var(--ai-step-2); }
+    .ai-viewer[data-accent="ai-focal"] { --ai-accent: var(--ai-step-3); }
+    .ai-viewer[data-accent="ai-violet"] { --ai-accent: var(--ai-step-4); }
+    .ai-viewer[data-accent="ai-human"] { --ai-accent: var(--ai-step-5); }
+    .ai-viewer[data-accent="ai-spectrum"] { --ai-accent: var(--ai-step-6); }
+    :root[data-theme="light"] .ai-viewer-rail {
+      --ai-ink-soft: #4d4877;
+      --ai-track: #b4acf3;
+      --ai-ring: var(--gp-l2);
     }
-    :root[data-theme="light"] .ai-viewer .ai-pill .ai-glyph {
-      background: color-mix(in oklab, var(--ai-accent) 14%, transparent);
-      border: none;
-      color: color-mix(in oklab, var(--ai-accent) 80%, #000);
+    /* The step's raised piece (RaisedPiece.tsx) stands on the card itself,
+       no tile behind it; 40px, in the old 36px glyph's place. */
+    .ai-viewer .ai-pill .ai-glyph { background: none; border: 0; }
+    .raised-piece { display: block; width: 40px; height: 40px; overflow: visible; }
+    /* white paper would vanish on the light glass: lavender there */
+    :root[data-theme="light"] .raised-piece {
+      --gp-s1: #e6e1ff;
+      --gp-s2: #b3a9f0;
+      --gp-r: var(--gp-l2);
     }
-    /* The "Claude · Draft" badge takes the step's ramp colour too, instead
+    /* The "Claude · Draft" badge takes the accent colour, instead
        of the legacy cards' pink focal gradient. Dark: solid accent fading a
        touch lighter, dark ink; light: hollow, like the site's light badges. */
     .ai-viewer .ai-pill .ai-focal-badge,
@@ -13536,6 +13500,12 @@
     /* Like apple.com's MacBook Pro viewer: ⌃ ⌄ stacked in their own column
        left of the pill list, centred on it (.ai-viewer-nav, order -1). */
     .ai-viewer-rail {
+      --ai-accent: var(--pc-v);
+      --ai-ink-soft: #dedaf3;
+      --ai-track: var(--pc-h);
+      --ai-ring: var(--gp-l1);
+      /* the display font has one weight: no browser-made bold */
+      font-synthesis: none;
       position: relative;
       z-index: 1;
       display: flex;
@@ -13554,8 +13524,7 @@
       bottom: 28px;
       width: 2px;
       border-radius: 2px;
-      background: var(--grad-logo);
-      opacity: .32;
+      background: var(--ai-track);
     }
     .ai-rail-spark {
       position: absolute;
@@ -13571,8 +13540,8 @@
       height: 6px;
       margin-left: -3px;
       border-radius: 50%;
-      background: var(--text);
-      box-shadow: 0 0 10px 3px color-mix(in oklab, var(--frame-glow-3) 85%, transparent);
+      background: var(--ai-ring);
+      box-shadow: 0 0 10px 3px color-mix(in oklab, var(--ai-ring) 45%, transparent);
     }
     @keyframes ai-rail-spark {
       0% { transform: translateY(-100%); opacity: 0; }
@@ -13600,13 +13569,14 @@
       height: 10px;
       border-radius: 50%;
       background: var(--bg-safe);
-      box-shadow: inset 0 0 0 1.5px var(--border-hi);
+      box-shadow: inset 0 0 0 1.8px var(--ai-ring);
       transition: transform .4s cubic-bezier(.2, .7, .2, 1), background-color .3s, box-shadow .3s;
     }
     .ai-pill.is-open .ai-pill-node {
-      background: var(--ai-accent);
-      box-shadow: 0 0 0 4px color-mix(in oklab, var(--ai-accent) 22%, transparent), 0 0 14px color-mix(in oklab, var(--ai-accent) 70%, transparent);
-      transform: scale(1.2);
+      /* the current step: the one coral dot */
+      background: linear-gradient(135deg, var(--gp-c1), var(--gp-c2));
+      box-shadow: 0 0 0 4px color-mix(in oklab, var(--pc-c) 16%, transparent);
+      transform: scale(1.8);
     }
     /* Radar echo on the open step's node: two rings that grow out of the
        dot and fade, half a cycle apart so the pulse never stops. Scale +
@@ -13616,12 +13586,12 @@
     .ai-pill-node::after {
       content: "";
       position: absolute;
-      /* Drawn at full echo size (44px) and scaled UP from dot size, so the
-         ring is still a crisp 1.5px line when it reaches its widest. */
-      inset: -17px;
+      /* Drawn at full echo size (28px, 50 with the open dot's scale) and
+         scaled UP from dot size, so the ring stays crisp at its widest. */
+      inset: -9px;
       border-radius: 50%;
-      border: 1.5px solid var(--ai-accent, var(--primary));
-      background: color-mix(in oklab, var(--ai-accent, var(--primary)) 16%, transparent);
+      border: 1px solid var(--pc-c);
+      background: color-mix(in oklab, var(--pc-c) 16%, transparent);
       opacity: 0;
       pointer-events: none;
     }
@@ -13631,7 +13601,7 @@
     }
     .ai-pill.is-open .ai-pill-node::after { animation-delay: 1.2s; }
     @keyframes ai-node-radar {
-      0% { transform: scale(.23); opacity: .9; }
+      0% { transform: scale(.36); opacity: .9; }
       100% { transform: scale(1); opacity: 0; }
     }
 
@@ -13643,14 +13613,12 @@
       height: 100%;
       border-radius: 28px;
       background: color-mix(in oklab, var(--text) 6%, transparent);
-      box-shadow: inset 0 0 0 1px var(--border);
       transition: background-color .3s linear, box-shadow .3s, border-top-left-radius .5s ease;
     }
     .ai-pill:not(.is-open):hover .ai-pill-bg { background: color-mix(in oklab, var(--text) 10%, transparent); }
     /* Hover = the Contact Me cards' treatment, on the pill and on the open
-       summary card alike: .sc-card's cursor wash + cursor edge ring (here as
-       the shared .sc-overlay / .sc-ring elements, positioned by
-       onPillPointerMove in SkillsSection.tsx), .card-shadow-wrap's big-blur
+       summary card alike: .sc-card's cursor wash (here as the
+       shared .sc-overlay element, positioned by onPillPointerMove in SkillsSection.tsx), .card-shadow-wrap's big-blur
        hover shadow (.card-hover-shadow), the card-radar outline pulse, and the
        4px lift. All of it hangs off the background because that is the card's
        real shape (the <li> keeps the closed pill's width). z-index 0 makes it
@@ -13665,21 +13633,18 @@
     }
     .ai-pill-bg > .card-hover-shadow { corner-shape: round; }
     .ai-pill:hover .ai-pill-bg > .card-hover-shadow,
-    .ai-pill:hover .ai-pill-bg > .sc-overlay,
-    .ai-pill:hover .ai-pill-bg > .sc-ring { opacity: 1; }
+    .ai-pill:hover .ai-pill-bg > .sc-overlay { opacity: 1; }
     .ai-pill:hover .ai-pill-bg { animation: card-radar 3s ease-out infinite; }
     .ai-pill { transition: transform .25s ease; }
     .ai-pill:hover { transform: translateY(-4px); }
     /* The node is the rail's, not the card's: hold it on the line. */
     .ai-pill:hover .ai-pill-node { transform: translateY(4px); }
-    .ai-pill.is-open:hover .ai-pill-node { transform: translateY(4px) scale(1.2); }
-    .ai-pill:not(.is-open):hover .ai-pill-bg { box-shadow: inset 0 0 0 1px var(--border-hi); }
+    .ai-pill.is-open:hover .ai-pill-node { transform: translateY(4px) scale(1.8); }
     /* Open card = a chat bubble pointing back at its rail node: the top-left
        corner drops to a quarter of the others, like .aas-bubble (4px / 16px). */
     /* Surface = the About Me cards' (.bento-card premium glass): grain, the
-       step colour washing down from the top edge, a faint white sheen, a
-       step-coloured 1px edge, the site card shadow + edge, the glass
-       top-line highlight, and the tinted cursor spotlight (.spotlight-layer
+       illustrations' violet washing down from the top, the site card shadow
+       and no edge line, and the tinted cursor spotlight (.spotlight-layer
        at --spotlight-color, 40% like .bento-cyan & co.). */
     .ai-pill.is-open .ai-pill-bg {
       border-top-left-radius: 7px;
@@ -13687,16 +13652,13 @@
       background-color: var(--glass-bg-premium);
       background-image:
         var(--noise-grain),
-        radial-gradient(380px 220px at 50% 0%, color-mix(in oklab, var(--ai-accent) 22%, transparent), transparent 65%),
-        linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02));
-      background-size: 180px 180px, auto, auto;
-      background-repeat: repeat, no-repeat, no-repeat;
-      box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--ai-accent) 32%, transparent), var(--card-shadow-md), var(--card-edge);
+        linear-gradient(180deg, color-mix(in oklab, var(--ai-accent) 34%, transparent), color-mix(in oklab, var(--ai-accent) 8%, transparent) 70%);
+      background-size: 180px 180px, auto;
+      background-repeat: repeat, no-repeat;
+      box-shadow: var(--card-shadow-md);
     }
-    /* Spotlight + top-line highlight belong to the open card only. */
-    .ai-pill-bg > .spotlight-layer,
-    .ai-pill-bg > .card-glass-highlight { opacity: 0; transition: opacity .5s ease; }
-    .ai-pill.is-open .ai-pill-bg > .card-glass-highlight { opacity: 1; }
+    /* The spotlight belongs to the open card only. */
+    .ai-pill-bg > .spotlight-layer { opacity: 0; transition: opacity .5s ease; }
     .ai-pill.is-open:hover .ai-pill-bg > .spotlight-layer { opacity: .6; }
 
     .ai-pill-open {
@@ -13754,7 +13716,7 @@
       font-family: var(--font-code);
       font-size: 10px;
       letter-spacing: .14em;
-      color: var(--text-50);
+      color: var(--ai-ink-soft);
     }
 
     .ai-pill-inner {
@@ -13801,6 +13763,7 @@
       line-height: 1.6;
       color: var(--text-50);
     }
+    .ai-viewer-rail .ai-pill-inner p { color: var(--ai-ink-soft); }
     .ai-pill-inner .ai-tags,
     .ai-compact-summary .ai-tags,
     .ai-peek-summary .ai-tags { margin-top: 0; }
@@ -13821,13 +13784,12 @@
       padding: 0;
       border: 0;
       border-radius: 50%;
-      background: color-mix(in oklab, var(--text) 7%, transparent);
-      box-shadow: inset 0 0 0 1px var(--border);
+      background: var(--pc-h);
       color: var(--text);
       cursor: pointer;
       transition: background-color .3s linear, opacity .2s;
     }
-    .ai-viewer-nav-btn:hover:not(:disabled) { background: color-mix(in oklab, var(--text) 12%, transparent); }
+    .ai-viewer-nav-btn:hover:not(:disabled) { background: color-mix(in oklab, var(--pc-h) 86%, #fff); }
     .ai-viewer-nav-btn:disabled { opacity: .35; cursor: default; }
     .ai-viewer-nav-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
     /* Apple's column has no counter; kept in the DOM for screen readers. */
@@ -13914,17 +13876,14 @@
     :root[data-theme="light"] .ai-viewer-nav-btn:hover:not(:disabled) { background: var(--neu-bg); box-shadow: var(--neu-raised-sm-hover); }
     /* Plain --neu-bg like every other light card — no step tint. */
     /* Light: the About Me cards' neumorphic surface — plain --neu-bg (the
-       shorthand drops the dark glass layers), raised shadow; the glass
-       highlight goes too, like the other light cards. Selected reads as
-       pressed: the dark card's own 1px step-colour ring and the shallow
-       --neu-pressed raise, which hover doesn't lift. */
+       shorthand drops the dark glass layers), raised shadow, no
+       edge line; hover doesn't lift it further. */
     :root[data-theme="light"] .ai-pill.is-open .ai-pill-bg,
     :root[data-theme="light"] .ai-pill.is-open:hover .ai-pill-bg {
       background: var(--neu-bg);
-      box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--ai-accent) 32%, transparent), var(--neu-pressed);
+      box-shadow: var(--neu-raised-sm);
     }
-    :root[data-theme="light"] .ai-pill-bg > .spotlight-layer,
-    :root[data-theme="light"] .ai-pill-bg > .card-glass-highlight { display: none; }
+    :root[data-theme="light"] .ai-pill-bg > .spotlight-layer { display: none; }
     :root[data-theme="light"] .ai-viewer {
       --ai-stage-dot: rgba(58, 58, 66, .08);
       background: radial-gradient(var(--ai-stage-dot) 1px, transparent 1px) 0 0 / 18px 18px, var(--neu-bg);
@@ -13980,7 +13939,7 @@
       .ai-pill:hover .ai-pill-bg { animation: none; }
       .ai-pill:hover { transform: none; }
       .ai-pill:hover .ai-pill-node { transform: none; }
-      .ai-pill.is-open:hover .ai-pill-node { transform: scale(1.2); }
+      .ai-pill.is-open:hover .ai-pill-node { transform: scale(1.8); }
       .ai-pill-node,
       .ai-pill-open,
       .ai-pill-inner,
@@ -14050,22 +14009,17 @@
       .ai-pill-inner { display: none; }
       /* The step on stage. */
       .ai-pill.is-current:not(.is-open) .ai-pill-bg {
-        box-shadow: inset 0 0 0 1.5px var(--ai-accent);
+        background: linear-gradient(180deg, color-mix(in oklab, var(--ai-accent) 62%, transparent), color-mix(in oklab, var(--ai-accent) 34%, transparent));
       }
-      /* Light: a 1.5px light-cyan ring on near-white barely read as
-         selected. A thicker ring in the step's own colour, no fill, and a
-         shallower raise than the other pills so it reads as pressed. */
+      /* Light: filled lavender, with a shallower raise than the other
+         pills so it reads as pressed. */
       :root[data-theme="light"] .ai-pill.is-current:not(.is-open) .ai-pill-bg,
       :root[data-theme="light"] .ai-pill.is-current:not(.is-open):hover .ai-pill-bg {
-        box-shadow:
-          inset 0 0 0 2px color-mix(in oklab, var(--ai-accent) 55%, transparent),
-          var(--neu-pressed);
+        background: var(--pc-h);
+        box-shadow: var(--neu-pressed);
       }
-      /* …and shows its icon, in the step colour, where the + was. */
+      /* …and shows its raised piece where the + was. */
       .ai-pill.is-current .ai-pill-plus { display: none; }
-      /* Same rounded box as the desktop card's .ai-glyph (step-tinted fill,
-         ring in dark, darkened icon and no ring in light), scaled to the
-         pill: 30px / 8px radius against the glyph's 36px / 10px. */
       .ai-pill.is-current .ai-pill-icon {
         display: grid;
         place-items: center;
@@ -14073,18 +14027,10 @@
         height: 30px;
         margin-block: -3px;
         flex-shrink: 0;
-        box-sizing: border-box;
-        border-radius: 8px;
-        background: color-mix(in oklab, var(--ai-accent) 16%, transparent);
-        border: 1px solid color-mix(in oklab, var(--ai-accent) 42%, transparent);
-        color: var(--ai-accent);
       }
-      :root[data-theme="light"] .ai-pill.is-current .ai-pill-icon {
-        background: color-mix(in oklab, var(--ai-accent) 14%, transparent);
-        border: none;
-        color: color-mix(in oklab, var(--ai-accent) 80%, #000);
-      }
-      .ai-pill-icon svg { width: 18px; height: 18px; }
+      .ai-pill-icon .raised-piece { width: 30px; height: 30px; }
+      /* on the lavender pill the paper is white again */
+      :root[data-theme="light"] .ai-pill-icon .raised-piece { --gp-s1: #fff; --gp-s2: #f3f1ff; }
 
       /* The current step's content: under the row, above the window. */
       .ai-compact-summary,

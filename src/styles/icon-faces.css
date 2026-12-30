@@ -31,65 +31,17 @@
 .fa-brands {
   font-family: 'Font Awesome 6 Brands';
 }
-.fa-comments::before {
-  content: "\f086";
-}
-.fa-clipboard-list::before {
-  content: "\f46d";
-}
-.fa-swatchbook::before {
-  content: "\f5c3";
-}
-.fa-sitemap::before {
-  content: "\f0e8";
-}
-.fa-users::before {
-  content: "\f0c0";
-}
 .fa-chevron-up::before {
   content: "\f077";
-}
-.fa-headset::before {
-  content: "\f590";
-}
-.fa-puzzle-piece::before {
-  content: "\f12e";
-}
-.fa-magnifying-glass-chart::before {
-  content: "\e522";
-}
-.fa-chart-line::before {
-  content: "\f201";
 }
 .fa-arrow-right::before {
   content: "\f061";
 }
-.fa-cube::before {
-  content: "\f1b2";
-}
-.fa-mobile-alt::before {
-  content: "\f3cd";
-}
-.fa-route::before {
-  content: "\f4d7";
-}
 .fa-comment::before {
   content: "\f075";
 }
-.fa-landmark::before {
-  content: "\f66f";
-}
-.fa-flask::before {
-  content: "\f0c3";
-}
 .fa-arrow-up::before {
   content: "\f062";
-}
-.fa-rocket::before {
-  content: "\f135";
-}
-.fa-robot::before {
-  content: "\f544";
 }
 :root,
 :host {
@@ -182,6 +134,9 @@
 .ph.ph-arrow-right:before {
   content: "\e06c";
 }
+.ph.ph-bank:before {
+  content: "\e0b4";
+}
 .ph.ph-browsers:before {
   content: "\e0f6";
 }
@@ -191,17 +146,17 @@
 .ph.ph-chart-bar:before {
   content: "\e150";
 }
+.ph.ph-chart-line-up:before {
+  content: "\e156";
+}
 .ph.ph-chat-circle-text:before {
   content: "\e16e";
 }
-.ph.ph-check:before {
-  content: "\e182";
+.ph.ph-chats-circle:before {
+  content: "\e17e";
 }
 .ph.ph-check-circle:before {
   content: "\e184";
-}
-.ph.ph-circle:before {
-  content: "\e18a";
 }
 .ph.ph-clipboard-text:before {
   content: "\e198";
@@ -218,6 +173,9 @@
 .ph.ph-cursor-click:before {
   content: "\e7c8";
 }
+.ph.ph-device-mobile:before {
+  content: "\e1e0";
+}
 .ph.ph-diamond:before {
   content: "\e1ec";
 }
@@ -229,6 +187,9 @@
 }
 .ph.ph-film-strip:before {
   content: "\e792";
+}
+.ph.ph-flask:before {
+  content: "\e79e";
 }
 .ph.ph-flow-arrow:before {
   content: "\e6ec";
@@ -242,11 +203,8 @@
 .ph.ph-grid-four:before {
   content: "\e296";
 }
-.ph.ph-hash:before {
-  content: "\e2a2";
-}
-.ph.ph-info:before {
-  content: "\e2ce";
+.ph.ph-headset:before {
+  content: "\e584";
 }
 .ph.ph-magnifying-glass:before {
   content: "\e30c";
@@ -254,26 +212,26 @@
 .ph.ph-map-pin:before {
   content: "\e316";
 }
+.ph.ph-monitor:before {
+  content: "\e32e";
+}
 .ph.ph-note-pencil:before {
   content: "\e34c";
-}
-.ph.ph-package:before {
-  content: "\e390";
 }
 .ph.ph-palette:before {
   content: "\e6c8";
 }
-.ph.ph-phone:before {
-  content: "\e3b8";
+.ph.ph-path:before {
+  content: "\e39c";
+}
+.ph.ph-puzzle-piece:before {
+  content: "\e596";
 }
 .ph.ph-robot:before {
   content: "\e762";
 }
 .ph.ph-rocket-launch:before {
   content: "\e3fe";
-}
-.ph.ph-shield-check:before {
-  content: "\e40c";
 }
 .ph.ph-sketch-logo:before {
   content: "\e42c";
@@ -286,6 +244,9 @@
 }
 .ph.ph-star:before {
   content: "\e46a";
+}
+.ph.ph-swatches:before {
+  content: "\e5b8";
 }
 .ph.ph-tree-structure:before {
   content: "\e67c";
@@ -334,6 +295,9 @@
 .ph-bold.ph-arrow-right:before {
   content: "\e06c";
 }
+.ph-bold.ph-bank:before {
+  content: "\e0b4";
+}
 .ph-bold.ph-browsers:before {
   content: "\e0f6";
 }
@@ -343,17 +307,17 @@
 .ph-bold.ph-chart-bar:before {
   content: "\e150";
 }
+.ph-bold.ph-chart-line-up:before {
+  content: "\e156";
+}
 .ph-bold.ph-chat-circle-text:before {
   content: "\e16e";
 }
-.ph-bold.ph-check:before {
-  content: "\e182";
+.ph-bold.ph-chats-circle:before {
+  content: "\e17e";
 }
 .ph-bold.ph-check-circle:before {
   content: "\e184";
-}
-.ph-bold.ph-circle:before {
-  content: "\e18a";
 }
 .ph-bold.ph-clipboard-text:before {
   content: "\e198";
@@ -370,6 +334,9 @@
 .ph-bold.ph-cursor-click:before {
   content: "\e7c8";
 }
+.ph-bold.ph-device-mobile:before {
+  content: "\e1e0";
+}
 .ph-bold.ph-diamond:before {
   content: "\e1ec";
 }
@@ -381,6 +348,9 @@
 }
 .ph-bold.ph-film-strip:before {
   content: "\e792";
+}
+.ph-bold.ph-flask:before {
+  content: "\e79e";
 }
 .ph-bold.ph-flow-arrow:before {
   content: "\e6ec";
@@ -394,11 +364,8 @@
 .ph-bold.ph-grid-four:before {
   content: "\e296";
 }
-.ph-bold.ph-hash:before {
-  content: "\e2a2";
-}
-.ph-bold.ph-info:before {
-  content: "\e2ce";
+.ph-bold.ph-headset:before {
+  content: "\e584";
 }
 .ph-bold.ph-magnifying-glass:before {
   content: "\e30c";
@@ -406,26 +373,26 @@
 .ph-bold.ph-map-pin:before {
   content: "\e316";
 }
+.ph-bold.ph-monitor:before {
+  content: "\e32e";
+}
 .ph-bold.ph-note-pencil:before {
   content: "\e34c";
-}
-.ph-bold.ph-package:before {
-  content: "\e390";
 }
 .ph-bold.ph-palette:before {
   content: "\e6c8";
 }
-.ph-bold.ph-phone:before {
-  content: "\e3b8";
+.ph-bold.ph-path:before {
+  content: "\e39c";
+}
+.ph-bold.ph-puzzle-piece:before {
+  content: "\e596";
 }
 .ph-bold.ph-robot:before {
   content: "\e762";
 }
 .ph-bold.ph-rocket-launch:before {
   content: "\e3fe";
-}
-.ph-bold.ph-shield-check:before {
-  content: "\e40c";
 }
 .ph-bold.ph-sketch-logo:before {
   content: "\e42c";
@@ -438,6 +405,9 @@
 }
 .ph-bold.ph-star:before {
   content: "\e46a";
+}
+.ph-bold.ph-swatches:before {
+  content: "\e5b8";
 }
 .ph-bold.ph-tree-structure:before {
   content: "\e67c";
@@ -486,6 +456,9 @@
 .ph-fill.ph-arrow-right:before {
   content: "\e06c";
 }
+.ph-fill.ph-bank:before {
+  content: "\e0b4";
+}
 .ph-fill.ph-browsers:before {
   content: "\e0f6";
 }
@@ -495,17 +468,17 @@
 .ph-fill.ph-chart-bar:before {
   content: "\e150";
 }
+.ph-fill.ph-chart-line-up:before {
+  content: "\e156";
+}
 .ph-fill.ph-chat-circle-text:before {
   content: "\e16e";
 }
-.ph-fill.ph-check:before {
-  content: "\e182";
+.ph-fill.ph-chats-circle:before {
+  content: "\e17e";
 }
 .ph-fill.ph-check-circle:before {
   content: "\e184";
-}
-.ph-fill.ph-circle:before {
-  content: "\e18a";
 }
 .ph-fill.ph-clipboard-text:before {
   content: "\e198";
@@ -522,6 +495,9 @@
 .ph-fill.ph-cursor-click:before {
   content: "\e7c8";
 }
+.ph-fill.ph-device-mobile:before {
+  content: "\e1e0";
+}
 .ph-fill.ph-diamond:before {
   content: "\e1ec";
 }
@@ -533,6 +509,9 @@
 }
 .ph-fill.ph-film-strip:before {
   content: "\e792";
+}
+.ph-fill.ph-flask:before {
+  content: "\e79e";
 }
 .ph-fill.ph-flow-arrow:before {
   content: "\e6ec";
@@ -546,11 +525,8 @@
 .ph-fill.ph-grid-four:before {
   content: "\e296";
 }
-.ph-fill.ph-hash:before {
-  content: "\e2a2";
-}
-.ph-fill.ph-info:before {
-  content: "\e2ce";
+.ph-fill.ph-headset:before {
+  content: "\e584";
 }
 .ph-fill.ph-magnifying-glass:before {
   content: "\e30c";
@@ -558,26 +534,26 @@
 .ph-fill.ph-map-pin:before {
   content: "\e316";
 }
+.ph-fill.ph-monitor:before {
+  content: "\e32e";
+}
 .ph-fill.ph-note-pencil:before {
   content: "\e34c";
-}
-.ph-fill.ph-package:before {
-  content: "\e390";
 }
 .ph-fill.ph-palette:before {
   content: "\e6c8";
 }
-.ph-fill.ph-phone:before {
-  content: "\e3b8";
+.ph-fill.ph-path:before {
+  content: "\e39c";
+}
+.ph-fill.ph-puzzle-piece:before {
+  content: "\e596";
 }
 .ph-fill.ph-robot:before {
   content: "\e762";
 }
 .ph-fill.ph-rocket-launch:before {
   content: "\e3fe";
-}
-.ph-fill.ph-shield-check:before {
-  content: "\e40c";
 }
 .ph-fill.ph-sketch-logo:before {
   content: "\e42c";
@@ -590,6 +566,9 @@
 }
 .ph-fill.ph-star:before {
   content: "\e46a";
+}
+.ph-fill.ph-swatches:before {
+  content: "\e5b8";
 }
 .ph-fill.ph-tree-structure:before {
   content: "\e67c";

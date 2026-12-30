@@ -37,7 +37,10 @@ export function useCardGlow(rootId: string) {
       const onMove = (e: MouseEvent) => {
         if (document.documentElement.getAttribute('data-theme') === 'light') return;
         const r = card.getBoundingClientRect();
-        set(`${e.clientX - r.left}px`, `${e.clientY - r.top}px`);
+        // the rect is in screen px, the gradients in the card's own: on the
+        // scaled Overview wall (--wall-scale) the light would trail the cursor
+        const k = card.offsetWidth ? r.width / card.offsetWidth || 1 : 1;
+        set(`${(e.clientX - r.left) / k}px`, `${(e.clientY - r.top) / k}px`);
       };
       const onLeave = () => set(OFF, OFF);
       card.addEventListener('mousemove', onMove);

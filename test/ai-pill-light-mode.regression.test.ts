@@ -41,38 +41,36 @@ describe('How I Use AI pills in light mode', () => {
     expect(css).toMatch(/\.ai-viewer \+ \.ai-classify > \.ai-chips-header \{\s*margin-top: 68px;/);
   });
 
-  // Regression (phones): the selected pill's 1.5px light-cyan ring was hard to
-  // see on white. Light mode: a soft 2px ring in the step colour, no fill,
-  // and a shallower raise than the other pills so it reads as pressed.
-  it('marks the selected compact pill in light mode as pressed, with a coloured ring only', () => {
-    const block = css.match(/:root\[data-theme="light"\] \.ai-pill\.is-current:not\(\.is-open\) \.ai-pill-bg,\s*:root\[data-theme="light"\] \.ai-pill\.is-current:not\(\.is-open\):hover \.ai-pill-bg \{([^}]*)\}/);
-    expect(block, 'light current-pill rule').not.toBeNull();
-    expect(block![1]).toMatch(/inset 0 0 0 2px color-mix\(in oklab, var\(--ai-accent\) 55%, transparent\),/);
-    expect(block![1]).toMatch(/var\(--neu-pressed\);/);
-    expect(block![1]).not.toMatch(/background/);
+  // Phones: the selected pill is a filled shape, no outline: violet in dark,
+  // lavender and a shallower raise than the other pills in light.
+  it('marks the selected compact pill with a fill, not a ring', () => {
+    const dark = css.match(/\n {6}\.ai-pill\.is-current:not\(\.is-open\) \.ai-pill-bg \{([^}]*)\}/)?.[1];
+    expect(dark).toMatch(/background: linear-gradient\([^;]*var\(--ai-accent\)/);
+    expect(dark).not.toMatch(/box-shadow/);
+    const light = css.match(/:root\[data-theme="light"\] \.ai-pill\.is-current:not\(\.is-open\) \.ai-pill-bg,\s*:root\[data-theme="light"\] \.ai-pill\.is-current:not\(\.is-open\):hover \.ai-pill-bg \{([^}]*)\}/)?.[1];
+    expect(light).toMatch(/background: var\(--pc-h\);\s*box-shadow: var\(--neu-pressed\);/);
   });
 
-  // Phones: the selected pill's icon sits in the desktop .ai-glyph's rounded,
-  // step-tinted box (ringed in dark; no ring and a darker icon in light).
-  it('boxes the selected compact pill icon like the desktop glyph', () => {
-    const dark = css.match(/\n {6}\.ai-pill\.is-current \.ai-pill-icon \{([^}]*)\}/)?.[1];
-    expect(dark).toMatch(/border-radius:\s*8px;/);
-    expect(dark).toMatch(/background: color-mix\(in oklab, var\(--ai-accent\) 16%, transparent\);/);
-    expect(dark).toMatch(/border: 1px solid color-mix\(in oklab, var\(--ai-accent\) 42%, transparent\);/);
-    const light = css.match(/:root\[data-theme="light"\] \.ai-pill\.is-current \.ai-pill-icon \{([^}]*)\}/)?.[1];
-    expect(light).toMatch(/border: none;/);
-    expect(light).toMatch(/color: color-mix\(in oklab, var\(--ai-accent\) 80%, #000\);/);
+  // The raised pieces stand on the card itself, on desktop and phones alike.
+  it('puts no tile behind the step pieces', () => {
+    expect(css).toMatch(/\.ai-viewer \.ai-pill \.ai-glyph \{ background: none; border: 0; \}/);
+    const icon = css.match(/\n {6}\.ai-pill\.is-current \.ai-pill-icon \{([^}]*)\}/)?.[1];
+    expect(icon).toMatch(/width: 30px;/);
+    expect(icon).not.toMatch(/background|border/);
   });
 
-  it('gives the open card a plain --neu-bg background, no step-colour tint', () => {
+  it('draws no edge line on the pills, the open card, the tags or the nav buttons', () => {
+    const glass = fs.readFileSync(path.resolve(__dirname, '../src/styles/glass-cards.css'), 'utf8');
+    const rules = [...(css + glass).replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]*)\{([^{}]*)\}/g)]
+      .filter(([, sel]) => /\.ai-pill-bg\s*(,|$)|\.ai-viewer-nav-btn|\.ai-viewer \.ai-tag/.test(sel));
+    expect(rules.length).toBeGreaterThan(6);
+    for (const [, sel, body] of rules) expect(body, sel).not.toMatch(/inset 0 0 0|border: 1/);
+  });
+
+  it('gives the open card a plain --neu-bg background, no tint', () => {
     const block = css.match(/:root\[data-theme="light"\] \.ai-pill\.is-open \.ai-pill-bg,\s*:root\[data-theme="light"\] \.ai-pill\.is-open:hover \.ai-pill-bg \{([^}]*)\}/);
     expect(block, 'light open-card rule').not.toBeNull();
-    expect(block![1]).toMatch(/background:\s*var\(--neu-bg\);/);
-    expect(block![1]).not.toMatch(/background:[^;]*--ai-accent/);
-    // …but reads as pressed: the dark card's 1px step-colour ring and the
-    // shallow --neu-pressed raise, which hover doesn't lift.
-    expect(block![1]).toMatch(/box-shadow: inset 0 0 0 1px color-mix\(in oklab, var\(--ai-accent\) 32%, transparent\), var\(--neu-pressed\);/);
-    expect(css).toMatch(/\n {4}\.ai-pill\.is-open \.ai-pill-bg \{[^}]*inset 0 0 0 1px color-mix\(in oklab, var\(--ai-accent\) 32%, transparent\)/);
+    expect(block![1]).toMatch(/background:\s*var\(--neu-bg\);\s*box-shadow: var\(--neu-raised-sm\);/);
   });
 
   // Desktop: ⌃ ⌄ sit like apple.com's MacBook Pro viewer — stacked in their

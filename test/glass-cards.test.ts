@@ -30,8 +30,6 @@ describe('glass cards', () => {
       if (at < 0) continue;
       expect(base.slice(at, base.indexOf('}', at)), sel).not.toMatch(/border-color/);
     }
-    // the AI pills: their own --border, unchanged on hover
-    expect(css).toMatch(/\.ai-pill-bg,\s*:root:not\(\[data-theme="light"\]\) \.ai-pill:not\(\.is-open\):hover \.ai-pill-bg \{\s*box-shadow: inset 0 0 0 var\(--glass-card-edge-w\) var\(--border\);/);
   });
 
   it('puts coloured blobs behind the glass', () => {

@@ -133,21 +133,21 @@ export default function ContactSection() {
                 <div className="contact-card sc-card rise-card">
                   <div className="card-title">Contact Info</div>
                   <div className="crow">
-                    <div className="icon-circle"><i className="ph-fill ph-map-pin" style={{ fontSize: '18px' }}></i></div>
+                    <i className="ph-fill ph-map-pin" aria-hidden="true" />
                     <div>
                       <div className="rl">Location</div>
                       <div className="rv">Taipei, Taiwan</div>
                     </div>
                   </div>
                   <div className="crow">
-                    <div className="icon-circle"><i className="ph-fill ph-envelope-simple" style={{ fontSize: '18px' }}></i></div>
+                    <i className="ph-fill ph-envelope-simple" aria-hidden="true" />
                     <div>
                       <div className="rl">Email</div>
                       <div className="rv"><a href="mailto:lyfun0202@gmail.com">lyfun0202@gmail.com</a></div>
                     </div>
                   </div>
                   <div className="crow">
-                    <div className="icon-circle"><i className="ph-fill ph-phone" style={{ fontSize: '18px' }}></i></div>
+                    <i className="ph-fill ph-device-mobile" aria-hidden="true" />
                     <div>
                       <div className="rl">Phone</div>
                       <div className="rv">+886-928051947</div>
@@ -167,10 +167,7 @@ export default function ContactSection() {
                     <span className="sn">GitHub</span><span className="sv">Lagrange1994</span>
                   </a>
                   <a className="slink" href="https://lagrange1994.github.io/TimLinPortfolio" target="_blank" rel="noreferrer">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                      <rect x="2" y="3" width="20" height="14" rx="2" />
-                      <path d="M8 21h8M12 17v4" />
-                    </svg>
+                    <i className="ph-fill ph-monitor" aria-hidden="true" />
                     <span className="sn">Portfolio</span><span className="sv">lagrange1994.github.io</span>
                   </a>
                 </div>

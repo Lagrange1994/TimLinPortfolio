@@ -173,7 +173,7 @@ describe('flowRows', () => {
     for (const sel of ['overview-mosaic', 'overview-flow-panel', 'overview-design-stage', 'domain-swap-stage']) {
       expect(css, sel).toMatch(new RegExp(`\\.${sel} \\{[^}]*rotate: var\\(--wall-tilt\\);`));
     }
-    expect(css).toMatch(/\.stat-glass-icon \{[^}]*transform: rotate\(var\(--wall-tilt\)\);/);
+    expect(css).toMatch(/\.stat-piece \{[^}]*transform: rotate\(var\(--wall-tilt\)\);/);
     expect(css).toContain('0%, 100% { transform: rotate(var(--wall-tilt)) translateY(0); }');
     // the picker grows from its bottom-right corner; the button may overlap it
     expect(css).toMatch(/\.overview-flow-panel \{[^}]*scale: 1\.12;\s*transform-origin: 100% 100%;/);

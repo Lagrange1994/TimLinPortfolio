@@ -1,0 +1,187 @@
+/* Overview wall: every card but the profile one stands on a brand-violet
+   see-through ground: a gradient, the card grain and one cut-paper shape. Loaded after
+   glass-cards.css. Borders, shadows and hover rings stay the site's own;
+   the profile card, the notch's round buttons and the tools' toolbar are
+   left alone.
+
+   Four grounds: deep (g, h), vivid (v), pale (m), plus light theme's white
+   (w). --wall-0/1/2 are the gradient's stops, --wall-paper the shape's
+   tone, --wall-ink / --wall-soft the title and body colours on it. */
+
+/* ---- grounds, dark theme ---- */
+:root:not([data-theme="light"]) #overview .about-cta-card {
+  --wall-0: #1f1859; --wall-1: #2a2268; --wall-2: #3b2f9a; --wall-paper: #352b80;
+}
+:root:not([data-theme="light"]) #overview :is(.overview-works-card, .bento-area-projects) {
+  --wall-0: #2c2374; --wall-1: #3a3088; --wall-2: #4e40bd; --wall-paper: #483ba6;
+}
+#overview :is(.overview-flow-card, .bento-area-years) {
+  --wall-0: #4a38d8; --wall-1: #5b4fe0; --wall-2: #6b5cf0; --wall-paper: #4a3dcb;
+}
+#overview .bento-area-domains,
+:root:not([data-theme="light"]) #overview .overview-design {
+  --wall-0: #b9b1ff; --wall-1: #a79ff0; --wall-2: #9085ee; --wall-paper: #b9b2f8;
+}
+
+/* ---- grounds, light theme ---- */
+:root[data-theme="light"] #overview :is(.overview-design, .bento-area-projects) {
+  --wall-0: #d9d4fc; --wall-1: #c9c3f5; --wall-2: #b4aaf4; --wall-paper: #d8d3fb;
+}
+:root[data-theme="light"] #overview .overview-works-card {
+  --wall-0: #f1efff; --wall-1: #e4e1fa; --wall-2: #d0c9f9; --wall-paper: #d6d1f8;
+}
+:root[data-theme="light"] #overview .about-cta-card {
+  --wall-0: #fff; --wall-1: #fff; --wall-2: #ece9ff; --wall-paper: #efedfd;
+}
+
+/* ---- inks: pale grounds by default, white on the deep ones ---- */
+#overview {
+  --wall-ink: #1e1850;
+  --wall-soft: #3d3677;
+  --wall-num: #1e1850;
+  --wall-suffix: #e8496b;
+  --wall-btn: #1e1850;
+  --wall-btn-hover: #2f2770;
+  --wall-btn-ink: #fff;
+}
+#overview :is(.overview-flow-card, .bento-area-years),
+:root:not([data-theme="light"]) #overview :is(.overview-works-card, .bento-area-projects, .about-cta-card) {
+  --wall-ink: #fff;
+  --wall-soft: rgba(255, 255, 255, .88);
+  --wall-num: #fff;
+}
+#overview .bento-area-years { --wall-suffix: #ffc2cf; }
+:root:not([data-theme="light"]) #overview .bento-area-projects { --wall-suffix: #ff6584; }
+:root[data-theme="light"] #overview .bento-area-projects { --wall-num: #5b4fe0; }
+/* a dark pill would sink into the deep ground */
+:root:not([data-theme="light"]) #overview .overview-works-card {
+  --wall-btn: #e9e6fb;
+  --wall-btn-hover: #fff;
+  --wall-btn-ink: #1e1850;
+}
+
+/* ---- the cut-paper shape: a slope rising to the right, or a disc ---- */
+#overview .overview-works-card { --wall-cut: 56%; }
+#overview .overview-design { --wall-cut: 58%; }
+#overview .bento-area-projects { --wall-cut: 60%; }
+#overview .about-cta-card { --wall-cut: 66%; }
+#overview :is(.overview-works-card, .overview-design, .bento-area-projects, .about-cta-card) {
+  --wall-tone: color-mix(in srgb, var(--wall-paper) 60%, transparent);
+  --wall-shape: linear-gradient(172deg, transparent calc(var(--wall-cut) - .4px), var(--wall-tone) calc(var(--wall-cut) + .4px));
+}
+#overview .overview-flow-card { --wall-at: 100% 100%; --wall-r: 210px; }
+#overview .bento-area-years { --wall-at: 100% 100%; --wall-r: 150px; }
+#overview .bento-area-domains { --wall-at: 92% 70%; --wall-r: 190px; }
+#overview :is(.overview-flow-card, .bento-area-years, .bento-area-domains) {
+  --wall-tone: color-mix(in srgb, var(--wall-paper) 60%, transparent);
+  --wall-shape: radial-gradient(circle at var(--wall-at), var(--wall-tone) calc(var(--wall-r) - .4px), transparent calc(var(--wall-r) + .4px));
+}
+
+/* !important: the stat tiles' and the light CTA's own grounds are */
+#overview :is(.overview-works-card, .overview-flow-card, .overview-design, .bento-stat-big, .about-cta-card) {
+  --works-ground: var(--wall-0);
+  background:
+    var(--noise-grain) 0 0 / 180px 180px repeat,
+    var(--wall-shape) border-box,
+    linear-gradient(150deg, rgb(from var(--wall-sheen-c) r g b / var(--wall-sheen)), transparent 42%) border-box,
+    linear-gradient(160deg,
+      rgb(from var(--wall-0) r g b / var(--wall-a0)),
+      rgb(from var(--wall-1) r g b / var(--wall-a1)) 55%,
+      rgb(from var(--wall-2) r g b / var(--wall-a2))) border-box !important;
+}
+
+/* ---- see-through: the grounds let the light behind the wall in, most at
+   the far corner, least under the title. Vivid and pale grounds keep more
+   colour: white or dark text has to stay readable on them. ---- */
+#overview { --wall-a0: .62; --wall-a1: .5; --wall-a2: .4; --wall-sheen: .16; --wall-sheen-c: #8f7bff; }
+#overview :is(.overview-flow-card, .bento-area-years) { --wall-a0: .86; --wall-a1: .74; --wall-a2: .56; }
+#overview .bento-area-domains,
+:root:not([data-theme="light"]) #overview .overview-design { --wall-a0: .94; --wall-a1: .86; --wall-a2: .7; --wall-sheen: .3; --wall-sheen-c: #d3c9ff; --wall-soft: #2c2560; }
+:root[data-theme="light"] #overview { --wall-a0: .7; --wall-a1: .56; --wall-a2: .42; --wall-sheen: .5; --wall-sheen-c: #fff; }
+:root[data-theme="light"] #overview .bento-area-domains { --wall-a0: .8; --wall-a1: .66; --wall-a2: .5; --wall-sheen: .35; --wall-sheen-c: #fff; }
+:root[data-theme="light"] #overview :is(.overview-flow-card, .bento-area-years) { --wall-a0: .98; --wall-a1: .94; --wall-a2: .78; --wall-sheen: .04; }
+
+/* the light itself: soft violet, blue and coral pools behind the cards
+   (plain gradients, already soft, so no filter) */
+#overview .overview-grid { isolation: isolate; }
+#overview .overview-grid::before {
+  content: "";
+  position: absolute;
+  /* every pool fades out inside this box, so its edges never show */
+  inset: -64px 0;
+  z-index: -1;
+  background:
+    radial-gradient(30% 40% at 58% 32%, rgb(from var(--pool-a) r g b / var(--pool)), transparent 70%),
+    radial-gradient(18% 40% at 87% 36%, rgb(from var(--pool-b) r g b / var(--pool)), transparent 70%),
+    radial-gradient(24% 30% at 18% 78%, rgb(from var(--pool-b) r g b / var(--pool)), transparent 70%),
+    radial-gradient(24% 30% at 44% 78%, rgb(from var(--pool-c) r g b / var(--pool)), transparent 70%),
+    radial-gradient(20% 30% at 85% 78%, rgb(from var(--pool-a) r g b / var(--pool)), transparent 70%);
+  pointer-events: none;
+}
+/* the wall stacks into one tall column here: round pools down its length,
+   since percentages of it would stretch them into stripes */
+@media (max-width: 1024px) {
+  #overview .overview-grid { position: relative; }
+  #overview .overview-grid::before {
+    inset: 0 -16px;
+    background:
+      radial-gradient(340px 340px at 85% 26%, rgb(from var(--pool-a) r g b / var(--pool)), transparent 70%),
+      radial-gradient(320px 320px at 10% 44%, rgb(from var(--pool-b) r g b / var(--pool)), transparent 70%),
+      radial-gradient(320px 320px at 90% 60%, rgb(from var(--pool-c) r g b / var(--pool)), transparent 70%),
+      radial-gradient(300px 300px at 12% 76%, rgb(from var(--pool-b) r g b / var(--pool)), transparent 70%),
+      radial-gradient(260px 200px at 70% 92%, rgb(from var(--pool-a) r g b / var(--pool)), transparent 70%);
+  }
+}
+@media (min-width: 768px) and (max-width: 1024px) {
+  #overview .overview-grid::before { inset: 0 -32px; }
+}
+#overview { --pool-a: #7c5cff; --pool-b: #3f8cff; --pool-c: #b45cff; --pool: .75; }
+:root[data-theme="light"] #overview { --pool-a: #a99bff; --pool-b: #8fc0ff; --pool-c: #dcb0ff; --pool: .6; }
+
+/* ---- text ---- */
+#overview .overview-grid :is(.bento-label, .overview-works-title, .about-status) {
+  color: var(--wall-ink) !important;
+  text-shadow: none;
+}
+#overview .overview-grid :is(.bento-text, .bento-text b, .bento-text strong, .bento-point > span:not(.bento-point-label), .bento-caption, .overview-design-sub, .overview-design-step-name) {
+  color: var(--wall-soft) !important;
+}
+#overview .bento-stat-big .bento-caption { font-weight: 500; text-shadow: none; }
+#overview .bento-stat-big :is(.digit-col-inner span, .stat-suffix) {
+  background: none !important;
+  color: var(--wall-num) !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+#overview .bento-stat-big .stat-num-wrap .stat-suffix { color: var(--wall-suffix) !important; }
+#overview .bento-stat-big .stat-num-wrap { filter: none !important; }
+:root #overview .overview-card-btn { background: var(--wall-btn); color: var(--wall-btn-ink); }
+:root #overview .overview-card-btn:hover { background: var(--wall-btn-hover); }
+:root:not([data-theme="light"]) #overview .bento-point-label { background: #3a3088; color: #fff; }
+:root[data-theme="light"] #overview .bento-point-label { background: #e4e1fa; color: #1e1850; }
+#overview .overview-flow-dot { background: #e8496b; }
+#overview .overview-flow-band { background: #e4e1fa; }
+/* the raised piece in lavender where the ground is its own violet */
+#overview .bento-area-years .stat-piece {
+  --gp-l1: #eae7ff; --gp-l2: #c3bcf5;
+  --gp-v1: #40359a; --gp-v2: #2a2268; --gp-v3: #1e1850;
+  --gp-s1: #f6f4ff; --gp-s2: #c0b8f0;
+}
+
+/* ---- room for text beside the pictures ---- */
+/* the label on two lines, clear of the piece */
+#overview :is(.bento-area-years, .bento-area-projects) > .bento-label { max-width: 6.2em; }
+@media (min-width: 1025px) {
+  #overview .overview-works-head { width: 176px; }
+}
+
+/* ---- the cursor's light: a small soft pool in the ground's own violet.
+   The site's fills the whole card at 40%, which on a see-through ground
+   recolours it and washes the text out. Dark theme only, like the site's. */
+#overview { --wall-light: rgba(150, 125, 255, .34); }
+#overview .bento-area-domains { --wall-light: rgba(255, 255, 255, .42); }
+#overview .card-spotlight::before {
+  background: radial-gradient(220px circle at var(--mouse-x) var(--mouse-y),
+    var(--wall-light), rgb(from var(--wall-light) r g b / calc(alpha * .35)) 45%, transparent 100%);
+}
+/* the second, white fill on top of it goes; the ring on the edge stays */
+#overview .sc-card > .sc-overlay { display: none; }

@@ -79,9 +79,9 @@ describe('About content', () => {
       for (const key of ['about_intro1_short', 'about_intro2_short', 'about_cta_text'] as const) {
         const labels = translations[lang][key].match(/<span class="bento-point-label">.*?<\/span>/g)!;
         for (const l of labels) {
-          const icon = l.match(/<i class="ph-bold (ph-[a-z-]+)" aria-hidden="true"><\/i>/)?.[1];
+          const icon = l.match(/<i class="ph-fill (ph-[a-z-]+)" aria-hidden="true"><\/i>/)?.[1];
           expect(icon, l).toBeTruthy();
-          expect(icons).toContain(`.ph-bold.${icon}:before`);
+          expect(icons).toContain(`.ph-fill.${icon}:before`);
         }
       }
     }
@@ -203,11 +203,12 @@ describe('About content', () => {
     for (const area of ['years', 'projects', 'domains']) expect(wall).toMatch(new RegExp(`bento-stat-big bento-area-${area}`));
     // the phone rules shrinking Service Domains' digit must not win over it
     expect(css).toMatch(/\.bento-card\.bento-stat-big \.digit-col-inner span,/);
-    // Years / Projects: a big frosted-glass icon tile, bottom-right
-    expect(wall).toMatch(/bento-area-years rise-card">\s*<span className="card-glass-highlight" aria-hidden="true" \/>\s*<div className="stat-glass-icon" aria-hidden="true"><i className="ph-bold ph-clock" \/><\/div>/);
-    expect(wall).toMatch(/bento-area-projects rise-card">\s*<span className="card-glass-highlight" aria-hidden="true" \/>\s*<div className="stat-glass-icon" aria-hidden="true"><i className="ph-bold ph-squares-four" \/><\/div>/);
+    // Years / Projects: a big raised piece, bottom-right, no tile behind it
+    expect(wall).toMatch(/bento-area-years rise-card">\s*<span className="card-glass-highlight" aria-hidden="true" \/>\s*<div className="stat-piece" aria-hidden="true"><RaisedPiece id="years" \/><\/div>/);
+    expect(wall).toMatch(/bento-area-projects rise-card">\s*<span className="card-glass-highlight" aria-hidden="true" \/>\s*<div className="stat-piece" aria-hidden="true"><RaisedPiece id="projects" \/><\/div>/);
     // big, and pushed past the right / bottom edges so the card crops it
-    expect(css).toMatch(/\.stat-glass-icon \{[^}]*position: absolute;[^}]*right: -24px;[^}]*bottom: -24px;[^}]*width: 120px;[^}]*backdrop-filter: blur\(8px\);/);
+    expect(css).toMatch(/\.stat-piece \{[^}]*position: absolute;[^}]*right: -12px;[^}]*bottom: -14px;/);
+    expect(css).toContain('.stat-piece .raised-piece { width: 96px; height: 96px; }');
     // the principle cards: the intro cards' top-down tint, in the capsules' purple
     expect(css).toMatch(/\.bento-card\.bento-principle \{\s*--card-tint: rgba\(108, 99, 255, \.24\);\s*border-color: rgba\(108, 99, 255, \.34\);/);
     // each tile its own page colour, purple to blue: #8A2BE2, #6C63FF, #00D4FF
@@ -216,8 +217,6 @@ describe('About content', () => {
     expect(css).toContain(':is(.about-grid, .overview-grid) .bento-card.bento-stat-big.bento-area-domains { --tone: 0, 212, 255; }');
     // dark mode: deep and low-light, from each tile's own colour
     expect(css).toMatch(/:root:not\(\[data-theme="light"\]\) :is\(\.about-grid, \.overview-grid\) \.bento-card\.bento-stat-big \{\s*--tone-deep: oklch\(from rgb\(var\(--tone\)\) \.3 \.13 h\);/);
-    // light mode: same size, faded so it doesn't fight the label
-    expect(css).toMatch(/:root\[data-theme="light"\] \.stat-glass-icon \{[^}]*opacity: \.4;/);
     // the intro cards carry no floating icon art: the logos sit inline in the copy
     expect(tsx).not.toMatch(/about-float|about-orbit/);
     expect(css).not.toMatch(/\.about-float|\.about-orbit/);
@@ -237,7 +236,7 @@ describe('About content', () => {
     // its content
     expect(css).toMatch(/\.bento-area-workflow \.ai-flow-stepper \{[^}]*padding-top: 20px;/);
     // kept out of the "lift every child above the spotlight" rule
-    expect(css).toContain(':not(.domain-swap-stage):not(.stat-glass-icon):not(.notch-outline) {');
+    expect(css).toContain(':not(.domain-swap-stage):not(.stat-piece):not(.notch-outline) {');
     // Projects keeps its own (green) colour
     expect(wall).toContain('bento-card bento-human card-spotlight sc-card bento-stat-big bento-area-projects');
     expect(css).toMatch(/\.bento-card\.bento-stat-big,[\s\S]*?linear-gradient\(160deg, var\(--tone-deep\) 0%, var\(--tone-vivid\) 55%, var\(--tone-bright\) 100%\) !important;/);

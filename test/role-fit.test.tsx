@@ -48,7 +48,7 @@ describe('For You: proof by role, a mosaic of four points', () => {
     const caps = [...container.querySelectorAll('.fit-card > .fit-cap')];
     expect(caps).toHaveLength(16);
     for (const c of caps) expect([...c.children].map(n => n.tagName)).toEqual(['H3', 'P']);
-    for (const i of ['ph-check', 'ph-arrow-right', 'ph-map-pin']) expect(icons).toContain(`.ph-bold.${i}:before`);
+    for (const i of ['ph-arrow-right']) expect(icons).toContain(`.ph-bold.${i}:before`);
   });
 
   it('shows cut-paper drawings, and the real thing where there is one', () => {
