@@ -4615,6 +4615,28 @@
       border-color: rgba(var(--ai-spectrum-rgb),  .3);
     }
 
+    /* Design Principles and What I Do: glass with no edge line, like the For You
+       cards. The border keeps its width (NotchCard reads it) but has no
+       colour; no top sheen, no ring under the cursor, none on the tag tray */
+    .about-col .bento-card.sc-card {
+      border-color: transparent;
+      box-shadow: var(--card-shadow-md);
+    }
+    .about-col .bento-card > .card-glass-highlight,
+    .about-col .bento-card.sc-card::after,
+    .about-col .notch-ring { display: none; }
+    .about-col .about-notch-tags:has(> .about-proof-tag) {
+      border-color: transparent;
+      background: linear-gradient(120deg,
+        color-mix(in oklab, var(--tone-vivid) 20%, transparent),
+        color-mix(in oklab, var(--tone-bright) 20%, transparent)) border-box;
+      box-shadow: none;
+    }
+    :root[data-theme="light"] .about-col .about-notch-tags:has(> .about-proof-tag) {
+      background: var(--neu-bg);
+      box-shadow: var(--neu-raised-sm);
+    }
+
     /* Glass top-edge highlight — a thin white line fading out at both ends.
        .ai-card draws it as its own ::before; every other card
        (.bento-card, .process-card, .tech-item) has its ::before/::after
@@ -8313,23 +8335,44 @@
       animation-delay: calc(var(--i, 0) * 70ms);
     }
 
-    /* a scene fills its card: flat, in the cut-paper colours
-       (cut-paper.css); the live ones keep clear of the plate */
-    .skill-card-art.fit-art {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px 20px;
-      line-height: normal;
-      background: var(--pc-g);
+    /* the card is flat paper in its drawing's ground colour (data-ground,
+       cut-paper.css), a second colour cut across part of it; no border */
+    .fit-mosaic > .fit-card {
+      --fit-ground: var(--pc-g);
+      --fit-ink: #1e1850;
+      --fit-copy: #2a2268;
+      border: 0;
+      background: var(--fit-ground);
+      color: var(--fit-ink);
     }
-    .fit-card--loop .fit-art { padding-bottom: 80px; }
-    .fit-art > .pc { position: absolute; inset: 0; }
-    /* and the picture climbs the same way (Overview's and the works' tilt);
-       its ground runs on past the board, so the corners stay covered */
-    .fit-card--paper:not(.fit-poster) .fit-art > .pc { overflow: visible; scale: .9; }
-    /* (3D's blocks and the five stages already climb: they stand level) */
-    .fit-card--paper:not(.fit-poster) .fit-art > .pc:not([data-pc="fit-3d"], [data-pc="fit-stages"]) { rotate: -5deg; }
+    :root:not([data-theme="light"]) .fit-mosaic > .fit-card {
+      --fit-ink: #ffffff;
+      --fit-copy: #e9e6fb;
+      box-shadow: 0 18px 40px -20px rgba(0, 0, 0, .7);
+    }
+    /* day: a tighter lit side than the page's, or it hazes the dark card next door */
+    :root[data-theme="light"] .fit-mosaic > .fit-card { box-shadow: 6px 8px 18px var(--neu-shadow-dark), -2px -2px 5px var(--neu-shadow-light); }
+    .fit-mosaic > .fit-card[data-ground="h"] { --fit-ground: var(--pc-h); }
+    :root .fit-mosaic > .fit-card[data-ground="m"] { --fit-ground: var(--pc-m); --fit-ink: #1e1850; --fit-copy: #2a2268; }
+    :root .fit-mosaic > .fit-card:is([data-ground="s"], [data-ground="v"]) { --fit-ground: var(--pc-s); --fit-ink: #ffffff; --fit-copy: #e9e6fb; }
+    :root .fit-mosaic > .fit-card[data-ground="v"] { --fit-ground: var(--pc-v); }
+    /* night: the violet a step deeper, so the white words read on it */
+    :root:not([data-theme="light"]) .fit-mosaic > .fit-card[data-ground="v"] { --fit-ground: color-mix(in oklab, var(--pc-v), var(--pc-k) 22%); }
+    .fit-art::before { content: ""; position: absolute; inset: 0; background: var(--cut, none); clip-path: var(--cut-at, none); }
+    .skill-card-art.fit-art { border-radius: inherit; corner-shape: inherit; }
+    /* --art: the drawing's width; its foot and right edge sit on the card's */
+    .fit-card { --art: 100%; }
+    .fit-art > .pc { position: absolute; inset: auto 0 0 auto; width: var(--art); height: auto; overflow: visible; }
+    @media (min-width: 768px) {
+      .fit-panels > :not(:first-child) .fit-card:nth-child(1) { --art: 66%; }
+      .fit-panels > :not(:first-child) .fit-card:nth-child(2) { --art: 78%; }
+      .fit-panels > * .fit-card:nth-child(3) { --art: 52%; }
+    }
+    /* tablets: the last card is no longer the tall one */
+    @media (min-width: 768px) and (max-width: 1024px) {
+      .fit-panels > :not(:first-child) .fit-card:nth-child(1) { --art: 60%; }
+      .fit-panels > * .fit-card:nth-child(4) { --art: 82%; }
+    }
 
     /* four role tabs share the block's width */
     .fit-showcase .process-tabs.fit-tabs { width: 100%; max-width: 440px; }
@@ -8339,8 +8382,6 @@
     .fit-cards:not(.is-active) :not(.pc *),
     .fit-cards:not(.is-active) *::before,
     .fit-cards:not(.is-active) *::after { animation: none !important; }
-
-    .fit-logo i { font-size: 20px; color: #5a49d6; }
 
     /* the card lights up inside under the pointer (trackPointerSpot) */
     .fit-spot {
@@ -8358,89 +8399,72 @@
     .touch-input .fit-spot,
     :root[data-theme="light"] .fit-spot { display: none; }
 
-    /* The live scenes (RoleFit.tsx) */
-
-    .fit-card--loop .skill-card-art.fit-art { background: var(--pc-s); }
-
-    /* Posters (Experience, Shipped, Domains): the number is the picture, at
-       the right; the words stand on the card at the left, without the plate */
-    .fit-poster { --poster-ink: #fff; --cap: 36%; }
-    /* the whole number, however narrow the card */
-    .fit-poster:not(.fit-poster--domains) .fit-art > .pc { inset: auto 0 0; height: auto; aspect-ratio: 440 / 280; overflow: visible; }
-    .fit-poster--years .skill-card-art.fit-art { background: var(--pc-v); }
-    /* dark: the main violet a step deeper, so white words read on it */
-    :root:not([data-theme="light"]) .fit-poster--years .skill-card-art.fit-art { background: color-mix(in oklab, var(--pc-v), var(--pc-k) 22%); }
-    .fit-poster--shipped { --cap: 33%; }
-    .fit-poster--shipped .skill-card-art.fit-art { background: var(--pc-s); }
-    .fit-poster--domains { --poster-ink: var(--pc-w); --cap: 186px; }
-    :root[data-theme="light"] .fit-poster--domains { --poster-ink: var(--pc-k); }
-    @media (min-width: 768px) {
-      .fit-mosaic > .fit-card.fit-poster > .fit-cap {
-        top: 24px;
-        left: 28px;
-        bottom: auto;
-        padding: 0;
-        max-width: var(--cap);
-        background: none;
-        box-shadow: none;
-      }
-      .fit-poster .fit-logo { display: none; }
-      .fit-mosaic > .fit-card.fit-poster .skill-card-name,
-      .fit-mosaic > .fit-card.fit-poster .skill-card-desc { color: var(--poster-ink); }
-    }
-
-    /* Domains: the 6 over the words, then six buildings up a flight of
-       steps, each under its industry's name */
-    .fit-poster--domains { --side: 236px; --riser: 12px; }
-    .fit-mosaic > .fit-card.fit-poster--domains > .fit-cap { top: auto; bottom: 24px; }
-    .fit-poster--domains .skill-card-art.fit-art { padding: 0 0 0 var(--side); }
-    .fit-art > .pc[data-pc="fit-six"] { inset: 24px auto auto 28px; width: 88px; height: 120px; }
+    /* Domains: the 6 under the words, then six buildings up a flight of glass
+       steps, each step with its industry's name */
+    .fit-card--domains { --side: 236px; --riser: 14px; }
+    .fit-card--domains .fit-art { padding-left: var(--side); }
+    .fit-art > .pc[data-pc="fit-six"] { inset: auto auto 22px 28px; width: 96px; }
     .fit-domains {
       display: grid;
       grid-template-columns: repeat(6, minmax(0, 1fr));
-      align-self: stretch;
       width: 100%;
+      height: 100%;
+      line-height: normal;
     }
-    .fit-domain { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 8px; min-width: 0; border-bottom: calc(16px + var(--n) * var(--riser)) solid var(--pc-v); }
-    .fit-domain:nth-child(even) { border-color: var(--pc-n); }
-    .fit-domain > .pc { flex: none; width: 104%; height: auto; }
+    /* by night: dusk-toned steps, and the dark parts of the buildings lifted
+       off the dark card */
+    :root:not([data-theme="light"]) .fit-domains { --gp-s1: #d3ccf8; --gp-s2: #9c90e0; --gp-se: #e6e1ff; --pc-s: #b7aef7; --pc-n: #5a4ec4; }
+    .fit-domain { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; min-width: 0; }
+    .fit-domain > .pc { flex: none; width: 86%; height: auto; }
     .fit-domain i {
-      padding: 3px 10px;
-      border-radius: 9999px;
-      background: var(--pc-w);
-      color: var(--pc-k);
-      font-size: 12px;
+      order: 1;
+      align-self: stretch;
+      height: calc(52px + var(--n) * var(--riser));
+      padding-top: 14px;
+      border: solid var(--gp-se);
+      border-width: 1.5px 0 0 1.5px;
+      border-radius: 12px 0 0;
+      background: linear-gradient(135deg, var(--gp-s1), var(--gp-s2));
+      box-shadow: -4px 0 10px -4px rgba(95, 90, 154, .35);
+      color: var(--gp-k);
+      font-size: 14px;
       font-style: normal;
-      font-weight: 600;
+      font-weight: 700;
       line-height: 1.35;
+      text-align: center;
       white-space: nowrap;
     }
 
     /* LogoLoop: two rows of the stack, running opposite ways */
+    .fit-card--loop .fit-art { display: grid; align-items: center; padding-top: 72px; line-height: normal; }
     .fit-loop {
       display: grid;
-      gap: 12px;
+      gap: 6px;
       width: 100%;
       overflow: hidden;
       -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
       mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
     }
-    .fit-loop-track { display: flex; gap: 10px; width: max-content; animation: fit-loop 12s linear infinite; }
-    .fit-loop-track--back { animation-direction: reverse; animation-duration: 14s; }
+    .fit-loop-track { display: flex; gap: 12px; width: max-content; padding-block: 6px 14px; animation: fit-loop 24s linear infinite; }
+    .fit-loop-track--back { animation-direction: reverse; animation-duration: 28s; }
     .fit-loop b {
       display: inline-flex;
       align-items: center;
       gap: 7px;
       padding: 11px 18px 11px 15px;
       border-radius: 9999px;
-      background: var(--pc-n);
+      border: 1.5px solid var(--gp-se);
+      background: linear-gradient(135deg, var(--gp-s1), var(--gp-s2));
+      box-shadow: 3px 5px 10px -3px rgba(95, 90, 154, .35);
+      color: var(--gp-k);
       font-size: 16px;
       font-weight: 600;
       white-space: nowrap;
     }
     .fit-loop b img { width: 19px; height: 19px; flex-shrink: 0; object-fit: contain; }
-    .fit-loop-track--back b img { opacity: .85; }
-    @keyframes fit-loop { to { translate: -50% 0; } }
+    /* the white marks, on the pale chips */
+    .fit-loop b img[src$="/ffffff"] { filter: invert(1); }
+    @keyframes fit-loop { to { translate: calc(-50% - 6px) 0; } }
 
     /* the hand-over tile under the right card: a link to Contact, in the
        logo's gradient so it reads as the one thing to do here */
@@ -8491,10 +8515,9 @@
 
     /* narrow desktops: six columns still hold the longest name (Manufacturing) */
     @media (min-width: 1025px) and (max-width: 1280px) {
-      .fit-poster--domains { --side: 190px; --cap: 150px; }
-      .fit-poster--shipped { --cap: 62%; }
-      .fit-domain i { padding: 2px 4px; font-size: 10px; }
-      .fit-art > .pc[data-pc="fit-six"] { width: 70px; height: 95px; }
+      .fit-card--domains { --side: 170px; }
+      .fit-domain i { font-size: 11px; }
+      .fit-art > .pc[data-pc="fit-six"] { width: 78px; }
       /* the tile's button under its words */
       .fit-mosaic > .fit-next { grid-template-columns: minmax(0, 1fr); gap: 4px; padding-block: 10px; }
       .fit-next-text { font-size: 16px; text-wrap: wrap; }
@@ -8509,9 +8532,10 @@
     }
 
     @media (max-width: 1024px) {
-      .fit-mosaic { grid-template-rows: none; grid-auto-rows: 260px; }
-      .fit-poster--domains { --side: 200px; --cap: 158px; }
-      .fit-domain i { padding: 2px 7px; font-size: 11px; }
+      .fit-mosaic { grid-template-rows: 260px 260px 340px; }
+      .fit-card--domains { --side: 170px; }
+      .fit-domain i { font-size: 11px; }
+      .fit-art > .pc[data-pc="fit-six"] { width: 78px; }
       /* two, the wide one across, then the last beside the tile; a step
          between the two of a row */
       .fit-mosaic > .fit-card:nth-child(2) { margin-top: 0; }
@@ -8522,23 +8546,19 @@
       /* under the words, clear of the floating buttons */
       .fit-next-btn { justify-self: start; margin-top: 8px; }
     }
-    /* phones: one a row, the caption under the scene */
+    /* phones: one a row, the drawing under the words */
     @media (max-width: 767px) {
-      .fit-mosaic { grid-auto-rows: auto; }
+      .fit-mosaic { grid-template-rows: none; grid-auto-rows: auto; }
       .fit-mosaic > .fit-card:nth-child(n) { margin-top: 0; }
-      .fit-mosaic > .fit-card:nth-child(n) { grid-column: 1 / -1; display: flex; flex-direction: column; }
-      .fit-card > .skill-card-art.fit-art { position: relative; inset: auto; height: 176px; padding: 14px; justify-content: center; }
-      .fit-card > .fit-cap { position: static; width: auto; max-width: none; padding: 12px 14px; border-radius: 0; box-shadow: none; }
+      .fit-mosaic > .fit-card:nth-child(n) { grid-column: 1 / -1; height: 340px; }
       .fit-mosaic > .fit-next:nth-child(n) { grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr) auto; }
       .fit-next-btn { margin-top: 0; }
-      /* the number in the middle: its drawing keeps it at the right */
-      .fit-poster:not(.fit-poster--domains) .fit-art > .pc { inset: 0 auto auto calc(50% - 184px); width: 277px; }
-      .fit-poster--shipped .fit-art > .pc[data-pc] { left: calc(50% - 196px); }
       /* the street in two rows of three, the words carry the 6 */
-      .fit-poster--domains > .skill-card-art.fit-art { height: 330px; padding: 0; }
+      .fit-mosaic > .fit-card--domains:nth-child(n) { height: 440px; }
+      .fit-card--domains .fit-art { padding: 110px 0 0; }
       .fit-art > .pc[data-pc="fit-six"] { display: none; }
-      .fit-domains { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 1fr; background: none; }
-      .fit-domain { border-bottom-width: calc(10px + var(--n3) * 8px); }
+      .fit-domains { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 1fr; }
+      .fit-domain i { height: calc(36px + var(--n3) * 10px); padding-top: 8px; font-size: 12px; }
       .fit-domain > .pc { width: 78px; }
       .fit-next-text { font-size: 18px; }
       .fit-loop b { padding: 10px 16px 10px 13px; font-size: 14px; }
@@ -10967,24 +10987,21 @@
     }
     :root[data-theme="light"] .skill-card { box-shadow: var(--neu-raised); }
 
-    /* a point's words, on a plate over its picture */
-    .fit-cap {
-      position: absolute;
-      left: 14px;
-      bottom: 14px;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      box-sizing: border-box;
-      width: max-content;
-      max-width: calc(100% - 28px);
-      padding: 8px 18px 8px 8px;
-      border-radius: 18px;
-      background: #17122f;
-      color: #fff;
-      box-shadow: 0 8px 24px -10px rgba(30, 24, 80, .5);
+    /* a point's words, at its card's top left */
+    .fit-cap { position: absolute; top: 20px; left: 26px; max-width: calc(100% - 52px); }
+    /* the display face has one weight: a browser-made bold smears its letters */
+    .fit-cap .skill-card-name,
+    .fit-next-text { font-synthesis: none; letter-spacing: 0; }
+    .fit-cap .skill-card-desc { color: var(--fit-copy); font-size: 14px; font-weight: 500; word-break: keep-all; overflow-wrap: anywhere; }
+    @media (min-width: 768px) {
+      .fit-card:is(:nth-child(1), :nth-child(2)) .fit-cap { max-width: 204px; }
+      .fit-card:nth-child(3) .fit-cap { max-width: 254px; }
+      .fit-card:nth-child(4) .fit-cap { max-width: 312px; }
     }
-    :root[data-theme="light"] .fit-cap { background: #fff; color: var(--text); }
+    @media (max-width: 767px) {
+      /* clear of the lamp (Focus) */
+      .fit-card--paper:nth-child(3) .fit-cap { max-width: 215px; }
+    }
 
     /* My Skills: two stepped columns of cards, the left one lower */
     .skills-cards {

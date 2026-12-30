@@ -2,8 +2,9 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { DEFS } from '../src/components/fitArt';
 import CutPaper, { PLAY_AT, REWIND_RATE, __resetCutPaperForTest, hasPlayed, replay } from '../src/components/CutPaper';
-import { CUT_PAPER, type CutPaperId } from '../src/components/cutPaperArt';
+import { CUT_PAPER, drawing, type CutPaperId } from '../src/components/cutPaperArt';
 
 const css = readFileSync(resolve(__dirname, '../src/styles/cut-paper.css'), 'utf8').replace(/\r\n/g, '\n');
 const ids = Object.keys(CUT_PAPER) as CutPaperId[];
@@ -44,6 +45,15 @@ afterEach(() => {
   delete (Element.prototype as unknown as { getAnimations?: unknown }).getAnimations;
 });
 
+const lum = (h: string) => { const x = h.length === 4 ? '#' + [...h.slice(1)].map(c => c + c).join('') : h; const [r, g, b] = [1, 3, 5].map(i => parseInt(x.slice(i, i + 2), 16) / 255).map(v => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+const ratio = (a: string, b: string) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+// the two theme blocks of each palette
+const themes = () => {
+  const day = [...css.matchAll(/\n:root \{([^}]*)\}/g)].map(m => m[1]), night = [...css.matchAll(/:root:not\(\[data-theme="light"\]\) \{([^}]*)\}/g)].map(m => m[1]);
+  const pick = (l: string[], p: string) => l.find(b => b.includes(p))!;
+  return { light: pick(day, '--gp-s1'), dark: pick(night, '--gp-s1'), paperLight: pick(day, '--pc-g:'), paperDark: pick(night, '--pc-g:') };
+};
+
 describe('cut-paper drawings', () => {
   it('cover every place that shows one', () => {
     expect(ids).toHaveLength(39);
@@ -54,18 +64,63 @@ describe('cut-paper drawings', () => {
     for (const f of ['SkillsSection', 'OverviewSection', 'TechDemos']) expect(readFileSync(resolve(__dirname, `../src/components/${f}.tsx`), 'utf8')).not.toContain('CutPaper');
   });
 
-  it('are flat: theme colour roles only, no gradients, filters or text', () => {
+  it('stand on flat grounds in the theme\'s colour roles', () => {
     for (const id of ids) {
-      const { html } = CUT_PAPER[id];
-      expect(html, id).not.toMatch(/gradient|filter|<text|#[0-9a-f]{6}/i);
-      for (const [, v] of html.matchAll(/(?:fill|stroke)="([^"]+)"/g)) expect(v, id).toMatch(/^(none|var\(--pc-[a-z]\))$/);
-      // one coral accent somewhere in every picture
-      expect(html, id).toContain('var(--pc-c)');
+      const { html, ground } = drawing(id);
+      expect(html, id).not.toMatch(/<text|#[0-9a-f]{6}/i);
+      // the buildings stand on For You's steps; everything else names its ground
+      if (id.startsWith('domain-')) {
+        expect(html, id).not.toMatch(/gradient|filter/i);
+        for (const [, v] of html.matchAll(/(?:fill|stroke)="([^"]+)"/g)) expect(v, id).toMatch(/^(none|var\(--pc-[a-z]\))$/);
+        expect(html, id).toContain('var(--pc-c)');
+        continue;
+      }
+      expect(ground, id).toMatch(/^[ghmvsy]$/);
+      // For You's cards carry the ground themselves (RoleFit); the others draw it, running on past the board
+      const own = html.match(/<rect x="-300" y="-400" width="1300" height="1200" fill="var\(--pc-([a-z])\)"\/>/);
+      expect(!!own, id).toBe(!id.startsWith('fit-'));
     }
     const roles = [...new Set(ids.flatMap(id => [...CUT_PAPER[id].html.matchAll(/--pc-[a-z]\b/g)].map(m => m[0])))];
     const light = css.match(/\n:root \{([^}]*)\}/)![1];
     const dark = css.match(/:root:not\(\[data-theme="light"\]\) \{([^}]*)\}/)![1];
     for (const r of roles) { expect(light).toContain(`${r}: #`); expect(dark).toContain(`${r}: #`); }
+  });
+
+  it('are raised pieces and one pane of glass, in colours that switch with the theme and the ground', () => {
+    const raised = ids.filter(i => !i.startsWith('domain-'));
+    for (const id of raised) {
+      const { html } = CUT_PAPER[id];
+      for (const [, v] of html.matchAll(/(?:fill|stroke|stop-color|flood-color)="([^"]+)"/g)) expect(v, id).toMatch(/^(none|var\(--(gp-[a-z]+\d?|pc-[a-z])\)|url\(#\{u\}[a-z]\))$/);
+      // every id it points at is one it defines
+      const defined = [...html.matchAll(/ id="(\{u\}[a-z]+)"/g)].map(m => m[1]);
+      expect(new Set(defined).size, id).toBe(defined.length);
+      for (const [, u] of html.matchAll(/url\(#([^)]+)\)/g)) expect(defined, id).toContain(u);
+      // the numeral is one piece; every other picture has its pane and its coral
+      const panes = html.match(/filter="url\(#\{u\}b\)"/g)?.length ?? 0;
+      expect(panes, id).toBe(id === 'fit-six' ? 0 : 1);
+      if (id !== 'fit-six') expect(html.replace(DEFS, ''), id).toMatch(/url\(#\{u\}c\)|--gp-c\d/);
+      // the violet lead passes through a vivid middle stop, never a grey one
+      expect(html, id).toContain('<stop offset="0.5" stop-color="var(--gp-v2)"/>');
+    }
+    const roles = [...new Set(raised.flatMap(id => [...CUT_PAPER[id].html.matchAll(/--gp-[a-z]+\d?/g)].map(m => m[0])))];
+    const { light } = themes();
+    for (const r of roles) expect(light, r).toContain(r + ':');
+  });
+
+  it('no ground swallows its pieces, by day or night', () => {
+    const { light, dark, paperLight, paperDark } = themes();
+    const block = (g: string) => [...css.matchAll(/((?:[^{}\n]*\[data-ground="\w"\],?\n?)+) \{([^}]*)\}/g)].filter(m => m[1].includes(`"${g}"`));
+    const val = (r: string, g: string, night: boolean) => {
+      const own = block(g).filter(m => m[1].split(',\n').some(sel => sel.includes(`"${g}"`) && (night ? !sel.startsWith(':root[data-theme="light"]') : !sel.includes(':not(')))).map(m => m[2]).reverse();
+      for (const src of [...own, ...(night ? [dark] : []), light]) { const m = src.match(new RegExp(`--gp-${r}: (#[0-9a-f]{3,6})`)); if (m) return m[1]; }
+      throw new Error(r);
+    };
+    for (const night of [false, true]) for (const g of ['g', 'h', 'm', 'v', 's']) {
+      const bg = (night ? paperDark : paperLight).match(new RegExp(`--pc-${g}: (#[0-9a-f]{6})`))![1];
+      // the violet lead stands off its ground, ink reads on the pale pieces
+      expect(ratio(val('v2', g, night), bg), `v2 on ${g} ${night}`).toBeGreaterThanOrEqual(2);
+      expect(ratio(val('k', g, night), val('s2', g, night)), `k on s2, ${g}`).toBeGreaterThanOrEqual(4.5);
+    }
   });
 
   it('each moving part has its own keyframes, ending on the finished picture', () => {
@@ -129,6 +184,11 @@ describe('CutPaper', () => {
     expect(new Set(clips).size).toBe(clips.length);
     expect(container.innerHTML).not.toContain('{u}');
     for (const g of container.querySelectorAll('[clip-path]')) expect(clips).toContain(g.getAttribute('clip-path')!.slice(5, -1));
+  });
+
+  it('names its ground, so its pieces take the shades that read on it', () => {
+    const { container } = render(<><CutPaper id="skill-dora" /><CutPaper id="domain-gov" /></>);
+    expect([...container.querySelectorAll('svg')].map(s => s.getAttribute('data-ground'))).toEqual(['s', null]);
   });
 
   it('fits its box as asked', () => {

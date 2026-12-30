@@ -2,7 +2,7 @@ import { describe, it, expect, afterEach } from 'vitest';
 import { readFileSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { render, cleanup, fireEvent } from '@testing-library/react';
-import RoleFit, { DOMAIN_ART, FIT_ROLES, LOOP_STACK, findRole, nextRoleIndex } from '../src/components/RoleFit';
+import RoleFit, { DOMAIN_ART, FIT_ROLES, LOOP_STACK, cardGround, findRole, nextRoleIndex } from '../src/components/RoleFit';
 import { CUT_PAPER } from '../src/components/cutPaperArt';
 import { LangProvider } from '../src/context/LangContext';
 import { translations } from '../src/i18n/translations';
@@ -37,18 +37,17 @@ describe('For You: proof by role, a mosaic of four points', () => {
     expect(css).toContain('.fit-mosaic > .fit-card:nth-child(1) { margin-top: calc(var(--step) * 2); }');
     expect(css).toContain('.fit-mosaic > .fit-card:nth-child(2) { margin-top: var(--step); }');
     expect(css).toContain('grid-template-rows: 306px 82px 142px 46px;');
-    // the drawings climb too, but for the ones that already do
-    expect(css).toMatch(/\.pc:not\(\[data-pc="fit-3d"\], \[data-pc="fit-stages"\]\) \{ rotate: -5deg; \}/);
+    // phones and tablets have their own rows
+    expect(css).toContain('.fit-mosaic { grid-template-rows: 260px 260px 340px; }');
   });
 
-  it('four roles of four cards; every card an icon from the subset and a scene', () => {
+  it('four roles of four cards, each a name, a line and a scene; no icon beside the name', () => {
     expect(FIT_ROLES.map(r => r.id)).toEqual(['recruiter', 'pm', 'engineer', 'client']);
-    for (const r of FIT_ROLES) {
-      expect(r.cards).toHaveLength(4);
-      for (const c of r.cards) {
-        expect(icons, c.icon).toContain(`.ph-bold.${c.icon}:before`);
-      }
-    }
+    for (const r of FIT_ROLES) expect(r.cards).toHaveLength(4);
+    const { container } = mount();
+    const caps = [...container.querySelectorAll('.fit-card > .fit-cap')];
+    expect(caps).toHaveLength(16);
+    for (const c of caps) expect([...c.children].map(n => n.tagName)).toEqual(['H3', 'P']);
     for (const i of ['ph-check', 'ph-arrow-right', 'ph-map-pin']) expect(icons).toContain(`.ph-bold.${i}:before`);
   });
 
@@ -58,15 +57,9 @@ describe('For You: proof by role, a mosaic of four points', () => {
     const scenes = () => [...shown(container).querySelectorAll('.fit-card')].map(c => [...c.classList].find(x => x.startsWith('fit-card--'))!.slice(10));
     expect(scenes()).toEqual(['paper', 'paper', 'domains', 'paper']);
     expect(papers()).toEqual(['fit-years', 'fit-shipped', 'fit-english']);
-    // the first three are posters: the number is the picture, the words on the card
-    const posters = [...container.querySelectorAll('.fit-poster')];
-    expect(posters.map(p => [...p.classList].at(-1))).toEqual(['fit-poster--years', 'fit-poster--shipped', 'fit-poster--domains']);
-    expect(posters.every(p => shown(container).contains(p))).toBe(true);
-    // Experience: a tear-off calendar of five pages, one a year
-    expect(CUT_PAPER['fit-years'].html.match(/width="190" height="212"/g)).toHaveLength(5);
-    // Shipped: small screens inside the 1 and the 3
-    expect(CUT_PAPER['fit-shipped'].html).toMatch(/<clipPath id="\{u\}n"><path [^>]+\/><path [^>]+\/><\/clipPath>/);
-    expect(shown(container).querySelector('.fit-poster--domains .fit-art > svg.pc')!.getAttribute('data-pc')).toBe('fit-six');
+    // Experience: a calendar, one sheet a year; the front one is the glass pane
+    expect(CUT_PAPER['fit-years'].html.match(/<g class="pc-/g)!.length).toBeGreaterThanOrEqual(5);
+    expect(shown(container).querySelector('.fit-card--domains .fit-art > svg.pc')!.getAttribute('data-pc')).toBe('fit-six');
     for (const lang of ['zh', 'en'] as const) expect(FIT_ROLES[0].cards[0].text[lang]).not.toMatch(/^(年|Years)/);
     // Domains: a street of six buildings, each with its industry, in the page's language
     const domains = [...shown(container).querySelectorAll('.fit-domains > .fit-domain')];
@@ -79,8 +72,8 @@ describe('For You: proof by role, a mosaic of four points', () => {
     fireEvent.click(getByRole('tab', { name: 'Engineer' }));
     expect(scenes()).toEqual(['paper', 'paper', 'loop', 'paper']);
     expect(papers()).toEqual(['fit-handoff', 'fit-frontend', 'fit-3d']);
-    // LogoLoop: two rows, each its items twice for the seamless run
-    expect([...shown(container).querySelectorAll('.fit-loop-track')].map(t => t.children.length)).toEqual([12, 12]);
+    // LogoLoop: two rows, each half of a row (two sets) is wider than the card, so no gap shows
+    expect([...shown(container).querySelectorAll('.fit-loop-track')].map(t => t.children.length)).toEqual([24, 24]);
     // every item carries its logo, beside the name
     const pills = [...shown(container).querySelectorAll('.fit-loop-track b')];
     expect(pills.every(b => b.firstElementChild?.tagName === 'IMG' && b.querySelector('img')!.getAttribute('alt') === '')).toBe(true);
@@ -94,9 +87,37 @@ describe('For You: proof by role, a mosaic of four points', () => {
     expect([...used].sort()).toEqual(Object.keys(CUT_PAPER).filter(id => id.startsWith('fit-')).sort());
   });
 
-  it('a drawing fills its flat panel, and coming back to a tab does not replay it', () => {
-    expect(css).toMatch(/\.skill-card-art\.fit-art \{[^}]*background: var\(--pc-g\);/);
-    expect(css).toContain('.fit-art > .pc { position: absolute; inset: 0; }');
+  it('a card is flat paper in its drawing\'s ground colour, words at the top left', () => {
+    expect(css).toContain('.fit-art > .pc { position: absolute; inset: auto 0 0 auto; width: var(--art); height: auto; overflow: visible; }');
+    expect(css).toContain('.fit-cap { position: absolute; top: 20px; left: 26px;');
+    // more specific than .skill-card, whose violet panel comes later in the file
+    const day = css.match(/\n {4}\.fit-mosaic > \.fit-card \{([^}]*)\}/g)!.join('');
+    const night = css.match(/:root:not\(\[data-theme="light"\]\) \.fit-mosaic > \.fit-card \{([^}]*)\}/)![1];
+    expect(day).toContain('background: var(--fit-ground);');
+    // words are solid colours in both themes, never see-through; no fake bold on the one-weight display face
+    for (const b of [day, night]) for (const v of ['--fit-ink', '--fit-copy']) expect(b).toMatch(new RegExp(`${v}: #[0-9a-f]{6};`));
+    expect(css).toContain('.fit-cap .skill-card-desc { color: var(--fit-copy); font-size: 14px; font-weight: 500;');
+    expect(css).toMatch(/\.fit-next-text \{ font-synthesis: none;/);
+    // every ground but the default has its colour
+    for (const g of ['h', 'm', 'v']) expect(css).toMatch(new RegExp(`\\.fit-card\\[data-ground="${g}"\\] \\{ --fit-ground: var\\(--pc-${g}\\);`));
+    // flat paper, no border, in either theme
+    expect(day).toContain('border: 0;');
+    expect(css).not.toContain('--fit-rim');
+  });
+
+  it('each card carries its ground, and the second colour cut across it', () => {
+    expect(cardGround({ kind: 'loop', items: [] })).toEqual({ ground: 's' });
+    expect(cardGround({ kind: 'domains' })).toEqual({ ground: 'g', cut: undefined });
+    const { container } = mount();
+    const cards = [...container.querySelectorAll<HTMLElement>('.fit-card')];
+    expect(cards.map(c => c.dataset.ground).join('')).toBe('vsgg' + 'mgsg' + 'hmsg' + 'gghm');
+    const english = cards[3];
+    expect(english.style.getPropertyValue('--cut')).toBe('var(--pc-h)');
+    expect(english.style.getPropertyValue('--cut-at')).toMatch(/^polygon\(/);
+    expect(cards[0].style.getPropertyValue('--cut')).toBe('');
+  });
+
+  it('coming back to a tab does not replay its drawings', () => {
     expect(css).toContain('.fit-cards:not(.is-active) :not(.pc *),');
   });
 

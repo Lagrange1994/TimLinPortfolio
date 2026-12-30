@@ -422,3 +422,17 @@ describe('About cards hold their width in every language', () => {
     expect(css).toMatch(/\.bento-area-domains \.bento-caption \{[^}]*position: relative;[^}]*z-index: 2;/);
   });
 });
+
+describe('Design Principles and What I Do cards have no edge line', () => {
+  it('no border colour, top sheen, highlight or cursor ring, on the cards or the tag tray', () => {
+    const rule = (sel: string) => css.match(new RegExp(`\\n {4}${sel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} \\{([^}]*)\\}`))![1];
+    const card = rule('.about-col .bento-card.sc-card');
+    expect(card).toContain('border-color: transparent;');
+    expect(card).not.toContain('--card-edge');
+    expect(rule('.about-col .notch-ring')).toContain('display: none;');
+    expect(css).toContain('.about-col .bento-card > .card-glass-highlight,\n    .about-col .bento-card.sc-card::after,\n    .about-col .notch-ring {');
+    const tray = rule('.about-col .about-notch-tags:has(> .about-proof-tag)');
+    expect(tray).toContain('border-color: transparent;');
+    expect(tray).toContain('box-shadow: none;');
+  });
+});

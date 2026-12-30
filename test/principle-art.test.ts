@@ -25,7 +25,7 @@ describe('design-principle pictures', () => {
     const svg = container.querySelector('svg')!;
     expect(svg.classList.contains('pc--bleed')).toBe(true);
     expect(svg.getAttribute('preserveAspectRatio')).toBe('xMidYMid meet');
-    expect(svg.querySelector('rect')!.getAttribute('height')).toBe('1000');
+    expect(svg.querySelector('rect')!.getAttribute('height')).toBe('1200');
     expect(css).toMatch(/\.pa-stage > \.pc \{\s*position: absolute;\s*inset: 0;/);
   });
 });

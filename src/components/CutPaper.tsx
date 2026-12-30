@@ -1,5 +1,5 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { CUT_PAPER, type CutPaperId } from './cutPaperArt';
+import { drawing, type CutPaperId } from './cutPaperArt';
 import '../styles/cut-paper.css';
 
 // One cut-paper illustration. It waits on its first frame until scrolled
@@ -56,7 +56,7 @@ type Props = {
 export default function CutPaper({ id, play = true, hover = true, fit = 'slice', className = '', onPlay }: Props) {
   const ref = useRef<SVGSVGElement>(null);
   const uid = useId().replace(/[^\w-]/g, '');
-  const { w, h, html } = CUT_PAPER[id];
+  const { w, h, ground, html } = drawing(id);
   const markup = useMemo(() => ({ __html: html.replaceAll('{u}', `${uid}-`) }), [html, uid]);
   const [armed, setArmed] = useState(() => !played.has(id) && typeof IntersectionObserver !== 'undefined');
   const onPlayRef = useRef(onPlay);
@@ -96,6 +96,7 @@ export default function CutPaper({ id, play = true, hover = true, fit = 'slice',
       ref={ref}
       className={cls}
       data-pc={id}
+      data-ground={ground}
       viewBox={`0 0 ${w} ${h}`}
       preserveAspectRatio={fit === 'slice-left' ? 'xMinYMid slice' : `xMidYMid ${fit === 'bleed' ? 'meet' : fit}`}
       aria-hidden="true"
