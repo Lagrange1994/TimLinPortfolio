@@ -27,7 +27,7 @@ describe('Overview wall grounds', () => {
     }
     // the pools sit under the cards, inside the grid's own stacking context
     expect(css).toContain('#overview .overview-grid { isolation: isolate; }');
-    expect(css).toMatch(/\.overview-grid::before \{[^}]*z-index: -1;[^}]*pointer-events: none;/);
+    expect(css).toMatch(/\.overview-glow \{[^}]*z-index: -1;[^}]*pointer-events: none;/);
   });
 
   it("leaves the cards' borders to the site's own rules", () => {

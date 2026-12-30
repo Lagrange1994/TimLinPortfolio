@@ -422,14 +422,14 @@ describe('About cards hold their width in every language', () => {
   });
 });
 
-describe('Design Principles and What I Do cards have no edge line', () => {
-  it('no border colour, top sheen, highlight or cursor ring, on the cards or the tag tray', () => {
+describe('Design Principles and What I Do cards have a white glass edge', () => {
+  it('white border, top highlight and cursor ring in dark; no edge on the tag tray or in light', () => {
     const rule = (sel: string) => css.match(new RegExp(`\\n {4}${sel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} \\{([^}]*)\\}`))![1];
     const card = rule('.about-col .bento-card.sc-card');
-    expect(card).toContain('border-color: transparent;');
-    expect(card).not.toContain('--card-edge');
-    expect(rule('.about-col .notch-ring')).toContain('display: none;');
-    expect(css).toContain('.about-col .bento-card > .card-glass-highlight,\n    .about-col .bento-card.sc-card::after,\n    .about-col .notch-ring {');
+    expect(card).toContain('border-color: rgba(255, 255, 255, .16);');
+    expect(card).toContain('var(--card-edge)');
+    expect(rule(':root[data-theme="light"] .about-col .bento-card.sc-card')).toContain('border-color: transparent;');
+    expect(css).not.toMatch(/\.about-col [^{}]*(card-glass-highlight|::after|notch-ring)[^{}]*\{[^}]*display: none/);
     const tray = rule('.about-col .about-notch-tags:has(> .about-proof-tag)');
     expect(tray).toContain('border-color: transparent;');
     expect(tray).toContain('box-shadow: none;');

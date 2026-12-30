@@ -51,17 +51,20 @@ describe('How I Use AI pills in light mode', () => {
     expect(light).toMatch(/background: var\(--pc-h\);\s*box-shadow: var\(--neu-pressed\);/);
   });
 
-  // The raised pieces stand on the card itself, on desktop and phones alike.
-  it('puts no tile behind the step pieces', () => {
-    expect(css).toMatch(/\.ai-viewer \.ai-pill \.ai-glyph \{ background: none; border: 0; \}/);
+  // The step icons stand on the card itself, on desktop and phones alike.
+  it('puts no tile behind the step icons', () => {
+    expect(css).toMatch(/\.ai-viewer \.ai-pills \.ai-pill \.ai-glyph \{ width: 40px; height: 40px; background: none; border: 0; \}/);
     const icon = css.match(/\n {6}\.ai-pill\.is-current \.ai-pill-icon \{([^}]*)\}/)?.[1];
     expect(icon).toMatch(/width: 30px;/);
     expect(icon).not.toMatch(/background|border/);
   });
 
-  it('draws no edge line on the pills, the open card, the tags or the nav buttons', () => {
-    const glass = fs.readFileSync(path.resolve(__dirname, '../src/styles/glass-cards.css'), 'utf8');
-    const rules = [...(css + glass).replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]*)\{([^{}]*)\}/g)]
+  // The white edge is the dark theme's; no step or violet tint in it.
+  it('edges the dark pills in white, the light ones, tags and nav buttons not at all', () => {
+    const glass = fs.readFileSync(path.resolve(__dirname, '../src/styles/glass-cards.css'), 'utf8').replace(/\r\n/g, '\n');
+    expect(glass).toMatch(/\n:root:not\(\[data-theme="light"\]\) \.ai-pill-bg \{\s*box-shadow: inset 0 0 0 var\(--glass-card-edge-w\) var\(--border\);/);
+    expect(glass).toMatch(/\.ai-pill\.is-open \.ai-pill-bg \{\s*box-shadow: inset 0 0 0 var\(--glass-card-edge-w\) rgba\(255, 255, 255, \.16\),/);
+    const rules = [...css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]*)\{([^{}]*)\}/g)]
       .filter(([, sel]) => /\.ai-pill-bg\s*(,|$)|\.ai-viewer-nav-btn|\.ai-viewer \.ai-tag/.test(sel));
     expect(rules.length).toBeGreaterThan(6);
     for (const [, sel, body] of rules) expect(body, sel).not.toMatch(/inset 0 0 0|border: 1/);

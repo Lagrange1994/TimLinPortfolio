@@ -24,7 +24,7 @@ describe('For You: proof by role, a mosaic of four points', () => {
     const show = container.querySelector('.skills-showcase.fit-showcase')!;
     expect(show.querySelector('.skills-intro .skills-chooser [role=tablist]')).not.toBeNull();
     expect([...shown(show).children].map(c => c.className)).toEqual(['fit-mosaic']);
-    expect(shown(show).querySelector('.fit-mosaic')!.lastElementChild!.className).toBe('skills-tag-tile fit-next');
+    expect(shown(show).querySelector('.fit-mosaic')!.lastElementChild!.className).toBe('about-notch notch-right fit-next');
     const cards = [...shown(show).querySelectorAll<HTMLElement>('.fit-mosaic > .fit-card')];
     expect(cards.map(c => c.querySelector('.skill-card-name')!.textContent)).toEqual(FIT_ROLES[0].cards.map(c => c.name));
     expect(cards.map(c => c.style.getPropertyValue('--i'))).toEqual(['0', '1', '2', '3']);
@@ -163,8 +163,13 @@ describe('For You: proof by role, a mosaic of four points', () => {
 
   it('the last tile hands over to Contact', () => {
     const { container } = mount();
-    const next = shown(container).querySelector<HTMLAnchorElement>('a.fit-next')!;
-    expect(next.getAttribute('href')).toBe('#contact');
+    const next = shown(container).querySelector<HTMLElement>('.fit-next')!;
+    // its button sits in the bottom-right notch, in the look of Overview's
+    const btn = next.querySelector<HTMLAnchorElement>('.about-notch-tags > a.btn-grad.about-cta-btn')!;
+    expect(btn.getAttribute('href')).toBe('#contact');
+    expect(css).toContain('.fit-next-btn::after { content: ""; position: absolute; inset: 0; }');
+    // it comes in with the mosaic, so nothing in it rises by itself
+    expect(next.querySelector('.rise-soft, .rise-card')).toBeNull();
     expect(next.querySelector('.skills-tag-tile-label')!.textContent).toBe('Next step');
     expect(next.textContent).toContain(translations.zh.fit_next_cta);
     // the logo's gradient, with its vivid middle stop (no grey in between)

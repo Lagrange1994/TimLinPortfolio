@@ -8,6 +8,7 @@ import { scrollToSectionAligned } from '../utils/navHeader';
 import { useProfileTilt } from '../utils/useProfileTilt';
 import { useDigitWheel } from '../utils/useDigitWheel';
 import { useCardGlow } from '../utils/useCardGlow';
+import { OVERVIEW_GLOWS, setupOverviewGlow } from '../utils/overviewGlow';
 import { PROJECTS } from '../data/projects';
 import { DOMAIN_COVERS } from '../data/domainCovers';
 import { DECK_FAN } from '../utils/deckFan';
@@ -94,6 +95,11 @@ export default function OverviewSection() {
   useCardGlow('overview');
 
   useEffect(() => {
+    const grid = fitRef.current?.querySelector<HTMLElement>('.overview-grid');
+    return grid ? setupOverviewGlow(grid) : undefined;
+  }, []);
+
+  useEffect(() => {
     const fit = fitRef.current;
     if (!fit) return;
     const apply = () => fit.style.setProperty('--wall-scale', String(wallScale(fit.clientWidth)));
@@ -121,6 +127,8 @@ export default function OverviewSection() {
         </div>
         <div className="overview-fit" ref={fitRef}>
         <div className="overview-grid" id="overview-grid">
+          {/* the light behind each card, coming in with it */}
+          {OVERVIEW_GLOWS.map(g => <span key={g.area} className={`overview-glow overview-glow--${g.area}`} aria-hidden="true" />)}
 
           {/* Profile: the pc-card, at the column's full height */}
           <div className="overview-area-profile overview-profile rise-card">

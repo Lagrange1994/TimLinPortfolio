@@ -101,39 +101,32 @@
 :root[data-theme="light"] #overview .bento-area-domains { --wall-a0: .8; --wall-a1: .66; --wall-a2: .5; --wall-sheen: .35; --wall-sheen-c: #fff; }
 :root[data-theme="light"] #overview :is(.overview-flow-card, .bento-area-years) { --wall-a0: .98; --wall-a1: .94; --wall-a2: .78; --wall-sheen: .04; }
 
-/* the light itself: soft violet, blue and coral pools behind the cards
-   (plain gradients, already soft, so no filter) */
+/* the light itself: a soft pool behind each card (plain gradients, already
+   soft, so no filter), laid on the card's own grid area. It comes in with
+   its card (utils/overviewGlow.ts), never before it. */
 #overview .overview-grid { isolation: isolate; }
-#overview .overview-grid::before {
-  content: "";
+#overview .overview-glow {
   position: absolute;
-  /* every pool fades out inside this box, so its edges never show */
-  inset: -64px 0;
+  /* fades out inside this box, so its edges never show */
+  inset: -56px -24px;
   z-index: -1;
-  background:
-    radial-gradient(30% 40% at 58% 32%, rgb(from var(--pool-a) r g b / var(--pool)), transparent 70%),
-    radial-gradient(18% 40% at 87% 36%, rgb(from var(--pool-b) r g b / var(--pool)), transparent 70%),
-    radial-gradient(24% 30% at 18% 78%, rgb(from var(--pool-b) r g b / var(--pool)), transparent 70%),
-    radial-gradient(24% 30% at 44% 78%, rgb(from var(--pool-c) r g b / var(--pool)), transparent 70%),
-    radial-gradient(20% 30% at 85% 78%, rgb(from var(--pool-a) r g b / var(--pool)), transparent 70%);
+  background: radial-gradient(closest-side, rgb(from var(--glow) r g b / var(--pool)), transparent);
   pointer-events: none;
 }
-/* the wall stacks into one tall column here: round pools down its length,
-   since percentages of it would stretch them into stripes */
+@media not (prefers-reduced-motion: reduce) {
+  #overview .overview-glow { opacity: 0; }
+}
+#overview .overview-glow--works { grid-area: works; --glow: var(--pool-a); }
+#overview .overview-glow--workflow { grid-area: workflow; --glow: var(--pool-b); }
+#overview .overview-glow--design { grid-area: design; --glow: var(--pool-c); }
+/* Years and Projects share one area, half each */
+#overview .overview-glow--years { grid-area: stats; right: 50%; --glow: var(--pool-b); }
+#overview .overview-glow--projects { grid-area: stats; left: 50%; --glow: var(--pool-a); }
+#overview .overview-glow--domains { grid-area: domains; --glow: var(--pool-c); }
+#overview .overview-glow--cta { grid-area: cta; --glow: var(--pool-a); }
 @media (max-width: 1024px) {
   #overview .overview-grid { position: relative; }
-  #overview .overview-grid::before {
-    inset: 0 -16px;
-    background:
-      radial-gradient(340px 340px at 85% 26%, rgb(from var(--pool-a) r g b / var(--pool)), transparent 70%),
-      radial-gradient(320px 320px at 10% 44%, rgb(from var(--pool-b) r g b / var(--pool)), transparent 70%),
-      radial-gradient(320px 320px at 90% 60%, rgb(from var(--pool-c) r g b / var(--pool)), transparent 70%),
-      radial-gradient(300px 300px at 12% 76%, rgb(from var(--pool-b) r g b / var(--pool)), transparent 70%),
-      radial-gradient(260px 200px at 70% 92%, rgb(from var(--pool-a) r g b / var(--pool)), transparent 70%);
-  }
-}
-@media (min-width: 768px) and (max-width: 1024px) {
-  #overview .overview-grid::before { inset: 0 -32px; }
+  #overview .overview-glow { inset-block: -40px; }
 }
 #overview { --pool-a: #7c5cff; --pool-b: #3f8cff; --pool-c: #b45cff; --pool: .75; }
 :root[data-theme="light"] #overview { --pool-a: #a99bff; --pool-b: #8fc0ff; --pool-c: #dcb0ff; --pool: .6; }

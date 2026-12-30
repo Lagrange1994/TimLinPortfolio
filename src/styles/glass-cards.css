@@ -156,13 +156,26 @@
     border-top-left-radius: 7px;
     corner-shape: squircle;
   }
-  .ai-pill.is-open .ai-pill-bg > :is(.card-hover-shadow, .sc-overlay, .spotlight-layer) {
+  .ai-pill.is-open .ai-pill-bg > :is(.card-hover-shadow, .sc-overlay, .sc-ring, .spotlight-layer) {
     corner-shape: squircle;
   }
 }
 
-/* The How I Use AI pills are solid shapes of glass, like the illustrated
-   cards: no edge line, only the open card's shadow. */
+/* The How I Use AI pills draw their edge as an inset shadow: the same
+   width as every card's border, white like the glass cards' (never a step
+   or violet tint), unchanged on hover. */
+:root:not([data-theme="light"]) .ai-pill-bg {
+  box-shadow: inset 0 0 0 var(--glass-card-edge-w) var(--border);
+}
+:root:not([data-theme="light"]) .ai-pill.is-open .ai-pill-bg {
+  box-shadow: inset 0 0 0 var(--glass-card-edge-w) rgba(255, 255, 255, .16), var(--card-shadow-md), var(--card-edge);
+}
+/* That edge lies inside the box, so the cursor ring on it takes the pill's
+   own outer corner, not the inner one. */
+:where(:root:not([data-theme="light"])) .ai-pill-bg > .sc-ring {
+  border-radius: inherit;
+  corner-shape: inherit;
+}
 :root:not([data-theme="light"]) .ai-pill:not(.is-open):not(.is-current) .ai-pill-bg {
   background-image: linear-gradient(180deg, rgba(255, 255, 255, .03), transparent);
 }

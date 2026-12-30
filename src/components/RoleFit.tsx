@@ -5,6 +5,7 @@ import { translations, type Lang } from '../i18n/translations';
 import { INDICATOR_SPRING } from '../utils/tabIndicator';
 import { trackPointerSpot } from '../utils/pointerSpot';
 import CutPaper from './CutPaper';
+import NotchCard from './NotchCard';
 import { drawing, type CutPaperId, type Ground } from './cutPaperArt';
 
 // apple.com's upgrader ("pick the Mac you have now"): the heading and the
@@ -221,11 +222,23 @@ export default function RoleFit() {
                 >
                   <div className="fit-mosaic">
                     {r.cards.map((c, i) => <Card key={i} card={c} index={i} lang={lang} on={on} />)}
-                    <a className="skills-tag-tile fit-next" href="#contact" style={{ '--i': 4 } as CSSProperties}>
+                    {/* the button sits in the bottom-right notch, like the
+                        site's other notched cards; its link covers the tile */}
+                    <NotchCard
+                      area="fit-next"
+                      side="right"
+                      shadow={false}
+                      rise={false}
+                      className="fit-next-card"
+                      notch={
+                        <a className="btn-glass btn-grad about-cta-btn fit-next-btn" href="#contact">
+                          {t.fit_next_cta} <span aria-hidden="true">→</span>
+                        </a>
+                      }
+                    >
                       <span className="skills-tag-tile-label">Next step</span>
                       <span className="fit-next-text">{t.fit_next}</span>
-                      <span className="fit-next-btn">{t.fit_next_cta}<i className="ph-bold ph-arrow-right" aria-hidden="true" /></span>
-                    </a>
+                    </NotchCard>
                   </div>
                 </div>
               );

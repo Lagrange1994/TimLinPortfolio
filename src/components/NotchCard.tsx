@@ -14,7 +14,7 @@ import { NOTCH_GAP, NOTCH_TURN as NOTCH_END_RADIUS } from '../utils/notchTokens'
 // notch, and its round end sets the notch's inner corner so the two share
 // a centre. Used by About's bento cards and Contact's LINE banner /
 // open-for-work strip.
-export default function NotchCard({ area, className, notch, children, side = 'left', shadow = true, badge, topLeft }: {
+export default function NotchCard({ area, className, notch, children, side = 'left', shadow = true, badge, topLeft, rise = true }: {
   area: string;
   className: string;
   // what sits in the notch; without it the card is a plain card (no notch
@@ -30,6 +30,9 @@ export default function NotchCard({ area, className, notch, children, side = 'le
   // a second notch cut out of the top-left corner (w × h, in the card's own
   // px) for heading text running into the card; sized by the caller
   topLeft?: { w: number; h: number };
+  // false where the card comes in with its group instead of rising by
+  // itself: what sits in the notch then stays put with it
+  rise?: boolean;
 }) {
   const wrap = useRef<HTMLDivElement>(null);
   const card = useRef<HTMLDivElement>(null);
@@ -177,7 +180,7 @@ export default function NotchCard({ area, className, notch, children, side = 'le
         <div className="about-notch-badge rise-soft" data-rise-with={`.${area} > .about-notch-card`} data-rise-lock="">{badge}</div>
       )}
       {/* rises with its card (same trigger, same squash), as one piece */}
-      {hasNotch && <div ref={tags} className="about-proof about-notch-tags rise-soft" data-rise-with={`.${area} > .has-notch`} data-rise-lock="">{notch}</div>}
+      {hasNotch && <div ref={tags} className={`about-proof about-notch-tags${rise ? ' rise-soft' : ''}`} data-rise-with={`.${area} > .has-notch`} data-rise-lock="">{notch}</div>}
     </div>
   );
 }

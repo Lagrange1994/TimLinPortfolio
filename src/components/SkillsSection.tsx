@@ -12,7 +12,7 @@ import { useClassifyZoom } from '../utils/useClassifyZoom';
 import ClassifyMini from './ClassifyMini';
 import PlayPauseButton from './PlayPauseButton';
 import AiAppStage from './AiAppStage';
-import RaisedPiece from './RaisedPiece';
+import StepIcon from './StepIcon';
 import { attachAiViewerEntrance } from '../utils/aiViewerEntrance';
 import { attachStageNotch } from '../utils/aiStageNotch';
 import { swipeStep } from '../utils/swipeStep';
@@ -1139,15 +1139,17 @@ export function AiIntakeSection() {
                   <span className="ai-pill-node" aria-hidden="true" />
                   {/* Hover treatment = the About Me / Contact Me cards'
                       (.card-spotlight + .sc-card + card-radar): tinted cursor
-                      spotlight (open card only), cursor wash, big-blur hover
-                      shadow, radar pulse, 4px lift; no edge line, so no
-                      cursor ring or top highlight. The layers sit inside the
+                      spotlight (open card only), cursor wash, white cursor
+                      edge ring, big-blur hover shadow, radar pulse, 4px lift,
+                      plus the glass top-line highlight. The layers sit inside the
                       background because that — not the <li>, which keeps the
                       closed pill's width — is the card's real size. */}
                   <span className="ai-pill-bg" aria-hidden="true">
                     <span className="card-hover-shadow" />
                     <span className="spotlight-layer" />
                     <span className="sc-overlay" />
+                    <span className="sc-ring" />
+                    <span className="card-glass-highlight" />
                   </span>
                   <button
                     type="button"
@@ -1158,14 +1160,14 @@ export function AiIntakeSection() {
                   >
                     <span className="ai-pill-plus" aria-hidden="true" />
                     {/* Compact: the step whose content is showing swaps its + for its icon. */}
-                    <span className="ai-pill-icon" aria-hidden="true"><RaisedPiece id={card.id} /></span>
+                    <span className="ai-pill-icon" aria-hidden="true"><StepIcon id={card.id} /></span>
                     <span className="ai-pill-step">{card.step}</span>
                     <span className="ai-pill-label">{card.title}</span>
                   </button>
                   <div className="ai-pill-inner" aria-hidden={!isOpen}>
                     {card.badge && <span className="ai-focal-badge">{card.badge}</span>}
                     <div className="ai-pill-head">
-                      <div className="ai-glyph"><RaisedPiece id={card.id} /></div>
+                      <div className="ai-glyph"><StepIcon id={card.id} /></div>
                       <div className="ai-pill-head-text">
                         <span className="ai-pill-step">{card.step}</span>
                         <h3>{card.title}</h3>

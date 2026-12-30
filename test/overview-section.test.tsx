@@ -14,6 +14,11 @@ import OverviewSection, {
 import { LangProvider } from '../src/context/LangContext';
 import { translations } from '../src/i18n/translations';
 
+// ScrollTrigger registers on import and needs matchMedia, which jsdom lacks
+vi.hoisted(() => {
+  window.matchMedia ??= ((q: string) => ({ matches: false, media: q, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {} })) as never;
+});
+
 const root = resolve(__dirname, '..');
 
 function stubMatchMedia(desktop: boolean) {

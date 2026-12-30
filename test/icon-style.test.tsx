@@ -5,7 +5,8 @@ import { describe, expect, it } from 'vitest';
 import RaisedPiece, { type RaisedPieceId } from '../src/components/RaisedPiece';
 
 // The homepage's icon rule: tags and list rows carry one family (Phosphor,
-// filled) in one violet; the AI steps and the number cards take raised pieces; Font
+// filled) in one violet; the AI steps are drawn like the Design Process illustrations (StepIcon);
+// only the number cards take raised pieces; Font
 // Awesome is left to the brand logos.
 const src = (f: string) => readFileSync(resolve(__dirname, '../src', f), 'utf8').replace(/\r\n/g, '\n');
 const css = src('styles/portfolio.css');
@@ -27,6 +28,16 @@ describe('icon style', () => {
     const at = css.indexOf(`\n    ${sel} {`);
     expect(at).toBeGreaterThan(0);
     expect(css.slice(at, css.indexOf('}', at))).toContain('color: var(--tag-icon);');
+  });
+
+  it('the AI step icons keep to one hue, no violet-to-blue gradient or coral', () => {
+    const icon = src('components/StepIcon.tsx');
+    expect(icon).not.toMatch(/--gp-|--pc-|#[0-9a-f]{6}\b/);
+    for (const sel of ['.step-icon', ':root[data-theme="light"] .step-icon']) {
+      const at = css.indexOf(`\n    ${sel} {`);
+      expect(at).toBeGreaterThan(0);
+      for (const v of ['--step-line', '--step-glass', '--step-back']) expect(css.slice(at, css.indexOf('}', at))).toContain(`${v}: #`);
+    }
   });
 
   it('Contact Info uses the flat icons of Follow Me beside it, no circle behind', () => {
